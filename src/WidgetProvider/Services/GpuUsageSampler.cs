@@ -4,9 +4,9 @@ namespace CustomWidgets.WidgetProvider.Services;
 
 /// <summary>
 /// One GPU reading. <see cref="Available"/> is false when the Windows GPU
-/// performance counters cannot be opened at all, for example on a machine
-/// without a graphics adapter; the System card then hides the GPU tile instead
-/// of showing a permanent dash.
+/// performance counters cannot be opened or expose no GPU instance, for example
+/// on a machine without a graphics adapter; the System card then hides the GPU
+/// tile instead of showing a permanent dash.
 /// </summary>
 internal readonly record struct GpuSample(
     bool Available,
@@ -99,6 +99,10 @@ internal sealed class GpuUsageSampler : IDisposable
                 Dictionary<string, Dictionary<string, double>> engines = ReadEngineUsage();
                 Dictionary<string, ulong> memory = ReadAdapterMemory();
 
+                // An idle GPU still reports engine instances with zero values;
+                // only a machine without any instance hides the tile.
+                bool available = engines.Count > 0 || memory.Count > 0;
+
                 string? busiestAdapter = null;
                 double? utilization = null;
                 ulong busiestMemory = 0;
@@ -128,7 +132,7 @@ internal sealed class GpuUsageSampler : IDisposable
                         ? usedBytes
                         : null;
 
-                return new GpuSample(true, utilization, dedicatedUsed);
+                return new GpuSample(available, utilization, dedicatedUsed);
             }
             catch (Exception ex)
             {
@@ -330,8 +334,9 @@ internal sealed class GpuUsageSampler : IDisposable
                     IntPtr.Add(buffer, (int)index * itemSize));
 
                 // CStatus 0 and 1 are valid data; everything else (for example a
-                // process that just disappeared) is skipped.
-                if (item.Value.CStatus > 1 || item.Name == IntPtr.Zero || item.Value.DoubleValue <= 0)
+                // process that just disappeared) is skipped. Zero is valid too:
+                // an idle GPU reports zero for every one of its engines.
+                if (item.Value.CStatus > 1 || item.Name == IntPtr.Zero)
                 {
                     continue;
                 }
