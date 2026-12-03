@@ -123,11 +123,13 @@ public partial class DesktopHostWindow : Window
 
         _visibilityTimer.Start();
         UpdateDesktopVisibility(force: true);
+        InitializeUpdates();
         Log.Info("Desktop host window loaded.");
     }
 
     private void OnClosed(object? sender, EventArgs e)
     {
+        DisposeUpdates();
         _systemTimer.Stop();
         _systemTimer.Tick -= OnSystemTimerTick;
         _volumeTimer.Stop();
@@ -830,6 +832,10 @@ public partial class DesktopHostWindow : Window
         _showUntil = DateTime.UtcNow.AddSeconds(8);
         UpdateDesktopVisibility(force: true);
         Log.Info("Desktop host shown after an explicit launch.");
+
+        // An explicit launch is a good moment for a due update check; the
+        // schedule still prevents more than one check per day.
+        _ = CheckForUpdatesIfDueAsync();
     }
 
     private void UpdateDesktopVisibility(bool force = false)

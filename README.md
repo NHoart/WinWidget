@@ -1,6 +1,6 @@
 # Eigene Widgets für Windows 11
 
-Eine paketierte C#/.NET-10-App (WPF, Windows App SDK 2.6.4), die zwei eigene Widgets für das Windows-11-Widgets-Board und den Sperrbildschirm bereitstellt. Zusätzlich startet bei der Anmeldung ein schlanker Desktop-Host, der dieselben Karten direkt auf dem Desktop anzeigt und bedienbar macht:
+Eine paketierte C#/.NET-10-App (WPF, Windows App SDK 2.6.4), die zwei eigene Widgets für das Windows-11-Widgets-Board und den Sperrbildschirm bereitstellt. Zusätzlich startet bei der Anmeldung ein schlanker Desktop-Host, der dieselben Karten direkt auf dem Desktop anzeigt und bedienbar macht. Die Sideloading-Fassung prüft außerdem einmal täglich GitHub-Releases und bietet eine neue Version im Desktop-Host zur Installation an (siehe [Updates (Sideloading)](#updates-sideloading)).
 
 | Widget | Größen | Inhalt |
 | --- | --- | --- |
@@ -46,14 +46,17 @@ src/WidgetProvider/
   Com/WidgetProviderFactory.cs COM-Klassenfabrik
   Desktop/
     DesktopHost.cs             STA-Thread und Single-Instance-Mutex
-    DesktopHostWindow.xaml     Zwei Karten, Steuerung, Transparenz
+    DesktopHostWindow.xaml     Zwei Karten, Update-Banner, Steuerung, Transparenz
     DesktopHostWindow.xaml.cs  Medien-/Systemdaten, Sichtbarkeit, Ziehen, Befehle
+    DesktopHostWindow.Updates.cs  Tägliche Update-Prüfung und Angebot im Banner
     DesktopHostSettings.cs     Fensterposition und sichtbare Systemwerte (JSON)
     DesktopLayer.cs            Tool-Fenster, Position und Z-Order
     VolumeController.cs        Master-Lautstärke über Core Audio (WASAPI)
   Services/MediaAppLauncher.cs Öffnet die App der aktuellen Wiedergabe
   Services/MediaWatcher.cs     GSMTC-Ereignisse, Wiedergabebefehle, Cover
   Services/SystemMetricsService.cs  CPU/RAM/Akku auf Anforderung
+  Services/UpdateService.cs    GitHub-Release-Prüfung, Download, MSIX-Prüfung, Installer
+  Services/UpdateScheduleStore.cs  Zeitpunkt der letzten Update-Prüfung (JSON)
   Assets/                      Logos, Widget-Icons, helle/dunkle Picker-Screenshots
 scripts/
   GenerateAssets.ps1           erzeugt alle PNG-Assets neu
@@ -158,6 +161,50 @@ Das Skript:
 
 ---
 
+## Updates (Sideloading)
+
+Die Fassung außerhalb des Microsoft Store aktualisiert sich selbst; die Store-Fassung nicht, dort übernimmt der Store die Updates.
+
+- **Quelle:** das neueste veröffentlichte Release von [NHoart/WinWidget](https://github.com/NHoart/WinWidget/releases) über die GitHub-API (`releases/latest`). Das Release muss ein `.msix`-Asset enthalten, und sein Tag muss die Paketversion sein (`v1.3.0` oder `1.3.0`, keine Vorabversionen).
+- **Zeitplan:** Der Desktop-Host prüft beim Start und danach einmal alle 24 Stunden. Der Zeitpunkt steht in `%LOCALAPPDATA%\CustomWidgets\update-state.json`, damit ein Neustart keine zusätzliche Prüfung auslöst. Nach einem Fehler (etwa offline) folgt ein neuer Versuch nach vier Stunden; ein 404 gilt als „kein Release veröffentlicht“ und wird erst am nächsten Tag erneut geprüft.
+- **Angebot:** Ist eine höhere Version verfügbar, erscheint über den beiden Karten ein Banner mit Version, **Installieren** und **Später**. „Später“ blendet es bis zur nächsten täglichen Prüfung aus. Ohne laufenden Desktop-Host (Autostart deaktiviert, App geschlossen) findet keine Prüfung statt.
+- **Installation:** **Installieren** lädt das MSIX nach `%LOCALAPPDATA%\CustomWidgets\updates`, prüft Paketname, Publisher und Version gegen die installierte App (die Signatur prüft Windows beim Installieren), beendet den Host und installiert mit `Add-AppxPackage -ForceUpdateFromAnyVersion`. Danach startet der Host neu. Voraussetzungen sind dieselben wie bei der ersten Installation: vertrautes Entwicklungszertifikat und Sideloading/Entwicklermodus.
+- **Store-Fassung:** `Package.SignatureKind` erkennt eine Store-Installation; dort ist der Updater vollständig abgeschaltet. Store-Pakete aktualisiert weiterhin der Store.
+- **Daten:** Die Prüfung ist ein anonymer HTTPS-Aufruf an die GitHub-API; es werden keine Nutzerdaten übertragen. Abgesehen davon bleibt die App ohne Netzwerkzugriff.
+- **Protokoll:** `%LOCALAPPDATA%\CustomWidgets\logs\provider.log` (Prüfung, Download) und `%LOCALAPPDATA%\CustomWidgets\updates\install.log` (Installation). Bei paketierter Ausführung kann Windows den Log-Pfad in den Paket-LocalCache umleiten.
+
+### Ein Release veröffentlichen
+
+1. Version anheben und Release Notes ergänzen:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\Bump-Version.ps1 1.3.0
+   powershell -ExecutionPolicy Bypass -File .\scripts\Check-ReleaseNotes.ps1
+   ```
+
+2. Sideloading-Paket bauen und signieren:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\Build.ps1
+   ```
+
+3. Das Paket an ein **veröffentlichtes** Release hängen (kein Draft, kein Pre-Release), Tag gleich Version – über die GitHub-Oberfläche oder mit `gh`:
+
+   ```powershell
+   gh release create v1.3.0 .\artifacts\CustomWidgets.msix --title "1.3.0" --notes "Siehe .github/windows-release-notes.md"
+   ```
+
+   Ein `.msix`-Asset genügt, der Dateiname ist frei. Das Store-Paket (`.appx`) gehört nicht an dieses Release.
+
+### Update wird nicht angeboten
+
+- Gibt es ein **veröffentlichtes** Release (kein Draft, kein Pre-Release) mit einem `.msix`-Asset und einem höheren Tag als die installierte Version?
+- Ist das Repository öffentlich erreichbar? Ein privates Repository beantwortet die API mit 404; die Prüfung wertet das als „kein Release“.
+- `%LOCALAPPDATA%\CustomWidgets\logs\provider.log` prüfen; `%LOCALAPPDATA%\CustomWidgets\update-state.json` löschen erzwingt beim nächsten Start eine Prüfung.
+- Für lokale Tests lässt sich die Quelle über die Umgebungsvariable `CUSTOMWIDGETS_UPDATE_SOURCE` auf eine HTTPS-Adresse mit derselben JSON-Struktur wie die GitHub-API zeigen; Loopback-HTTP ist dafür ebenfalls erlaubt.
+
+---
+
 ## Microsoft Store
 
 Die Store-Fassung ist vorbereitet, aber noch nicht eingereicht. Sie unterscheidet sich in drei Punkten von der Sideloading-Fassung:
@@ -166,15 +213,28 @@ Die Store-Fassung ist vorbereitet, aber noch nicht eingereicht. Sie unterscheide
 - **Signatur:** Store-Pakete werden nicht lokal signiert, der Store signiert sie.
 - **Eintrag:** Die App erscheint im Startmenü, weil der Store reine Headless-Apps ohne Sonderfreigabe ablehnt.
 
+Der Store-Build läuft auf GitHub in [`.github/workflows/windows-store.yml`](.github/workflows/windows-store.yml): ein Tag `v<Version>` baut das echte Paket als Artefakt `CustomWidgets-appx`, alle anderen Läufe ein Testpaket `CustomWidgets-appx-test` (30 Tage Aufbewahrung). Store-Pakete werden nie an ein GitHub-Release gehängt; das Release enthält nur das signierte Sideloading-MSIX für den Updater.
+
 ```powershell
 # Konfiguration, Manifest und Identität prüfen (ohne Build)
 powershell -ExecutionPolicy Bypass -File .\scripts\Build.ps1 -Store -Check
 
 # Store-Paket bauen: artifacts\store\CustomWidgets-<Version>.appx + SHA256SUMS.txt
 powershell -ExecutionPolicy Bypass -File .\scripts\Build.ps1 -Store
+
+# Version anheben und alle Versionsquellen prüfen
+powershell -ExecutionPolicy Bypass -File .\scripts\Bump-Version.ps1 1.2.9
+powershell -ExecutionPolicy Bypass -File .\scripts\Bump-Version.ps1 -Check
+
+# Release Notes (### Neu in <Version>) und Store-Screenshots prüfen
+powershell -ExecutionPolicy Bypass -File .\scripts\Check-ReleaseNotes.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\CheckStoreScreenshots.ps1
+
+# Gepacktes Manifest und Signatur des Pakets prüfen
+powershell -ExecutionPolicy Bypass -File .\scripts\Verify-Appx.ps1 -Path .\artifacts\store\<Paket>.appx
 ```
 
-Version, Identität, Listing-Texte, Zertifizierungshinweise und die offenen Punkte stehen in [`store/README.md`](store/README.md); das Paket deklariert nur `de-DE`.
+Version, Identität, Listing-Texte, Zertifizierungshinweise, Release Notes und die offenen Punkte stehen in [`store/README.md`](store/README.md); das Paket deklariert nur `de-DE`.
 
 ---
 
@@ -373,6 +433,12 @@ Die Adaptive Cards verwenden ausschließlich vom Host eingefärbte Standardtexte
 
 Meldungen wie „widget may be disabled“ sind erwartbar, wenn das Widget gerade entfernt oder vom Host deaktiviert wurde. Der Anbieter protokolliert das und bleibt aktiv. Das Widget wird beim nächsten Anheften/Aktivieren erneut aktualisiert.
 
+### Update wird nicht angeboten
+
+- Release veröffentlicht, Tag höher als die installierte Version und ein `.msix`-Asset vorhanden? Ein Draft oder Pre-Release wird nicht gefunden.
+- Log unter `%LOCALAPPDATA%\CustomWidgets\logs\provider.log` prüfen. `Update checks are disabled` bedeutet: Store-Installation oder keine Paketidentität.
+- `%LOCALAPPDATA%\CustomWidgets\update-state.json` löschen, dann den Host neu starten; die nächste Prüfung läuft nach zehn Sekunden. Die Details stehen im Abschnitt [Updates (Sideloading)](#updates-sideloading).
+
 ### Zertifikat abgelaufen oder ungültig
 
 - Das Dev-Zertifikat ist drei Jahre gültig. Bei Ablauf: altes Zertifikat mit Betreff `CN=CustomWidgets Development` unter `Cert:\CurrentUser\My` entfernen, `Build.ps1` erneut ausführen und `Install.ps1` als Administrator starten.
@@ -397,6 +463,7 @@ Get-ChildItem Cert:\LocalMachine\TrustedPeople |
 ## Grenzen dieses Projekts
 
 - **Store-Fassung vorbereitet, nicht eingereicht:** Build, Identität, Unterlagen und Listing-Texte liegen in [`store/`](store/README.md). Offen sind die Partner-Center-Werte (Identität, Store-ID), die Store-Screenshots und die Freigabe der eingeschränkten Capability durch die Zertifizierung.
+- **Updates nur mit Release:** Der Selbstupdater der Sideloading-Fassung braucht ein veröffentlichtes GitHub-Release mit einem `.msix`-Asset und Internet. Ohne beides bleibt die installierte Version bestehen.
 - **Sperrbildschirm-Widgets sind OS-abhängig.** Die App liefert die technische Voraussetzung (kleine Größe), aber Windows entscheidet, ob und wo Sperrbildschirm-Widgets angeboten werden.
 - **Nur x64.** Das Widgets-Board unterstützt keine x86-Anbieter.
 - **Keine Hintergrundaktualisierung bei geschlossenem Board.** Medienänderungen werden nur verarbeitet, solange der Anbieterprozess aktiv ist; das Board aktiviert ihn bei Bedarf erneut. Das ist bewusst ressourcenschonend. Der Desktop-Host ist davon unabhängig und läuft ab der Anmeldung.
@@ -409,7 +476,7 @@ Get-ChildItem Cert:\LocalMachine\TrustedPeople |
 
 | Komponente | Version |
 | --- | --- |
-| App-Paket | 1.2.8.0 |
+| App-Paket | 1.2.9.0 |
 | Ziel-Framework | `net10.0-windows10.0.22621.0` |
 | Windows App SDK | 2.6.4 (self-contained) |
 | .NET SDK | 10.0.404 |

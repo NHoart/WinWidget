@@ -82,9 +82,11 @@ Lautstärkepegel werden ausschließlich lokal gelesen und angezeigt.
 
 ## Was ist neu in dieser Version
 
-Erste Store-Version (1.2.8.0): Widgets „Jetzt läuft“ und „System“ für
-Widgets-Board und Sperrbildschirm, Desktop-Host mit Wiedergabesteuerung sowie
-Lautstärkeregler mit Gerätename und Stummschaltung.
+Erste Store-Version (1.2.9.0): Widgets „Jetzt läuft“ und „System“ für
+Widgets-Board und Sperrbildschirm sowie ein Desktop-Host mit
+Wiedergabesteuerung und Lautstärkeregler. Auf Geräten ohne Akku entfällt die
+Akku-Anzeige; die angezeigten Werte im Host lassen sich einzeln ein- und
+ausblenden.
 
 ## Zusätzliche Systemanforderungen
 

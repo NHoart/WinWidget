@@ -1,6 +1,6 @@
-# Builds the Microsoft Store package. The package stays a workflow artifact:
-# never attach an AppX/MSIX to a GitHub release, the Store is the distribution
-# channel for it.
+# Builds the Microsoft Store package. The Store package stays a workflow
+# artifact and is never attached to a GitHub release; releases carry only the
+# signed sideloading MSIX for the in-app updater.
 name: Windows Store package
 
 on:

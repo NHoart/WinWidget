@@ -1,49 +1,43 @@
 # Microsoft Store
 
-Status: **vorbereitet, nicht eingereicht.** Das Store-Paket lässt sich bauen,
-die Identität wird aus Partner Center eingesetzt, die Unterlagen liegen bereit.
-Es gibt noch keine Store-ID und keinen Eintrag im Store.
+Status: **vorbereitet, nicht eingereicht.** Build, Identitäts-Injektion,
+Unterlagen und Prüfskripte sind fertig; es gibt noch keine Store-ID und keinen
+Eintrag im Store.
 
 | | |
 | --- | --- |
+| Paketversion | 1.2.9.0 |
 | Store-Paket | `artifacts\store\CustomWidgets-<Version>.appx` (unsigniert) |
-| Paketversion | `1.2.8.0` (`<Version>.0`, höher als jede veröffentlichte Version) |
+| Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
+| Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
 | Sprachen | `de-DE` (Paket und Listing) |
 | Architektur | x64, Windows 11 ab Build 22621 |
 | Signatur | keine lokale Signatur, der Store signiert das Paket |
 | Startmenü | Eintrag vorhanden (kein `AppListEntry="none"`) |
+| Workflow | [`.github/workflows/windows-store.yml`](../.github/workflows/windows-store.yml) |
+| Release Notes | [`.github/windows-release-notes.md`](../.github/windows-release-notes.md) |
 
-## Was fertig ist
+## So unterscheidet sich die Store-Fassung
 
-- `scripts\Build.ps1 -Store` packt das Store-Paket, setzt `Name`, `Publisher`
-  und `PublisherDisplayName` aus `store\store.config.json` ein, lässt es
-  unsigniert und schreibt `SHA256SUMS.txt`.
-- `scripts\Build.ps1 -Store -Check` prüft Konfiguration, Manifest, Version,
-  Sprachkonsistenz und die Identitäts-Injektion, ohne zu bauen.
-- Die App erscheint im Startmenü. Ein Klick startet den Desktop-Host bzw. lässt
-  einen laufenden Host acht Sekunden lang erscheinen – wichtig, weil der Store
-  Headless-Pakete ohne Sonderfreigabe ablehnt.
-- Listing-Texte (`store\listing.md`), Datenschutzerklärung (`store\privacy.md`),
-  Freigabetext für die eingeschränkte Capability und Hinweise für die
-  Zertifizierung stehen bereit.
+| | Sideloading | Store (MSIX) |
+| --- | --- | --- |
+| Signatur | selbstsigniertes Entwicklungszertifikat | der Store signiert |
+| Updates | eigener Updater: tägliche GitHub-Release-Prüfung, Angebot im Desktop-Host | automatisch über den Store |
+| Identität | `CN=CustomWidgets Development` | Partner Center (`CN=<GUID>`) |
+| Start mit Windows | StartupTask | StartupTask (unverändert) |
+| Logs | `%LOCALAPPDATA%\CustomWidgets\logs` | gleicher Pfad, im paketierten LocalCache |
+| Startmenü | Eintrag vorhanden | Eintrag vorhanden |
 
-## Was noch fehlt (manuell, in dieser Reihenfolge)
-
-1. **Partner-Center-Konto** (Entwicklerkonto) anlegen; das geht nur im Browser
-   mit dem eigenen Microsoft-Konto.
-2. **Produktname reservieren** (z. B. „Eigene Widgets“) und danach die Werte in
-   [`store.config.json`](store.config.json) eintragen.
-3. **Store-Screenshots** in mindestens 1366 × 768 aufnehmen (siehe unten).
-4. **Support-Kontakt** und **Datenschutz-URL** in `store\listing.md` bzw.
-   `store\privacy.md` eintragen und die Datenschutzerklärung öffentlich hosten.
-5. **Paket hochladen**, Freigabe der eingeschränkten Capability beantragen,
-   Zertifizierungsnotizen eintragen und zur Zertifizierung einreichen.
+Die Store-Fassung hat keinen Selbstupdater und keine Updates-Oberfläche; der
+Store aktualisiert sie. Der Sideloading-Updater erkennt Store-Installationen an
+`Package.SignatureKind` und bleibt dort abgeschaltet. `globalMediaControl` ist
+eine eingeschränkte Capability und wird bei der Einreichung begründet.
 
 ## Angaben für Partner Center
 
 | Angabe | Eintrag | Quelle |
 | --- | --- | --- |
-| Produktname | „Eigene Widgets“ (muss reserviert und eindeutig sein) | Partner Center |
+| Produktname | „Eigene Widgets“ (reservieren, muss eindeutig sein) | Partner Center |
 | `Package/Identity/Name` | `identityName` | `store\store.config.json` |
 | `Package/Identity/Publisher` | `publisher` (`CN=<GUID>`) | `store\store.config.json` |
 | Publisher-Anzeigename | `publisherDisplayName` | `store\store.config.json` |
@@ -51,12 +45,25 @@ Es gibt noch keine Store-ID und keinen Eintrag im Store.
 | Support-Kontakt | Adresse oder URL | `store\listing.md` |
 | Datenschutz-URL | öffentliche URL zu `store\privacy.md` | `store\listing.md` |
 | Copyright | © 2026 Noah (github.com/NHoart) | `store\listing.md` |
-| Website | Repository | https://github.com/NHoart/WinWidget |
+| Website | https://github.com/NHoart/WinWidget | `store\listing.md` |
 
 Weicht der reservierte Produktname vom `DisplayName` im Manifest ab, beide
 angleichen („Eigene Widgets“), damit Store-Seite und App gleich heißen.
 
-## Store-Paket bauen
+## Automatischer Build
+
+| Auslöser | Identität | Ergebnis |
+| --- | --- | --- |
+| Tag `v<Version>` | echt, aus `store.config.json` | `CustomWidgets-appx` |
+| Pull Request, manueller Lauf | Test-Identität (`-test`) | `CustomWidgets-appx-test` |
+
+Der Workflow prüft zuerst Versionsquellen und Release Notes, dann die
+Store-Konfiguration (mit `-AllowPlaceholderIdentity` außerhalb von Tags), baut
+das Paket, prüft Manifest und Signatur im Paket und lädt es als Artefakt hoch.
+Store-Pakete werden **nie** an ein GitHub-Release gehängt; dort liegt nur das
+signierte Sideloading-MSIX für den Updater.
+
+## Store-Paket lokal bauen
 
 ```powershell
 # Prüfen, ohne zu bauen
@@ -68,40 +75,74 @@ powershell -ExecutionPolicy Bypass -File .\scripts\Build.ps1 -Store
 
 Das Skript bricht ab, wenn Identität oder Anzeigename fehlen, die Version nicht
 auf `.0` endet, das Paket headless wäre oder eine Paketsprache kein Listing hat.
-Nur zum Testen der Verpackung gibt es `-AllowPlaceholderIdentity`: Das Paket
-heißt dann `CustomWidgets-test-<Version>.appx` und darf **nie** eingereicht
-werden.
+Nur zum Testen der Verpackung gibt es `-AllowPlaceholderIdentity` (oder
+`ALLOW_STORE_PLACEHOLDER=1`): Das Paket heißt dann
+`CustomWidgets-test-<Version>.appx` und darf **nie** eingereicht werden.
 
-Regeln für die Version: vier Teile, der vierte ist `0`, und jede neue Einreichung
-muss höher sein als die zuletzt veröffentlichte Version. Für die erste
-Einreichung ist `1.2.8.0` gültig.
+## Versionen und Release Notes
 
-## Zertifizierungs-Checkliste
+- Die Version steht im Manifest und in der Tabelle oben („Paketversion“); die
+  README-Tabelle „App-Paket“ nennt dieselbe Version.
+- `scripts\Bump-Version.ps1 1.3.0` hebt alle Quellen gemeinsam an;
+  `-Check` prüft sie, `-Check -Tag v1.3.0` zusätzlich den Release-Tag.
+- Regeln: vier Teile, der vierte ist `0`, und jede neue Einreichung muss höher
+  sein als die im Store aktive Version. Für die erste Einreichung ist
+  `1.2.9.0` gültig.
+- Jede Version braucht in `.github\windows-release-notes.md` einen Abschnitt
+  `### Neu in <major>.<minor>.<build>` mit mindestens einem Punkt;
+  `scripts\Check-ReleaseNotes.ps1` prüft das, der Store-Build und der Workflow
+  brechen sonst ab. Die Store-Texte „Was ist neu“ werden daraus abgeleitet.
 
-**Pakete**
+## Prüfungen der Skripte
 
-- [ ] Altes Paket in der Einreichung entfernen, dann das neue hochladen.
-- [ ] Keine eigene Signatur am Paket.
-- [ ] Unter „Sprachen, die in Paketen unterstützt werden“ steht `de-DE`.
+- `Build.ps1 -Store -Check`: Identität, Anzeigename, Store-ID-Format, Version,
+  Sprachkonsistenz, `runFullTrust`, Hinweis auf `globalMediaControl`,
+  Identitäts-Injektion in einer Manifest-Kopie.
+- `Verify-Appx.ps1`: gepacktes `AppxManifest.xml` (Version, x64, `de-DE`, kein
+  `AppListEntry="none"`, `runFullTrust`, Identität) und unsigniertes Paket;
+  gibt Größe und SHA256 aus.
+- `CheckReleaseNotes.ps1` und `CheckStoreScreenshots.ps1` wie oben.
 
-**Store-Listing (Deutsch)**
+## Geprüfte Pakete
 
-- [ ] Kurzbeschreibung, Beschreibung, Features, Keywords aus `store\listing.md`.
-- [ ] „Was ist neu in dieser Version“ aus `store\listing.md`.
-- [ ] Screenshots (mindestens einer, mindestens 1366 × 768).
-- [ ] Copyright, Support-Kontakt, Datenschutz-URL, ggf. Website.
+Prüfkopien sind temporär und werden nach der Prüfung gelöscht; sie werden nicht
+als Einreichung dokumentiert. Für das Store-Paket werden Dateiname, SHA256,
+Workflow-Lauf, Commit und Datum bei der Einreichung in der Tabelle unten
+festgehalten; die Quellen sind dann das Workflow-Artefakt (30 Tage) und das bei
+Partner Center hochgeladene Paket.
 
-**Eigenschaften und Altersfreigabe**
+## Store-Einreichungen
 
-- [ ] Kategorie: „Dienstprogramme und Tools“.
-- [ ] Altersfreigabe: keine nutzergenerierten Inhalte, keine Werbung, keine
-      Käufe, keine Datensammlung, keine Online-Interaktion.
-- [ ] Preis: kostenlos; Verfügbarkeit nach Wunsch (Listing nur auf Deutsch).
+| Version | Einreichung | Paket | Datum | Status |
+| --- | --- | --- | --- | --- |
+| — | — | — | — | noch keine Einreichung |
 
-**Einreichungsoptionen**
+## Historie
 
-- [ ] Eingeschränkte Capability `globalMediaControl` begründen (Text unten).
-- [ ] Hinweise für die Zertifizierung eintragen (Text unten).
+| Datum | Änderung |
+| --- | --- |
+| 2026-12-03 | Store-Workflow, Version-Bump, Release-Notes-Prüfung, Paket-Verifikation und Screenshot-Checker angelegt; Testpaket gebaut, geprüft und gelöscht. |
+
+## Was ist neu
+
+Die Texte stehen in `store\listing.md` und werden aus
+`.github\windows-release-notes.md` abgeleitet:
+
+- Deutsch: „Erste Store-Version (1.2.9.0): Widgets „Jetzt läuft“ und „System“ …“
+
+## Screenshots
+
+Anforderungen: mindestens ein Screenshot, mindestens 1366 × 768, PNG, deutsche
+Oberfläche, keine Fensterrahmen anderer Apps oder Betriebssysteme.
+
+Ablage: `store\screenshots\<sprache>\<sprache>-<NN>-<motiv>.png`, sechs Motive
+je Sprache (Details und Aufnahme in
+[`screenshots/README.md`](screenshots/README.md)). Die Picker-Bilder aus
+`Assets\*Screenshot*.png` sind 300 × 304 groß und damit zu klein für das
+Store-Listing.
+
+Prüfen: `powershell -ExecutionPolicy Bypass -File .\scripts\CheckStoreScreenshots.ps1`
+(mit `-StoreId 9…` zusätzlich gegen das Live-Listing).
 
 ## Freigabetext für die eingeschränkte Capability
 
@@ -151,40 +192,6 @@ Deutsch:
 > 8. The globalMediaControl capability is used only to read the current media
 >    session and to send previous/play-pause/next to that same session.
 
-## Screenshots
-
-Anforderungen: mindestens ein Screenshot, mindestens 1366 × 768, PNG, keine
-Fensterrahmen fremder Apps oder anderer Betriebssysteme, deutsche Oberfläche.
-
-Motivplan:
-
-1. Widgets-Board mit „Jetzt läuft“ und „System“
-2. „Jetzt läuft“ in mittlerer Größe mit Cover, Titel und Interpret
-3. „System“ in mittlerer Größe mit CPU, RAM und Akku
-4. Sperrbildschirm-Einstellungen mit hinzugefügtem Widget
-5. Desktop-Host mit Wiedergabe- und Systemkarte
-6. Lautstärkeregler mit Prozentwert, Gerätenamen und Stummschaltung
-
-Offen: Die Bilder müssen von der installierten App auf Windows aufgenommen
-werden. Die Picker-Bilder aus `Assets\*Screenshot*.png` sind 300 × 304 groß und
-damit zu klein für das Store-Listing. Aufnehmen: App installieren, Fenster
-passend anordnen, mit einem Screenshot-Werkzeug mindestens 1366 × 768 aufnehmen
-und unter `store/screenshots/` ablegen.
-
-## Datenschutz
-
-Die Erklärung steht in [`privacy.md`](privacy.md). Sie muss unter einer
-öffentlichen URL erreichbar sein; diese URL ist im Listing einzutragen und darf
-nicht auf eine lokale Datei zeigen.
-
-## Versionen und Sprachen
-
-- Paketversion: `<major>.<minor>.<build>.0`; nach der ersten Veröffentlichung
-  jede neue Version höher als die im Store aktive.
-- Paketsprachen: `de-DE`. Die Oberfläche ist durchgehend deutsch; ein englisches
-  Listing gehört erst zu einer Version mit englischer Oberfläche, dann
-  `en-US` im Manifest, in `listingLanguages` und als Listing ergänzen.
-
 ## Offene Punkte
 
 | Punkt | Blockiert die Einreichung | Erledigt von |
@@ -195,10 +202,18 @@ nicht auf eine lokale Datei zeigen.
 | Support-Kontakt und Datenschutz-URL | ja | du |
 | Freigabe `globalMediaControl` | ja (Zertifizierung) | du (Partner Center) |
 | Store-Paket bauen | nein | `Build.ps1 -Store` |
-| Listing-Texte und Zertifizierungsnotizen | nein | fertig |
+| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | fertig |
 
-## Historie
+## Checkliste
 
-| Datum | Änderung |
-| --- | --- |
-| 2026-12-03 | Store-Build mit Identitäts-Injektion, Startmenü-Eintrag statt Headless, Sprachkonsistenz `de-DE`, Listing-, Datenschutz- und Zertifizierungsunterlagen angelegt. |
+- [ ] Partner-Center-Identität in `store.config.json`, `-Store -Check` ohne
+      Platzhalter läuft durch.
+- [ ] Store-Paket gebaut und `Verify-Appx.ps1` ohne `-TestIdentity` geprüft.
+- [ ] `Bump-Version.ps1 -Check` und `Check-ReleaseNotes.ps1` laufen durch.
+- [ ] Altes Paket in der Einreichung entfernen, dann das neue hochladen.
+- [ ] Unter „Sprachen, die in Paketen unterstützt werden“ steht `de-DE`.
+- [ ] Listing aus `store\listing.md`, Screenshots und „Was ist neu“ eingetragen.
+- [ ] `CheckStoreScreenshots.ps1` läuft durch (ggf. mit `-StoreId`).
+- [ ] Freigabetext für `globalMediaControl` und Zertifizierungsnotizen
+      eingetragen.
+- [ ] Alte Prüfkopien von Paketen gelöscht, SHA256 im Store-Dokument notiert.

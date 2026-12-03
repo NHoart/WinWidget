@@ -66,4 +66,4 @@ if ($problems.Count -gt 0) {
     exit 1
 }
 
-Write-Host "Release notes for $Version: ok ($($bullets.Count) bullets)." -ForegroundColor Green
+Write-Host "Release notes for ${Version}: ok ($($bullets.Count) bullets)." -ForegroundColor Green

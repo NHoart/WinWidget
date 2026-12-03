@@ -12,6 +12,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# Windows PowerShell reads text files as ANSI by default, which would corrupt
+# the German documentation when a version is written back. Be explicit.
+$utf8 = [System.Text.UTF8Encoding]::new($false, $true)
+
 $scriptRoot = $PSScriptRoot
 if ([string]::IsNullOrEmpty($scriptRoot)) {
     $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -35,7 +39,7 @@ function Read-VersionSource {
         throw "$Label not found at '$Path'."
     }
 
-    $match = [regex]::Match((Get-Content -Path $Path -Raw), $Pattern)
+    $match = [regex]::Match([System.IO.File]::ReadAllText($Path, $utf8), $Pattern)
     if (-not $match.Success) {
         throw "$Label has no version field."
     }
@@ -46,13 +50,13 @@ function Read-VersionSource {
 function Write-VersionSource {
     param([string]$Path, [string]$Pattern, [string]$TargetVersion)
 
-    $text = Get-Content -Path $Path -Raw
+    $text = [System.IO.File]::ReadAllText($Path, $utf8)
     $updated = [regex]::Replace($text, $Pattern, {
         param($match)
         $match.Groups[1].Value + $TargetVersion + $match.Groups[3].Value
     })
 
-    [System.IO.File]::WriteAllText($Path, $updated)
+    [System.IO.File]::WriteAllText($Path, $updated, $utf8)
 }
 
 function Resolve-TargetVersion {
