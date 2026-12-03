@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -35,9 +36,11 @@ public partial class DesktopHostWindow : Window
     {
         Interval = TimeSpan.FromMilliseconds(250)
     };
+    private readonly DesktopHostSettings _settings;
 
     private HwndSource? _source;
     private bool? _desktopVisible;
+    private DateTime _showUntil;
     private int _taskbarCreatedMessage;
     private bool _mediaRefreshInProgress;
     private bool _mediaRefreshPending;
@@ -47,6 +50,8 @@ public partial class DesktopHostWindow : Window
     private bool _dragMoved;
     private string? _sourceAppUserModelId;
     private bool _updatingVolumeSlider;
+    private bool _updatingMetricToggles;
+    private bool _hasBattery;
     private int _lastVolumePercent = -1;
     private Point _dragStartScreen;
     private double _dragStartLeft;
@@ -56,11 +61,16 @@ public partial class DesktopHostWindow : Window
     {
         InitializeComponent();
 
-        DesktopHostSettings? settings = DesktopHostSettings.Load();
-        if (settings is not null)
+        DesktopHostSettings? savedSettings = DesktopHostSettings.Load();
+        _settings = savedSettings ?? new DesktopHostSettings();
+
+        // Know the battery state before the first paint, so a battery-less
+        // machine never flashes an AKKU tile while the first sample runs.
+        _hasBattery = SystemMetricsService.IsBatteryPresent();
+        if (savedSettings is not null)
         {
-            Left = settings.Left;
-            Top = settings.Top;
+            Left = savedSettings.Left;
+            Top = savedSettings.Top;
         }
         else
         {
@@ -69,6 +79,8 @@ public partial class DesktopHostWindow : Window
         }
 
         EnsureVisible();
+        SyncMetricToggles();
+        ApplyMetricLayout();
 
         SourceInitialized += OnSourceInitialized;
         Loaded += OnLoaded;
@@ -257,31 +269,211 @@ public partial class DesktopHostWindow : Window
 
     private void ApplySystem(SystemSnapshot snapshot)
     {
-        CpuValue.Text = Percent(snapshot.CpuPercent);
+        string cpu = Percent(snapshot.CpuPercent);
+        CpuValue.Text = cpu;
+        CpuToggleValue.Text = cpu;
         CpuDetail.Text = $"{snapshot.LogicalProcessors} logische Kerne";
         CpuBar.Value = snapshot.CpuPercent ?? 0;
 
-        RamValue.Text = Percent(snapshot.MemoryPercent);
+        string ram = Percent(snapshot.MemoryPercent);
+        RamValue.Text = ram;
+        RamToggleValue.Text = ram;
         RamDetail.Text = snapshot.MemoryTotalBytes > 0
             ? $"{Gigabytes(snapshot.MemoryUsedBytes)} von {Gigabytes(snapshot.MemoryTotalBytes)} GB"
             : "Nicht verfügbar";
         RamBar.Value = snapshot.MemoryPercent ?? 0;
 
-        BatteryValue.Text = snapshot.BatteryPercent is int batteryPercent
+        string battery = snapshot.BatteryPercent is int batteryPercent
             ? batteryPercent.ToString(German) + " %"
             : "–";
-        BatteryBar.Value = snapshot.BatteryPercent ?? 0;
-        BatteryDetail.Text = snapshot.Battery switch
+        BatteryToggleValue.Text = battery;
+
+        _hasBattery = snapshot.HasBattery;
+        ApplyMetricLayout();
+
+        if (snapshot.HasBattery)
         {
-            BatteryState.Charging => "Lädt",
-            BatteryState.OnAc => "Netzbetrieb",
-            BatteryState.OnBattery => "Akkubetrieb",
-            BatteryState.NoBattery => "Kein Akku",
-            _ => "Nicht verfügbar"
-        };
+            BatteryValue.Text = battery;
+            BatteryBar.Value = snapshot.BatteryPercent ?? 0;
+            BatteryDetail.Text = snapshot.Battery switch
+            {
+                BatteryState.Charging => "Lädt",
+                BatteryState.OnAc => "Netzbetrieb",
+                BatteryState.OnBattery => "Akkubetrieb",
+                _ => "Nicht verfügbar"
+            };
+        }
 
         UpdatedText.Text = $"Aktualisiert um {snapshot.UpdatedAt.ToLocalTime().ToString("HH:mm", German)}";
     }
+
+    /// <summary>
+    /// Shows only the values the user enabled and lets the remaining stats use
+    /// the freed width. Without a battery the battery stat cannot be shown; the
+    /// choice is kept so it applies again when a battery is reported.
+    /// </summary>
+    private void ApplyMetricLayout()
+    {
+        bool batteryVisible = _hasBattery && _settings.ShowBattery;
+
+        CpuStat.Visibility = Shown(_settings.ShowCpu);
+        RamStat.Visibility = Shown(_settings.ShowRam);
+        BatteryStat.Visibility = Shown(batteryVisible);
+
+        int columns = (_settings.ShowCpu ? 1 : 0) +
+                      (_settings.ShowRam ? 1 : 0) +
+                      (batteryVisible ? 1 : 0);
+
+        // While the editor owns the card face, the values stay hidden so their
+        // text cannot shine through or peek around the editor panel.
+        bool editing = MetricsEditor.Visibility == Visibility.Visible;
+        bool anyVisible = columns > 0;
+        SystemMetricsGrid.Visibility = Shown(anyVisible && !editing);
+        if (anyVisible)
+        {
+            SystemMetricsGrid.Columns = columns;
+        }
+
+        MetricsEmptyState.Visibility = Shown(!anyVisible && !editing);
+
+        // The editor repeats each value, so the effect of a switch is visible
+        // without closing it; hidden values are dimmed there.
+        CpuToggleValue.Opacity = _settings.ShowCpu ? 1 : 0.45;
+        RamToggleValue.Opacity = _settings.ShowRam ? 1 : 0.45;
+        BatteryToggleValue.Opacity = batteryVisible ? 1 : 0.45;
+
+        BatteryToggle.IsEnabled = _hasBattery;
+        BatteryRow.Cursor = _hasBattery ? Cursors.Hand : Cursors.Arrow;
+        BatteryEditorLabel.Foreground = (Brush)FindResource(
+            _hasBattery ? "PrimaryTextBrush" : "TertiaryTextBrush");
+        BatteryEditorDetail.Text = _hasBattery
+            ? "Ladestand und Netzbetrieb"
+            : "Kein Akku vorhanden";
+
+        bool allVisible = _settings.ShowCpu &&
+                          _settings.ShowRam &&
+                          (!_hasBattery || _settings.ShowBattery);
+        ShowAllButton.IsEnabled = !allVisible;
+    }
+
+    private void SyncMetricToggles()
+    {
+        _updatingMetricToggles = true;
+        try
+        {
+            CpuToggle.IsChecked = _settings.ShowCpu;
+            RamToggle.IsChecked = _settings.ShowRam;
+            BatteryToggle.IsChecked = _settings.ShowBattery;
+        }
+        finally
+        {
+            _updatingMetricToggles = false;
+        }
+    }
+
+    private void OnEditClick(object sender, RoutedEventArgs e)
+    {
+        bool open = MetricsEditor.Visibility != Visibility.Visible;
+        MetricsEditor.Visibility = Shown(open);
+
+        EditButton.Background = (Brush)FindResource(
+            open ? "AccentSoftBrush" : "ButtonBrush");
+        EditButton.Foreground = (Brush)FindResource(
+            open ? "AccentBrush" : "PrimaryTextBrush");
+        EditButton.ToolTip = open
+            ? "Bearbeitung schließen"
+            : "Angezeigte Werte bearbeiten";
+
+        if (open)
+        {
+            SyncMetricToggles();
+        }
+
+        ApplyMetricLayout();
+        Log.Info(open ? "Desktop metric editor opened." : "Desktop metric editor closed.");
+    }
+
+    private void OnMetricToggleChanged(object sender, RoutedEventArgs e)
+    {
+        if (_updatingMetricToggles || !IsLoaded)
+        {
+            return;
+        }
+
+        if (ReferenceEquals(sender, CpuToggle))
+        {
+            _settings.ShowCpu = CpuToggle.IsChecked == true;
+        }
+        else if (ReferenceEquals(sender, RamToggle))
+        {
+            _settings.ShowRam = RamToggle.IsChecked == true;
+        }
+        else if (ReferenceEquals(sender, BatteryToggle))
+        {
+            _settings.ShowBattery = BatteryToggle.IsChecked == true;
+        }
+        else
+        {
+            return;
+        }
+
+        ApplyMetricLayout();
+        SaveSettings();
+        Log.Info(
+            $"Desktop metrics updated: cpu={_settings.ShowCpu}, " +
+            $"ram={_settings.ShowRam}, battery={_settings.ShowBattery}.");
+    }
+
+    private void OnShowAllClick(object sender, RoutedEventArgs e)
+    {
+        _settings.ShowCpu = true;
+        _settings.ShowRam = true;
+        _settings.ShowBattery = true;
+
+        SyncMetricToggles();
+        ApplyMetricLayout();
+        SaveSettings();
+        Log.Info("Desktop metrics: all values shown again.");
+    }
+
+    // Clicking the label side of a row toggles its switch as well. Clicks on
+    // the switch itself are handled by the ToggleButton and ignored here.
+    private void OnMetricRowMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (FindButtonBase(e.OriginalSource as DependencyObject) is not null)
+        {
+            return;
+        }
+
+        string? metric = (sender as FrameworkElement)?.Tag as string;
+        ToggleButton? toggle = metric switch
+        {
+            "Cpu" => CpuToggle,
+            "Ram" => RamToggle,
+            "Battery" => BatteryToggle,
+            _ => null
+        };
+
+        if (toggle is { IsEnabled: true })
+        {
+            toggle.IsChecked = toggle.IsChecked != true;
+            e.Handled = true;
+        }
+    }
+
+    // Clicks inside the editor must not start the card drag.
+    private void OnEditorMouseLeftButtonDown(object sender, MouseButtonEventArgs e) =>
+        e.Handled = true;
+
+    private void SaveSettings()
+    {
+        _settings.Left = Left;
+        _settings.Top = Top;
+        _settings.Save();
+    }
+
+    private static Visibility Shown(bool visible) =>
+        visible ? Visibility.Visible : Visibility.Collapsed;
 
     private void SetCover(string? dataUri)
     {
@@ -494,7 +686,7 @@ public partial class DesktopHostWindow : Window
     {
         if (e.ChangedButton != MouseButton.Left ||
             _isDragging ||
-            FindButton(e.OriginalSource as DependencyObject) is not null)
+            FindButtonBase(e.OriginalSource as DependencyObject) is not null)
         {
             return;
         }
@@ -583,7 +775,7 @@ public partial class DesktopHostWindow : Window
         }
 
         EnsureVisible();
-        DesktopHostSettings.Save(Left, Top);
+        SaveSettings();
     }
 
     private void EnsureVisible()
@@ -609,11 +801,11 @@ public partial class DesktopHostWindow : Window
         Top = Math.Clamp(Top, minTop, maxTop);
     }
 
-    private static Button? FindButton(DependencyObject? source)
+    private static ButtonBase? FindButtonBase(DependencyObject? source)
     {
         while (source is not null)
         {
-            if (source is Button button)
+            if (source is ButtonBase button)
             {
                 return button;
             }
@@ -628,9 +820,21 @@ public partial class DesktopHostWindow : Window
 
     private void OnVisibilityTimerTick(object? sender, EventArgs e) => UpdateDesktopVisibility();
 
+    /// <summary>
+    /// Shows the host when the user launched the app explicitly, for example
+    /// from the Start menu: it stays visible for eight seconds even when
+    /// another app is foreground, then the desktop-only rule applies again.
+    /// </summary>
+    public void ShowFromLaunch()
+    {
+        _showUntil = DateTime.UtcNow.AddSeconds(8);
+        UpdateDesktopVisibility(force: true);
+        Log.Info("Desktop host shown after an explicit launch.");
+    }
+
     private void UpdateDesktopVisibility(bool force = false)
     {
-        bool visible = IsDesktopForeground();
+        bool visible = IsDesktopForeground() || DateTime.UtcNow < _showUntil;
         if (!force && _desktopVisible == visible)
         {
             return;

@@ -222,29 +222,34 @@ internal static class Cards
 
         string cpu = Percent(snapshot.CpuPercent);
         string ram = Percent(snapshot.MemoryPercent);
-        string battery = snapshot.BatteryPercent is int batteryPercent
-            ? batteryPercent.ToString(German) + " %"
-            : "–";
 
         string memoryDetail = snapshot.MemoryTotalBytes > 0
             ? $"{Gigabytes(snapshot.MemoryUsedBytes)} von {Gigabytes(snapshot.MemoryTotalBytes)} GB"
             : "Nicht verfügbar";
 
-        string batteryDetail = snapshot.Battery switch
-        {
-            BatteryState.Charging => "Lädt",
-            BatteryState.OnAc => "Netzbetrieb",
-            BatteryState.OnBattery => "Akkubetrieb",
-            BatteryState.NoBattery => "Kein Akku",
-            _ => "Nicht verfügbar"
-        };
-
-        var columns = new object[]
+        var columns = new List<object>
         {
             Stat(cpu, "CPU", small ? null : $"{snapshot.LogicalProcessors} logische Kerne"),
-            Stat(ram, "Arbeitsspeicher", small ? null : memoryDetail),
-            Stat(battery, "Akku", small ? null : batteryDetail)
+            Stat(ram, "Arbeitsspeicher", small ? null : memoryDetail)
         };
+
+        // Devices without a battery get no battery column, so CPU and RAM share the card.
+        if (snapshot.HasBattery)
+        {
+            string battery = snapshot.BatteryPercent is int batteryPercent
+                ? batteryPercent.ToString(German) + " %"
+                : "–";
+
+            string batteryDetail = snapshot.Battery switch
+            {
+                BatteryState.Charging => "Lädt",
+                BatteryState.OnAc => "Netzbetrieb",
+                BatteryState.OnBattery => "Akkubetrieb",
+                _ => "Nicht verfügbar"
+            };
+
+            columns.Add(Stat(battery, "Akku", small ? null : batteryDetail));
+        }
 
         var body = new List<object>();
 
@@ -284,7 +289,7 @@ internal static class Cards
         {
             type = "ColumnSet",
             spacing = "medium",
-            columns
+            columns = columns.ToArray()
         });
 
         return Serialize(new CardDocument { Body = body });

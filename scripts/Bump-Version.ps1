@@ -1,0 +1,151 @@
+[CmdletBinding()]
+param(
+    [Parameter(Position = 0)]
+    [string]$Version,
+
+    # Verifies all version sources (and the tag, if given) without changing them.
+    [switch]$Check,
+
+    # Checks the release tag (for example v1.2.8) against the manifest.
+    [string]$Tag
+)
+
+$ErrorActionPreference = 'Stop'
+
+$scriptRoot = $PSScriptRoot
+if ([string]::IsNullOrEmpty($scriptRoot)) {
+    $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+}
+
+$repoRoot = [System.IO.Path]::GetFullPath((Join-Path $scriptRoot '..'))
+$manifestPath = Join-Path $repoRoot 'src\WidgetProvider\Package.appxmanifest'
+$readmePath = Join-Path $repoRoot 'README.md'
+$storeReadmePath = Join-Path $repoRoot 'store\README.md'
+$releaseNotesPath = Join-Path $repoRoot '.github\windows-release-notes.md'
+
+# The version lives in three places; the manifest is the source of truth.
+$manifestPattern = '(<Identity\b[^>]*?\bVersion=")(\d+\.\d+\.\d+\.\d+)(")'
+$readmePattern = '(\|\s*App-Paket\s*\|\s*)(\d+\.\d+\.\d+\.\d+)(\s*\|)'
+$storeReadmePattern = '(\|\s*Paketversion\s*\|\s*)(\d+\.\d+\.\d+\.\d+)(\s*\|)'
+
+function Read-VersionSource {
+    param([string]$Path, [string]$Pattern, [string]$Label)
+
+    if (-not (Test-Path $Path)) {
+        throw "$Label not found at '$Path'."
+    }
+
+    $match = [regex]::Match((Get-Content -Path $Path -Raw), $Pattern)
+    if (-not $match.Success) {
+        throw "$Label has no version field."
+    }
+
+    return $match.Groups[2].Value
+}
+
+function Write-VersionSource {
+    param([string]$Path, [string]$Pattern, [string]$TargetVersion)
+
+    $text = Get-Content -Path $Path -Raw
+    $updated = [regex]::Replace($text, $Pattern, {
+        param($match)
+        $match.Groups[1].Value + $TargetVersion + $match.Groups[3].Value
+    })
+
+    [System.IO.File]::WriteAllText($Path, $updated)
+}
+
+function Resolve-TargetVersion {
+    param([string]$InputVersion)
+
+    $match = [regex]::Match($InputVersion, '^(?<major>\d{1,5})\.(?<minor>\d{1,5})\.(?<build>\d{1,5})(?:\.(?<revision>\d{1,5}))?$')
+    if (-not $match.Success) {
+        throw "'$InputVersion' is not a version like 1.2.9 or 1.2.9.0."
+    }
+
+    $revision = $match.Groups['revision'].Value
+    if ($revision -ne '' -and $revision -ne '0') {
+        throw "The fourth part of '$InputVersion' must be 0 for the Store."
+    }
+
+    return "$($match.Groups['major'].Value).$($match.Groups['minor'].Value).$($match.Groups['build'].Value).0"
+}
+
+function Get-ShortVersion {
+    param([string]$PackageVersion)
+
+    return $PackageVersion -replace '\.0$', ''
+}
+
+$manifestVersion = Read-VersionSource -Path $manifestPath -Pattern $manifestPattern -Label 'The package manifest'
+
+if ($Check) {
+    $problems = @()
+
+    if ($manifestVersion -notmatch '^\d{1,5}\.\d{1,5}\.\d{1,5}\.0$') {
+        $problems += "Manifest: version '$manifestVersion' must be <major>.<minor>.<build>.0."
+    }
+
+    $readmeVersion = Read-VersionSource -Path $readmePath -Pattern $readmePattern -Label 'README.md'
+    if ($readmeVersion -ne $manifestVersion) {
+        $problems += "README.md: the App-Paket row is $readmeVersion, the manifest has $manifestVersion."
+    }
+
+    $storeVersion = Read-VersionSource -Path $storeReadmePath -Pattern $storeReadmePattern -Label 'store/README.md'
+    if ($storeVersion -ne $manifestVersion) {
+        $problems += "store/README.md: the Paketversion row is $storeVersion, the manifest has $manifestVersion."
+    }
+
+    if (-not [string]::IsNullOrWhiteSpace($Tag)) {
+        $tagMatch = [regex]::Match($Tag, '^v(?<major>\d{1,5})\.(?<minor>\d{1,5})\.(?<build>\d{1,5})$')
+        if (-not $tagMatch.Success) {
+            $problems += "The tag '$Tag' does not look like v<major>.<minor>.<build>."
+        }
+        else {
+            $tagVersion = "$($tagMatch.Groups['major'].Value).$($tagMatch.Groups['minor'].Value).$($tagMatch.Groups['build'].Value).0"
+            if ($tagVersion -ne $manifestVersion) {
+                $problems += "The tag '$Tag' is $tagVersion, the manifest is $manifestVersion."
+            }
+        }
+    }
+
+    if ($problems.Count -gt 0) {
+        Write-Host ''
+        Write-Host 'The version sources are not consistent:' -ForegroundColor Red
+        foreach ($problem in $problems) {
+            Write-Host "  - $problem" -ForegroundColor Red
+        }
+        Write-Host ''
+        exit 1
+    }
+
+    $tagNote = if ([string]::IsNullOrWhiteSpace($Tag)) { '' } else { ", tag $Tag" }
+    Write-Host "Version check passed: $manifestVersion (manifest, README.md, store/README.md$tagNote)." -ForegroundColor Green
+    exit 0
+}
+
+if ([string]::IsNullOrWhiteSpace($Version)) {
+    throw 'Pass a version like 1.2.9, or use -Check to verify the sources.'
+}
+
+$targetVersion = Resolve-TargetVersion -InputVersion $Version
+$targetShortVersion = Get-ShortVersion -PackageVersion $targetVersion
+$previousVersion = $manifestVersion
+
+Write-Host "==> Bumping $previousVersion -> $targetVersion" -ForegroundColor Cyan
+Write-VersionSource -Path $manifestPath -Pattern $manifestPattern -TargetVersion $targetVersion
+Write-VersionSource -Path $readmePath -Pattern $readmePattern -TargetVersion $targetVersion
+Write-VersionSource -Path $storeReadmePath -Pattern $storeReadmePattern -TargetVersion $targetVersion
+
+if (-not (Select-String -Path $releaseNotesPath -Pattern "^### Neu in $([regex]::Escape($targetShortVersion))\s*$" -Quiet)) {
+    Write-Host "Warning: add '### Neu in $targetShortVersion' with at least one bullet to '$releaseNotesPath'." -ForegroundColor Yellow
+}
+
+$listingPath = Join-Path $repoRoot 'store\listing.md'
+if ((Test-Path $listingPath) -and (Select-String -Path $listingPath -Pattern [regex]::Escape($previousVersion) -Quiet)) {
+    Write-Host "Warning: store\listing.md still mentions $previousVersion; update 'Was ist neu' from the release notes." -ForegroundColor Yellow
+}
+
+Write-Host ''
+Write-Host "Version bumped: $targetVersion" -ForegroundColor Green
+Write-Host 'Next: scripts\Check-ReleaseNotes.ps1, scripts\Build.ps1 -Store -Check, scripts\Build.ps1 -Store.'

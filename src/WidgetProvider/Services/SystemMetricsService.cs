@@ -19,7 +19,11 @@ internal sealed record SystemSnapshot(
     int? BatteryPercent,
     BatteryState Battery,
     int LogicalProcessors,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset UpdatedAt)
+{
+    /// <summary>False only when Windows reports that the device has no system battery.</summary>
+    public bool HasBattery => Battery != BatteryState.NoBattery;
+}
 
 /// <summary>
 /// Samples CPU, RAM and battery only when a widget asks for new content. The CPU
@@ -33,6 +37,16 @@ internal sealed class SystemMetricsService
     private const byte BatteryPercentUnknown = 255;
 
     private readonly SemaphoreSlim _gate = new(1, 1);
+
+    /// <summary>
+    /// Reads only the power status, without the 500 ms CPU sample, so the desktop
+    /// host can hide the battery stat on its very first layout.
+    /// </summary>
+    public static bool IsBatteryPresent()
+    {
+        ReadBattery(out _, out BatteryState state);
+        return state != BatteryState.NoBattery;
+    }
 
     public async Task<SystemSnapshot> GetSnapshotAsync(CancellationToken cancellationToken = default)
     {

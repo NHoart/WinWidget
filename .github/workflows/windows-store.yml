@@ -1,0 +1,105 @@
+# Builds the Microsoft Store package. The package stays a workflow artifact:
+# never attach an AppX/MSIX to a GitHub release, the Store is the distribution
+# channel for it.
+name: Windows Store package
+
+on:
+  push:
+    tags:
+      - 'v*'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'store/**'
+      - '.github/workflows/windows-store.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-store-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Build Store package
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Check the version sources
+        if: github.ref_type != 'tag'
+        shell: pwsh
+        run: ./scripts/Bump-Version.ps1 -Check
+
+      - name: Check the version and the release tag
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: ./scripts/Bump-Version.ps1 -Check -Tag $env:GITHUB_REF_NAME
+
+      - name: Check the release notes
+        shell: pwsh
+        run: ./scripts/Check-ReleaseNotes.ps1
+
+      # Until the Partner Center identity is filled, non-tag runs build a
+      # *-test package; the Store package itself is only built for a release tag
+      # and then needs the real identity from store\store.config.json.
+      - name: Check the Store configuration (test identity)
+        if: github.ref_type != 'tag'
+        shell: pwsh
+        run: ./scripts/Build.ps1 -Store -Check -AllowPlaceholderIdentity
+
+      - name: Check the Store configuration (Store identity)
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: ./scripts/Build.ps1 -Store -Check
+
+      - name: Build the Store package (test identity)
+        if: github.ref_type != 'tag'
+        shell: pwsh
+        run: ./scripts/Build.ps1 -Store -AllowPlaceholderIdentity
+
+      - name: Build the Store package
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: ./scripts/Build.ps1 -Store
+
+      - name: Verify the package
+        shell: pwsh
+        run: |
+          $testIdentity = '${{ github.ref_type }}' -ne 'tag'
+          Get-ChildItem artifacts/store/*.appx | ForEach-Object {
+            if ($testIdentity) {
+              ./scripts/Verify-Appx.ps1 -Path $_.FullName -TestIdentity
+            }
+            else {
+              ./scripts/Verify-Appx.ps1 -Path $_.FullName
+            }
+          }
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.ref_type == 'tag' && 'CustomWidgets-appx' || 'CustomWidgets-appx-test' }}
+          path: |
+            artifacts/store/*.appx
+            artifacts/store/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30

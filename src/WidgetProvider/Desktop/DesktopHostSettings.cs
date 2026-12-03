@@ -4,14 +4,22 @@ using System.Text.Json;
 namespace CustomWidgets.WidgetProvider.Desktop;
 
 /// <summary>
-/// Persists the desktop host position in local app data. The values are WPF
-/// device-independent pixels, so the position survives restarts and DPI changes.
+/// Persists the desktop host position and the visible system metrics in local
+/// app data. The position values are WPF device-independent pixels, so they
+/// survive restarts and DPI changes. Missing metric switches fall back to
+/// visible, which keeps settings files from older versions valid.
 /// </summary>
 internal sealed class DesktopHostSettings
 {
-    public double Left { get; init; }
+    public double Left { get; set; }
 
-    public double Top { get; init; }
+    public double Top { get; set; }
+
+    public bool ShowCpu { get; set; } = true;
+
+    public bool ShowRam { get; set; } = true;
+
+    public bool ShowBattery { get; set; } = true;
 
     private static string SettingsPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -41,14 +49,14 @@ internal sealed class DesktopHostSettings
         }
         catch (Exception ex)
         {
-            Log.Warn($"Desktop position could not be loaded: {ex.GetType().Name}: {ex.Message}");
+            Log.Warn($"Desktop settings could not be loaded: {ex.GetType().Name}: {ex.Message}");
             return null;
         }
     }
 
-    public static void Save(double left, double top)
+    public void Save()
     {
-        if (!double.IsFinite(left) || !double.IsFinite(top))
+        if (!double.IsFinite(Left) || !double.IsFinite(Top))
         {
             return;
         }
@@ -62,16 +70,30 @@ internal sealed class DesktopHostSettings
             }
 
             Directory.CreateDirectory(directory);
+
+            // Replace through a temporary file so a failure mid-write cannot
+            // leave a truncated settings file behind.
+            string tempPath = SettingsPath + ".tmp";
             File.WriteAllText(
-                SettingsPath,
-                JsonSerializer.Serialize(
-                    new DesktopHostSettings { Left = left, Top = top },
-                    new JsonSerializerOptions { WriteIndented = true }));
-            Log.Info($"Desktop position saved: {left:0}, {top:0}.");
+                tempPath,
+                JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+            File.Move(tempPath, SettingsPath, overwrite: true);
+            Log.Info(
+                $"Desktop settings saved: {Left:0}, {Top:0}; " +
+                $"cpu={ShowCpu}, ram={ShowRam}, battery={ShowBattery}.");
         }
         catch (Exception ex)
         {
-            Log.Warn($"Desktop position could not be saved: {ex.GetType().Name}: {ex.Message}");
+            try
+            {
+                File.Delete(SettingsPath + ".tmp");
+            }
+            catch
+            {
+                // Best effort only; the original settings file is unchanged.
+            }
+
+            Log.Warn($"Desktop settings could not be saved: {ex.GetType().Name}: {ex.Message}");
         }
     }
 }

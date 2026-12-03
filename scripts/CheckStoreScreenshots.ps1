@@ -1,0 +1,142 @@
+[CmdletBinding()]
+param(
+    # Default: store\screenshots.
+    [string]$ScreenshotsPath,
+
+    # Optional: also compare the set with the live Store listing.
+    [string]$StoreId
+)
+
+$ErrorActionPreference = 'Stop'
+
+$scriptRoot = $PSScriptRoot
+if ([string]::IsNullOrEmpty($scriptRoot)) {
+    $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+}
+
+$repoRoot = [System.IO.Path]::GetFullPath((Join-Path $scriptRoot '..'))
+$storeConfigPath = Join-Path $repoRoot 'store\store.config.json'
+
+if ([string]::IsNullOrEmpty($ScreenshotsPath)) {
+    $ScreenshotsPath = Join-Path $repoRoot 'store\screenshots'
+}
+
+# Keep this list in sync with store\README.md and store\listing.md.
+$minimumWidth = 1366
+$minimumHeight = 768
+$motifs = @(
+    '01-board',
+    '02-jetzt-laeuft',
+    '03-system',
+    '04-sperrbildschirm',
+    '05-desktop-host',
+    '06-lautstaerke'
+)
+
+function Get-PngSize {
+    param([string]$Path)
+
+    $bytes = [System.IO.File]::ReadAllBytes($Path)
+    if ($bytes.Length -lt 24 -or
+        $bytes[0] -ne 0x89 -or $bytes[1] -ne 0x50 -or
+        $bytes[2] -ne 0x4E -or $bytes[3] -ne 0x47) {
+        throw "Not a PNG file: '$Path'."
+    }
+
+    $width = ($bytes[16] -shl 24) -bor ($bytes[17] -shl 16) -bor ($bytes[18] -shl 8) -bor $bytes[19]
+    $height = ($bytes[20] -shl 24) -bor ($bytes[21] -shl 16) -bor ($bytes[22] -shl 8) -bor $bytes[23]
+    return [pscustomobject]@{ Width = $width; Height = $height }
+}
+
+if (-not (Test-Path $storeConfigPath)) {
+    throw "Store configuration not found at '$storeConfigPath'."
+}
+
+$config = Get-Content -Path $storeConfigPath -Raw | ConvertFrom-Json
+$listingLanguages = @($config.listingLanguages | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+if ($listingLanguages.Count -eq 0) {
+    throw 'store.config.json: listingLanguages is empty.'
+}
+
+$problems = @()
+
+foreach ($language in $listingLanguages) {
+    $short = $language.Split('-')[0].ToLowerInvariant()
+    $folder = Join-Path $ScreenshotsPath $short
+
+    if (-not (Test-Path $folder)) {
+        $problems += "Missing folder 'store\screenshots\$short' for the listing language '$language'."
+        continue
+    }
+
+    foreach ($motif in $motifs) {
+        $fileName = "$short-$motif.png"
+        $filePath = Join-Path $folder $fileName
+        if (-not (Test-Path $filePath)) {
+            $problems += "Missing screenshot 'store\screenshots\$short\$fileName'."
+            continue
+        }
+
+        $size = Get-PngSize -Path $filePath
+        if ($size.Width -lt $minimumWidth -or $size.Height -lt $minimumHeight) {
+            $problems += "'$fileName' is $($size.Width)x$($size.Height); the Store needs at least ${minimumWidth}x${minimumHeight}."
+        }
+    }
+}
+
+if (-not [string]::IsNullOrWhiteSpace($StoreId)) {
+    if ($StoreId -notmatch '^9[A-Z0-9]{11}$') {
+        $problems += "storeId '$StoreId' does not look like a Store product ID (12 characters, starting with 9)."
+    }
+
+    if ($PSVersionTable.PSVersion.Major -lt 6) {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    }
+
+    foreach ($language in $listingLanguages) {
+        $short = $language.Split('-')[0].ToLowerInvariant()
+        $market = $language.Split('-')[1].ToUpperInvariant()
+        $uri = "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=$StoreId&market=$market&languages=$short-$($market.ToLowerInvariant())"
+
+        try {
+            $response = Invoke-RestMethod -Uri $uri -Method Get
+        }
+        catch {
+            $problems += "The Store catalog for '$language' could not be read: $($_.Exception.Message)"
+            continue
+        }
+
+        $product = @($response.Products)[0]
+        if (-not $product) {
+            $problems += "The Store returned no product for '$language' (Store ID $StoreId)."
+            continue
+        }
+
+        $images = @((@($product.LocalizedProperties)[0].Images) | Where-Object { $_.ImagePurpose -eq 'Screenshot' })
+        if ($images.Count -ne $motifs.Count) {
+            $problems += "The live listing has $($images.Count) screenshots, the local set has $($motifs.Count). Upload the complete set again."
+            continue
+        }
+
+        foreach ($image in $images) {
+            if ($image.Width -lt $minimumWidth -or $image.Height -lt $minimumHeight) {
+                $problems += "A live screenshot is $($image.Width)x$($image.Height); the Store needs at least ${minimumWidth}x${minimumHeight}."
+            }
+        }
+
+        $sizes = @($images | ForEach-Object { "$($_.Width)x$($_.Height)" }) -join ', '
+        Write-Host "Live: $language has $($images.Count) screenshots ($sizes)."
+    }
+}
+
+if ($problems.Count -gt 0) {
+    Write-Host ''
+    Write-Host 'The Store screenshots are not ready:' -ForegroundColor Red
+    foreach ($problem in $problems) {
+        Write-Host "  - $problem" -ForegroundColor Red
+    }
+    Write-Host ''
+    exit 1
+}
+
+Write-Host "Store screenshots: ok ($($listingLanguages.Count) languages x $($motifs.Count) motifs, at least ${minimumWidth}x${minimumHeight})." -ForegroundColor Green

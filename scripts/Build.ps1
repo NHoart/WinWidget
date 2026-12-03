@@ -5,7 +5,21 @@ param(
 
     [string]$OutputDirectory,
 
-    [switch]$SkipSign
+    [switch]$SkipSign,
+
+    # Packages the app for the Microsoft Store: the identity from
+    # store\store.config.json replaces the sideloading identity and the package
+    # stays unsigned, because the Store signs every submitted package.
+    [switch]$Store,
+
+    # Validates the Store configuration, the manifest and the identity injection
+    # without building anything. Use it together with -Store.
+    [switch]$Check,
+
+    # Test builds only: allows a placeholder identity and writes a *-test
+    # package so the packaging can be exercised. Such a package must never be
+    # submitted to Partner Center.
+    [switch]$AllowPlaceholderIdentity
 )
 
 $ErrorActionPreference = 'Stop'
@@ -15,17 +29,37 @@ if ([string]::IsNullOrEmpty($scriptRoot)) {
     $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 }
 
-if ([string]::IsNullOrEmpty($OutputDirectory)) {
-    $OutputDirectory = Join-Path $scriptRoot '..\artifacts'
-}
-
 $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $scriptRoot '..'))
-$outputRoot = [System.IO.Path]::GetFullPath($OutputDirectory)
 $projectPath = Join-Path $repoRoot 'src\WidgetProvider\WidgetProvider.csproj'
 $manifestPath = Join-Path $repoRoot 'src\WidgetProvider\Package.appxmanifest'
+$storeConfigPath = Join-Path $repoRoot 'store\store.config.json'
+
+# The sideloading identity and the capabilities the Store validates.
+$placeholderIdentityName = 'CustomWidgets.WidgetProvider'
+$placeholderPublisher = 'CN=CustomWidgets Development'
+$restrictedCapabilityNamespace = 'http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities'
+$widgetsCapabilityNamespace = 'http://schemas.microsoft.com/appx/manifest/uap/windows10/7'
+
+if ($Check -and -not $Store) {
+    throw '-Check validates the Store build; use it together with -Store.'
+}
+
+# The CI workflow sets this instead of passing the switch (like Toolbox's
+# ALLOW_STORE_PLACEHOLDER for test artifacts).
+$AllowPlaceholderIdentity = $AllowPlaceholderIdentity -or ($env:ALLOW_STORE_PLACEHOLDER -eq '1')
+
+if ([string]::IsNullOrEmpty($OutputDirectory)) {
+    if ($Store) {
+        $OutputDirectory = Join-Path $repoRoot 'artifacts\store'
+    }
+    else {
+        $OutputDirectory = Join-Path $repoRoot 'artifacts'
+    }
+}
+
+$outputRoot = [System.IO.Path]::GetFullPath($OutputDirectory)
 $publishDir = Join-Path $outputRoot 'publish'
 $layoutDir = Join-Path $outputRoot 'layout'
-$msixPath = Join-Path $outputRoot 'CustomWidgets.msix'
 
 function Find-BuildTool {
     param([string]$Name)
@@ -41,9 +75,324 @@ function Find-BuildTool {
         Select-Object -First 1
 }
 
+function Read-StoreConfig {
+    if (-not (Test-Path $storeConfigPath)) {
+        throw "Store configuration not found at '$storeConfigPath'."
+    }
+
+    return Get-Content -Path $storeConfigPath -Raw | ConvertFrom-Json
+}
+
+function Read-PackageManifest {
+    param([string]$Path)
+
+    $document = New-Object System.Xml.XmlDocument
+    $document.Load($Path)
+
+    $identity = $document.SelectSingleNode("/*[local-name()='Package']/*[local-name()='Identity']")
+    if (-not $identity) {
+        throw "The manifest has no Identity element: '$Path'."
+    }
+
+    $publisherDisplayName = $document.SelectSingleNode("/*[local-name()='Package']/*[local-name()='Properties']/*[local-name()='PublisherDisplayName']")
+    $visualElements = $document.SelectSingleNode("/*[local-name()='Package']/*[local-name()='Applications']/*[local-name()='Application']/*[local-name()='VisualElements']")
+
+    $resources = @($document.SelectNodes("/*[local-name()='Package']/*[local-name()='Resources']/*[local-name()='Resource']") |
+        ForEach-Object { $_.GetAttribute('Language') } |
+        Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+
+    $capabilities = @($document.SelectNodes("/*[local-name()='Package']/*[local-name()='Capabilities']/*") |
+        ForEach-Object { "$($_.NamespaceURI)|$($_.GetAttribute('Name'))" })
+
+    return [pscustomobject]@{
+        Version              = $identity.GetAttribute('Version')
+        Name                 = $identity.GetAttribute('Name')
+        Publisher            = $identity.GetAttribute('Publisher')
+        PublisherDisplayName = if ($publisherDisplayName) { $publisherDisplayName.InnerText.Trim() } else { '' }
+        AppListEntry         = if ($visualElements) { $visualElements.GetAttribute('AppListEntry') } else { '' }
+        Resources            = $resources
+        Capabilities         = $capabilities
+    }
+}
+
+function Write-StoreManifest {
+    param(
+        [string]$SourcePath,
+        [string]$DestinationPath,
+        $Identity
+    )
+
+    $document = New-Object System.Xml.XmlDocument
+    $document.PreserveWhitespace = $true
+    $document.Load($SourcePath)
+
+    $identityNode = $document.SelectSingleNode("/*[local-name()='Package']/*[local-name()='Identity']")
+    if (-not $identityNode) {
+        throw "The manifest has no Identity element: '$SourcePath'."
+    }
+
+    $identityNode.SetAttribute('Name', $Identity.Name)
+    $identityNode.SetAttribute('Publisher', $Identity.Publisher)
+
+    if (-not [string]::IsNullOrWhiteSpace($Identity.PublisherDisplayName)) {
+        $displayNameNode = $document.SelectSingleNode("/*[local-name()='Package']/*[local-name()='Properties']/*[local-name()='PublisherDisplayName']")
+        if (-not $displayNameNode) {
+            throw "The manifest has no Properties/PublisherDisplayName element: '$SourcePath'."
+        }
+
+        $displayNameNode.InnerText = $Identity.PublisherDisplayName
+    }
+
+    $settings = New-Object System.Xml.XmlWriterSettings
+    $settings.Encoding = New-Object System.Text.UTF8Encoding($false)
+    $settings.Indent = $false
+
+    $writer = [System.Xml.XmlWriter]::Create($DestinationPath, $settings)
+    try {
+        $document.Save($writer)
+    }
+    finally {
+        $writer.Dispose()
+    }
+}
+
+function Resolve-StoreIdentity {
+    param(
+        $Config,
+        [switch]$AllowPlaceholder
+    )
+
+    $problems = @()
+    $warnings = @()
+
+    $name = "$($Config.identityName)".Trim()
+    $publisher = "$($Config.publisher)".Trim()
+    $publisherDisplayName = "$($Config.publisherDisplayName)".Trim()
+    $storeId = "$($Config.storeId)".Trim()
+
+    if ($AllowPlaceholder) {
+        if ($name -eq '' -or $name -eq $placeholderIdentityName) {
+            $name = "$placeholderIdentityName-test"
+        }
+
+        if ($publisher -eq '' -or $publisher -eq $placeholderPublisher) {
+            $publisher = $placeholderPublisher
+        }
+
+        if ($publisherDisplayName -eq '') {
+            $publisherDisplayName = 'CustomWidgets Test'
+        }
+
+        $warnings += 'Placeholder identity in use: the package name carries -test and must never be submitted.'
+    }
+    else {
+        if ($name -eq '') {
+            $problems += 'store.config.json: identityName is empty. Copy Package/Identity/Name from Partner Center.'
+        }
+        elseif ($name -eq $placeholderIdentityName) {
+            $problems += "store.config.json: identityName is still the sideloading placeholder '$placeholderIdentityName'."
+        }
+        elseif ($name -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]{2,49}$') {
+            $problems += "store.config.json: identityName '$name' is not a valid package identity name."
+        }
+
+        if ($publisher -eq '') {
+            $problems += 'store.config.json: publisher is empty. Copy Package/Identity/Publisher from Partner Center.'
+        }
+        elseif ($publisher -eq $placeholderPublisher) {
+            $problems += "store.config.json: publisher is still the development certificate '$placeholderPublisher'."
+        }
+        elseif ($publisher -notmatch '^CN=\{?[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\}?$') {
+            $problems += "store.config.json: publisher '$publisher' must be 'CN=<publisher GUID from Partner Center>'."
+        }
+
+        if ($publisherDisplayName -eq '') {
+            $problems += 'store.config.json: publisherDisplayName is empty. Copy the publisher display name from Partner Center.'
+        }
+    }
+
+    if ($storeId -eq '') {
+        $warnings += 'storeId is empty: fill it once the product name is reserved in Partner Center.'
+    }
+    elseif ($storeId -notmatch '^9[A-Z0-9]{11}$') {
+        $warnings += "storeId '$storeId' does not look like a Store product ID (12 characters, starting with 9)."
+    }
+
+    return [pscustomobject]@{
+        Identity = [pscustomobject]@{
+            Name                 = $name
+            Publisher            = $publisher
+            PublisherDisplayName = $publisherDisplayName
+            StoreId              = $storeId
+        }
+        Problems = $problems
+        Warnings = $warnings
+    }
+}
+
+function Test-StoreManifest {
+    param($Manifest, $Config)
+
+    $problems = @()
+    $notes = @()
+
+    if ($Manifest.Version -notmatch '^\d{1,5}\.\d{1,5}\.\d{1,5}\.0$') {
+        $problems += "Manifest: version '$($Manifest.Version)' must be <major>.<minor>.<build>.0; Partner Center rejects other revisions."
+    }
+
+    if ($Manifest.AppListEntry -eq 'none') {
+        $problems += 'Manifest: AppListEntry="none" makes the package a headless app. The Store rejects headless apps without the HeadlessAppBypass waiver, so the attribute has to go and the app needs a Start menu entry.'
+    }
+
+    $listingLanguages = @($Config.listingLanguages | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+    if ($listingLanguages.Count -eq 0) {
+        $problems += 'store.config.json: listingLanguages is empty.'
+    }
+    else {
+        if ($Manifest.Resources.Count -eq 0) {
+            $problems += 'Manifest: the package declares no <Resource Language="..."/> entries.'
+        }
+
+        foreach ($language in $Manifest.Resources) {
+            if ($listingLanguages -notcontains $language) {
+                $problems += "Manifest: the resource language '$language' has no Store listing. Add a listing for it or drop the resource."
+            }
+        }
+
+        foreach ($language in $listingLanguages) {
+            if ($Manifest.Resources -notcontains $language) {
+                $problems += "Manifest: the listing language '$language' is missing from the package resources."
+            }
+        }
+    }
+
+    if ($Manifest.Capabilities -notcontains "$restrictedCapabilityNamespace|runFullTrust") {
+        $problems += 'Manifest: rescap:runFullTrust is missing; packaged Win32 apps need it.'
+    }
+
+    if ($Manifest.Capabilities -contains "$widgetsCapabilityNamespace|globalMediaControl") {
+        $notes += 'Restricted capability uap7:globalMediaControl is declared: justify it in Partner Center under Submission options -> Restricted capabilities. Certification approves it separately.'
+    }
+
+    return [pscustomobject]@{
+        Problems = $problems
+        Notes = $notes
+    }
+}
+
+# --- Validate -----------------------------------------------------------
+
+Write-Host '==> Reading the package manifest' -ForegroundColor Cyan
+$manifest = Read-PackageManifest -Path $manifestPath
+
+$problems = [System.Collections.Generic.List[string]]::new()
+$warnings = [System.Collections.Generic.List[string]]::new()
+$notes = [System.Collections.Generic.List[string]]::new()
+$storeConfig = $null
+$storeIdentity = $null
+
+if ($Store) {
+    Write-Host "==> Reading the Store configuration ($storeConfigPath)" -ForegroundColor Cyan
+    $storeConfig = Read-StoreConfig
+
+    $resolved = Resolve-StoreIdentity -Config $storeConfig -AllowPlaceholder:$AllowPlaceholderIdentity
+    $storeIdentity = $resolved.Identity
+    $problems.AddRange([string[]]$resolved.Problems)
+    $warnings.AddRange([string[]]$resolved.Warnings)
+
+    $manifestCheck = Test-StoreManifest -Manifest $manifest -Config $storeConfig
+    $problems.AddRange([string[]]$manifestCheck.Problems)
+    $notes.AddRange([string[]]$manifestCheck.Notes)
+
+    # Prove that the Store identity really ends up in a copy of the manifest.
+    $probePath = Join-Path ([System.IO.Path]::GetTempPath()) ("customwidgets-store-manifest-{0}.xml" -f [guid]::NewGuid().ToString('N'))
+    try {
+        Write-StoreManifest -SourcePath $manifestPath -DestinationPath $probePath -Identity $storeIdentity
+        $injected = Read-PackageManifest -Path $probePath
+
+        if ($injected.Name -ne $storeIdentity.Name) {
+            $problems.Add("Manifest injection: identity name is '$($injected.Name)' instead of '$($storeIdentity.Name)'.")
+        }
+
+        if ($injected.Publisher -ne $storeIdentity.Publisher) {
+            $problems.Add("Manifest injection: publisher is '$($injected.Publisher)' instead of '$($storeIdentity.Publisher)'.")
+        }
+
+        if ($storeIdentity.PublisherDisplayName -ne '' -and $injected.PublisherDisplayName -ne $storeIdentity.PublisherDisplayName) {
+            $problems.Add("Manifest injection: publisher display name is '$($injected.PublisherDisplayName)' instead of '$($storeIdentity.PublisherDisplayName)'.")
+        }
+    }
+    finally {
+        Remove-Item -Path $probePath -Force -ErrorAction SilentlyContinue
+    }
+}
+else {
+    if ($AllowPlaceholderIdentity) {
+        $warnings.Add('-AllowPlaceholderIdentity only affects -Store builds and is ignored.')
+    }
+
+    if ($manifest.Version -notmatch '^\d+\.\d+\.\d+\.\d+$') {
+        $problems.Add("Manifest: version '$($manifest.Version)' is not a four-part package version.")
+    }
+
+    if ($manifest.Name -ne $placeholderIdentityName -or $manifest.Publisher -ne $placeholderPublisher) {
+        $warnings.Add('The manifest carries a non-development identity; sideloading then needs a matching trusted certificate.')
+    }
+}
+
+foreach ($warning in $warnings) {
+    Write-Host "Warning: $warning" -ForegroundColor Yellow
+}
+
+foreach ($note in $notes) {
+    Write-Host "Note: $note" -ForegroundColor Yellow
+}
+
+if ($problems.Count -gt 0) {
+    Write-Host ''
+    Write-Host 'The Store build is not ready:' -ForegroundColor Red
+    foreach ($problem in $problems) {
+        Write-Host "  - $problem" -ForegroundColor Red
+    }
+    Write-Host ''
+    exit 1
+}
+
+if ($Check) {
+    Write-Host ''
+    Write-Host 'Store readiness check passed.' -ForegroundColor Green
+    Write-Host "  Identity:    $($storeIdentity.Name)"
+    Write-Host "  Publisher:   $($storeIdentity.Publisher)"
+    Write-Host "  Display:     $($storeIdentity.PublisherDisplayName)"
+    Write-Host "  Version:     $($manifest.Version)"
+    Write-Host "  Languages:   $($manifest.Resources -join ', ')"
+    Write-Host "  AppListEntry: $(if ($manifest.AppListEntry) { $manifest.AppListEntry } else { 'Start menu entry' })"
+    if ($storeIdentity.StoreId -ne '') {
+        Write-Host "  Store link:  ms-windows-store://pdp/?ProductId=$($storeIdentity.StoreId)"
+    }
+    Write-Host ''
+    exit 0
+}
+
+# --- Build --------------------------------------------------------------
+
+$version = $manifest.Version
+$isTestBuild = $Store -and $AllowPlaceholderIdentity
+$packageFileName = if ($Store) {
+    if ($isTestBuild) { "CustomWidgets-test-$version.appx" } else { "CustomWidgets-$version.appx" }
+}
+else {
+    'CustomWidgets.msix'
+}
+$packagePath = Join-Path $outputRoot $packageFileName
+
+if ($Store -and $SkipSign) {
+    Write-Host 'Store packages are never signed locally; -SkipSign is ignored.' -ForegroundColor Yellow
+}
+
 Write-Host '==> Cleaning output' -ForegroundColor Cyan
 Remove-Item -Path $publishDir, $layoutDir -Recurse -Force -ErrorAction SilentlyContinue
-Remove-Item -Path $msixPath -Force -ErrorAction SilentlyContinue
+Remove-Item -Path $packagePath -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $publishDir, $layoutDir | Out-Null
 
 Write-Host '==> Publishing self-contained provider (win-x64)' -ForegroundColor Cyan
@@ -60,7 +409,19 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Host '==> Assembling MSIX layout' -ForegroundColor Cyan
 Copy-Item -Path (Join-Path $publishDir '*') -Destination $layoutDir -Recurse -Force
-Copy-Item -Path $manifestPath -Destination (Join-Path $layoutDir 'AppxManifest.xml') -Force
+
+if ($Store) {
+    Write-Host '==> Writing the Store manifest (identity from store.config.json)' -ForegroundColor Cyan
+    Write-StoreManifest -SourcePath $manifestPath -DestinationPath (Join-Path $layoutDir 'AppxManifest.xml') -Identity $storeIdentity
+
+    $packagedManifest = Read-PackageManifest -Path (Join-Path $layoutDir 'AppxManifest.xml')
+    if ($packagedManifest.Name -ne $storeIdentity.Name -or $packagedManifest.Publisher -ne $storeIdentity.Publisher) {
+        throw 'The packaged manifest does not carry the Store identity.'
+    }
+}
+else {
+    Copy-Item -Path $manifestPath -Destination (Join-Path $layoutDir 'AppxManifest.xml') -Force
+}
 
 # Debug symbols are not needed in the shipped package.
 Get-ChildItem -Path $layoutDir -Filter '*.pdb' -Recurse -File | Remove-Item -Force
@@ -70,10 +431,32 @@ if (-not $makeAppx) {
     throw 'makeappx.exe was not found. Restore the Microsoft.Windows.SDK.BuildTools NuGet package first.'
 }
 
-Write-Host '==> Packing MSIX' -ForegroundColor Cyan
-& $makeAppx.FullName pack /d $layoutDir /p $msixPath /o
+Write-Host '==> Packing the package' -ForegroundColor Cyan
+& $makeAppx.FullName pack /d $layoutDir /p $packagePath /o
 if ($LASTEXITCODE -ne 0) {
     throw 'makeappx failed.'
+}
+
+$sizeMb = [Math]::Round((Get-Item $packagePath).Length / 1MB, 1)
+
+if ($Store) {
+    $hash = (Get-FileHash -Path $packagePath -Algorithm SHA256).Hash.ToLowerInvariant()
+    $sumsPath = Join-Path $outputRoot 'SHA256SUMS.txt'
+    [System.IO.File]::WriteAllText($sumsPath, "$hash  $packageFileName`n")
+
+    Write-Host ''
+    Write-Host "APPX: $packagePath ($sizeMb MB)" -ForegroundColor Green
+    Write-Host "SHA256: $hash" -ForegroundColor Green
+    Write-Host "Checksums: $sumsPath" -ForegroundColor Green
+
+    if ($isTestBuild) {
+        Write-Host 'This is a *-test package with a placeholder identity: never submit it.' -ForegroundColor Yellow
+    }
+    else {
+        Write-Host 'Upload it in Partner Center -> Submission -> Packages; the Store signs the package.' -ForegroundColor Green
+    }
+
+    return
 }
 
 if (-not $SkipSign) {
@@ -106,15 +489,14 @@ if (-not $SkipSign) {
 
     # Sign with the certificate from the current user's store. This needs neither
     # a PFX file nor a password, so no secret is stored in the repository.
-    & $signTool.FullName sign /fd SHA256 /sha1 $certificate.Thumbprint $msixPath
+    & $signTool.FullName sign /fd SHA256 /sha1 $certificate.Thumbprint $packagePath
     if ($LASTEXITCODE -ne 0) {
         throw 'signtool failed.'
     }
 }
 
-$sizeMb = [Math]::Round((Get-Item $msixPath).Length / 1MB, 1)
 Write-Host ''
-Write-Host "MSIX: $msixPath ($sizeMb MB)" -ForegroundColor Green
+Write-Host "MSIX: $packagePath ($sizeMb MB)" -ForegroundColor Green
 if (-not $SkipSign) {
     Write-Host "Development certificate: $(Join-Path $outputRoot 'dev-cert.cer')" -ForegroundColor Green
     Write-Host 'Install with: powershell -ExecutionPolicy Bypass -File .\scripts\Install.ps1 (as administrator)'

@@ -188,6 +188,75 @@
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Margin" Value="0,0,0,5" />
         </Style>
+
+        <Style x:Key="SwitchToggle" TargetType="{x:Type ToggleButton}">
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                        <Grid Background="Transparent">
+                            <Border x:Name="Track"
+                                    CornerRadius="10"
+                                    Background="#33FFFFFF" />
+                            <Ellipse x:Name="Knob"
+                                     Width="14"
+                                     Height="14"
+                                     Fill="#E6FFFFFF"
+                                     HorizontalAlignment="Left"
+                                     VerticalAlignment="Center"
+                                     Margin="3,0,0,0" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentBrush}" />
+                                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+                                <Setter TargetName="Knob" Property="Margin" Value="0,0,3,0" />
+                                <Setter TargetName="Knob" Property="Fill" Value="#FF08212E" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Track" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.3" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TextLinkButton" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="MinHeight" Value="20" />
+            <Setter Property="Padding" Value="0,3" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border Background="Transparent"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Grid Margin="16">
@@ -408,6 +477,13 @@
                                    Margin="0,0,8,0"
                                    VerticalAlignment="Center"
                                    ToolTip="Ziehen, um die Widgets zu verschieben" />
+                        <Button x:Name="EditButton"
+                                Style="{StaticResource SmallIconButton}"
+                                Content="&#xE70F;"
+                                Margin="0,0,2,0"
+                                AutomationProperties.Name="Angezeigte Werte bearbeiten"
+                                ToolTip="Angezeigte Werte bearbeiten"
+                                Click="OnEditClick" />
                         <Button x:Name="RefreshButton"
                                 Style="{StaticResource SmallIconButton}"
                                 Content="&#xE72C;"
@@ -416,26 +492,199 @@
                     </StackPanel>
                 </Grid>
 
-                <UniformGrid Grid.Row="1" Columns="3" Margin="0,18,0,8">
-                    <StackPanel Margin="0,0,10,0">
+                <UniformGrid x:Name="SystemMetricsGrid" Grid.Row="1" Columns="3" Margin="0,18,0,8">
+                    <StackPanel x:Name="CpuStat" Margin="0,0,10,0">
                         <TextBlock x:Name="CpuValue" Text="–" Style="{StaticResource StatValue}" />
                         <TextBlock Text="CPU" Style="{StaticResource StatLabel}" />
                         <ProgressBar x:Name="CpuBar" Style="{StaticResource MetricBar}" Value="0" />
                         <TextBlock x:Name="CpuDetail" Style="{StaticResource StatDetail}" />
                     </StackPanel>
-                    <StackPanel Margin="0,0,10,0">
+                    <StackPanel x:Name="RamStat" Margin="0,0,10,0">
                         <TextBlock x:Name="RamValue" Text="–" Style="{StaticResource StatValue}" />
                         <TextBlock Text="RAM" Style="{StaticResource StatLabel}" />
                         <ProgressBar x:Name="RamBar" Style="{StaticResource MetricBar}" Value="0" />
                         <TextBlock x:Name="RamDetail" Style="{StaticResource StatDetail}" />
                     </StackPanel>
-                    <StackPanel>
+                    <StackPanel x:Name="BatteryStat">
                         <TextBlock x:Name="BatteryValue" Text="–" Style="{StaticResource StatValue}" />
                         <TextBlock Text="AKKU" Style="{StaticResource StatLabel}" />
                         <ProgressBar x:Name="BatteryBar" Style="{StaticResource MetricBar}" Value="0" />
                         <TextBlock x:Name="BatteryDetail" Style="{StaticResource StatDetail}" />
                     </StackPanel>
                 </UniformGrid>
+
+                <Border x:Name="MetricsEditor"
+                        Grid.Row="1"
+                        Panel.ZIndex="2"
+                        Margin="0,8,0,4"
+                        Padding="12,10"
+                        Background="#F71B1B1B"
+                        BorderBrush="{StaticResource CardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Cursor="Arrow"
+                        Visibility="Collapsed"
+                        MouseLeftButtonDown="OnEditorMouseLeftButtonDown">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="ANGEZEIGTE WERTE"
+                                   Style="{StaticResource SectionLabel}"
+                                   FontSize="10"
+                                   Margin="0,0,0,2" />
+
+                        <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                            <Grid Margin="0,0,0,7"
+                                  Background="Transparent"
+                                  Cursor="Hand"
+                                  Tag="Cpu"
+                                  MouseLeftButtonDown="OnMetricRowMouseDown">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="CPU-Auslastung"
+                                               FontSize="12"
+                                               Foreground="{StaticResource PrimaryTextBrush}" />
+                                    <TextBlock Text="Last aller logischen Kerne"
+                                               FontSize="9"
+                                               Foreground="{StaticResource TertiaryTextBrush}"
+                                               Margin="0,1,0,0" />
+                                </StackPanel>
+                                <TextBlock x:Name="CpuToggleValue"
+                                           Grid.Column="1"
+                                           Text="–"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                           VerticalAlignment="Center"
+                                           Margin="8,0,2,0" />
+                                <ToggleButton x:Name="CpuToggle"
+                                              Grid.Column="2"
+                                              Style="{StaticResource SwitchToggle}"
+                                              Margin="8,0,0,0"
+                                              VerticalAlignment="Center"
+                                              Checked="OnMetricToggleChanged"
+                                              Unchecked="OnMetricToggleChanged"
+                                              AutomationProperties.Name="CPU-Auslastung anzeigen"
+                                              ToolTip="CPU-Auslastung anzeigen" />
+                            </Grid>
+                            <Grid Margin="0,0,0,7"
+                                  Background="Transparent"
+                                  Cursor="Hand"
+                                  Tag="Ram"
+                                  MouseLeftButtonDown="OnMetricRowMouseDown">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Arbeitsspeicher"
+                                               FontSize="12"
+                                               Foreground="{StaticResource PrimaryTextBrush}" />
+                                    <TextBlock Text="Belegter Arbeitsspeicher"
+                                               FontSize="9"
+                                               Foreground="{StaticResource TertiaryTextBrush}"
+                                               Margin="0,1,0,0" />
+                                </StackPanel>
+                                <TextBlock x:Name="RamToggleValue"
+                                           Grid.Column="1"
+                                           Text="–"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                           VerticalAlignment="Center"
+                                           Margin="8,0,2,0" />
+                                <ToggleButton x:Name="RamToggle"
+                                              Grid.Column="2"
+                                              Style="{StaticResource SwitchToggle}"
+                                              Margin="8,0,0,0"
+                                              VerticalAlignment="Center"
+                                              Checked="OnMetricToggleChanged"
+                                              Unchecked="OnMetricToggleChanged"
+                                              AutomationProperties.Name="Arbeitsspeicher anzeigen"
+                                              ToolTip="Arbeitsspeicher anzeigen" />
+                            </Grid>
+                            <Grid x:Name="BatteryRow"
+                                  Background="Transparent"
+                                  Cursor="Hand"
+                                  Tag="Battery"
+                                  MouseLeftButtonDown="OnMetricRowMouseDown">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="BatteryEditorLabel"
+                                               Text="Akkustand"
+                                               FontSize="12"
+                                               Foreground="{StaticResource PrimaryTextBrush}" />
+                                    <TextBlock x:Name="BatteryEditorDetail"
+                                               Text="Ladestand und Netzbetrieb"
+                                               FontSize="9"
+                                               Foreground="{StaticResource TertiaryTextBrush}"
+                                               Margin="0,1,0,0" />
+                                </StackPanel>
+                                <TextBlock x:Name="BatteryToggleValue"
+                                           Grid.Column="1"
+                                           Text="–"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                           VerticalAlignment="Center"
+                                           Margin="8,0,2,0" />
+                                <ToggleButton x:Name="BatteryToggle"
+                                              Grid.Column="2"
+                                              Style="{StaticResource SwitchToggle}"
+                                              Margin="8,0,0,0"
+                                              VerticalAlignment="Center"
+                                              Checked="OnMetricToggleChanged"
+                                              Unchecked="OnMetricToggleChanged"
+                                              AutomationProperties.Name="Akkustand anzeigen"
+                                              ToolTip="Akkustand anzeigen" />
+                            </Grid>
+                        </StackPanel>
+
+                        <Grid Grid.Row="2" Margin="0,7,0,0">
+                            <Button x:Name="ShowAllButton"
+                                    Style="{StaticResource TextLinkButton}"
+                                    Content="Alle wieder einblenden"
+                                    HorizontalAlignment="Left"
+                                    Click="OnShowAllClick" />
+                            <Button Style="{StaticResource TextLinkButton}"
+                                    Content="Fertig"
+                                    HorizontalAlignment="Right"
+                                    AutomationProperties.Name="Bearbeitung schließen"
+                                    Click="OnEditClick" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <StackPanel x:Name="MetricsEmptyState"
+                            Grid.Row="1"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Cursor="Arrow"
+                            Visibility="Collapsed"
+                            MouseLeftButtonDown="OnEditorMouseLeftButtonDown">
+                    <TextBlock Text="Keine Werte sichtbar"
+                               FontSize="12"
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               HorizontalAlignment="Center" />
+                    <Button Content="Alle wieder einblenden"
+                            Style="{StaticResource TextLinkButton}"
+                            HorizontalAlignment="Center"
+                            Margin="0,6,0,0"
+                            Click="OnShowAllClick" />
+                </StackPanel>
 
                 <TextBlock x:Name="UpdatedText"
                            Grid.Row="2"

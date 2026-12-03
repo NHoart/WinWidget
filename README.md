@@ -48,7 +48,7 @@ src/WidgetProvider/
     DesktopHost.cs             STA-Thread und Single-Instance-Mutex
     DesktopHostWindow.xaml     Zwei Karten, Steuerung, Transparenz
     DesktopHostWindow.xaml.cs  Medien-/Systemdaten, Sichtbarkeit, Ziehen, Befehle
-    DesktopHostSettings.cs     gespeicherte Fensterposition (JSON)
+    DesktopHostSettings.cs     Fensterposition und sichtbare Systemwerte (JSON)
     DesktopLayer.cs            Tool-Fenster, Position und Z-Order
     VolumeController.cs        Master-Lautstärke über Core Audio (WASAPI)
   Services/MediaAppLauncher.cs Öffnet die App der aktuellen Wiedergabe
@@ -154,7 +154,27 @@ Das Skript:
    Get-AppxPackage -Name CustomWidgets.WidgetProvider
    ```
 
-> Das Entwicklungszertifikat ist nur für diesen Rechner gedacht. Für eine Weitergabe müsste ein eigenes Zertifikat verwendet und der `Publisher` im Manifest entsprechend angepasst werden. Eine Store-Veröffentlichung ist nicht vorgesehen.
+> Das Entwicklungszertifikat ist nur für diesen Rechner gedacht. Für eine Weitergabe müsste ein eigenes Zertifikat verwendet und der `Publisher` im Manifest entsprechend angepasst werden. Store-Pakete werden nicht lokal signiert: Der Store signiert sie selbst (siehe [Microsoft Store](#microsoft-store)).
+
+---
+
+## Microsoft Store
+
+Die Store-Fassung ist vorbereitet, aber noch nicht eingereicht. Sie unterscheidet sich in drei Punkten von der Sideloading-Fassung:
+
+- **Identität:** `Name` und `Publisher` kommen aus Partner Center und stehen in [`store/store.config.json`](store/store.config.json); der Store-Build setzt sie beim Packen ein.
+- **Signatur:** Store-Pakete werden nicht lokal signiert, der Store signiert sie.
+- **Eintrag:** Die App erscheint im Startmenü, weil der Store reine Headless-Apps ohne Sonderfreigabe ablehnt.
+
+```powershell
+# Konfiguration, Manifest und Identität prüfen (ohne Build)
+powershell -ExecutionPolicy Bypass -File .\scripts\Build.ps1 -Store -Check
+
+# Store-Paket bauen: artifacts\store\CustomWidgets-<Version>.appx + SHA256SUMS.txt
+powershell -ExecutionPolicy Bypass -File .\scripts\Build.ps1 -Store
+```
+
+Version, Identität, Listing-Texte, Zertifizierungshinweise und die offenen Punkte stehen in [`store/README.md`](store/README.md); das Paket deklariert nur `de-DE`.
 
 ---
 
@@ -170,7 +190,7 @@ Nach der Installation ist die Task aktiviert (Registry `State=2`). Der Eintrag l
 Start-Process explorer.exe -ArgumentList 'shell:AppsFolder\CustomWidgets.WidgetProvider_h12hzp5wv29n6!WidgetProvider'
 ```
 
-Die Package Family ID kann je nach Publisher abweichen; `Get-AppxPackage -Name CustomWidgets.WidgetProvider | Select-Object PackageFamilyName` zeigt sie. Wegen `AppListEntry="none"` erscheint die App nicht im Startmenü, der AUMID-Start funktioniert trotzdem.
+Die Package Family ID kann je nach Publisher abweichen; `Get-AppxPackage -Name CustomWidgets.WidgetProvider | Select-Object PackageFamilyName` zeigt sie. Die App erscheint im Startmenü; ein Klick startet den Desktop-Host bzw. lässt einen bereits laufenden Host acht Sekunden lang erscheinen. Der AUMID-Start funktioniert weiterhin.
 
 ### Darstellung und Sichtbarkeit
 
@@ -178,7 +198,7 @@ Die Package Family ID kann je nach Publisher abweichen; `Get-AppxPackage -Name C
 - Ziehen an einer freien Kartenfläche (nicht auf den Buttons) verschiebt beide Karten. Der Griff ⠿ oben rechts an jeder Karte markiert die Fläche. Die Position wird in `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` gespeichert und beim Start wiederhergestellt.
 - Nahe der horizontalen Bildschirmmitte rastet der Host ein (Toleranz 18 DIP), ähnlich einer PowerPoint-Ausrichtungslinie. Die vertikale Position bleibt frei; der Host lässt sich anschließend entlang der Mittellinie verschieben. Das Einrasten bezieht sich auf die Arbeitsfläche des Hauptbildschirms.
 - Randlos, transparent, kein Taskleisten- oder Alt-Tab-Eintrag, `WS_EX_NOACTIVATE`: Klicks steuern die Widgets, ohne den Tastaturfokus zu übernehmen.
-- Sichtbar nur, wenn der Desktop den Vordergrund bildet (`Progman`, `WorkerW`, Taskleiste oder Shell). Bei jeder normalen App wird das Fenster versteckt und der System-Timer angehalten; die Prüfung läuft alle 250 ms.
+- Sichtbar nur, wenn der Desktop den Vordergrund bildet (`Progman`, `WorkerW`, Taskleiste oder Shell). Bei jeder normalen App wird das Fenster versteckt und der System-Timer angehalten; die Prüfung läuft alle 250 ms. Ein ausdrücklicher Start über das Startmenü zeigt den Host acht Sekunden lang auch über anderen Apps.
 - Bei sichtbarem Desktop liegt das Fenster über der Desktopfläche. Sobald eine App in den Vordergrund kommt, wird es versteckt – es bleibt also nicht dauerhaft über Anwendungsfenstern.
 - Kein `WorkerW`-Kind und kein Wallpaper-Eingriff; die Desktop-Ebene wird über ein eigenes Tool-Fenster und Z-Order hergestellt.
 - Der Host kann Desktop-Symbole überdecken. Die Position wird beim Start aus `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` geladen und auf den sichtbaren virtuellen Bildschirm begrenzt. Zum Zurücksetzen die Datei löschen; dann erscheint der Host wieder oben rechts.
@@ -188,7 +208,7 @@ Die Package Family ID kann je nach Publisher abweichen; `Get-AppxPackage -Name C
 | Karte | Steuerung |
 | --- | --- |
 | **Jetzt läuft** | Zurück, Play/Pause, Weiter; Cover, Titel, Interpret, Album, Wiedergabestatus sowie Lautstärkeregler mit Prozentwert, aktivem Ausgabegerät und Stummschalten |
-| **System** | Aktualisieren; CPU, RAM und Akku; aktualisiert beim Einblenden und danach alle 15 s |
+| **System** | Stift: angezeigte Werte (CPU, Arbeitsspeicher, Akku) ein- und wieder ausblenden; Aktualisieren; CPU und RAM, dazu Akku nur bei Geräten mit Akku; aktualisiert beim Einblenden und danach alle 15 s |
 
 Der Lautstärkebalken liest und setzt den echten Windows-Master-Pegel über die Core-Audio-Schnittstelle `IAudioEndpointVolume`; das Lautsprecher-Symbol schaltet stumm. Die Medienbefehle laufen über die GSMTC-Sitzung. Beides funktioniert auch im paketierten Host. Zum Verschieben an einer freien Kartenfläche ziehen; die Buttons und der Regler bleiben bedienbar.
 
@@ -254,9 +274,16 @@ Der COM-Prozess bleibt am Leben, solange Widgets angeheftet sind, und beendet si
 
 - CPU: `GetSystemTimes` mit zwei Messpunkten im Abstand von 500 ms; die Differenz wird nur dann erhoben, wenn das Widget aktualisiert wird.
 - RAM: `GlobalMemoryStatusEx`, Anzeige von belegtem und gesamtem Arbeitsspeicher.
-- Akku: `GetSystemPowerStatus` inklusive Ladezustand, Netzbetrieb und „Kein Akku“.
+- Akku: `GetSystemPowerStatus` inklusive Ladezustand und Netzbetrieb. Meldet Windows „Kein Akku“ (Desktop ohne Batterie), wird die Akku-Anzeige im Widget und im Desktop-Host vollständig ausgeblendet; CPU und RAM nutzen dann die freie Breite. Bei unbekanntem Akkustatus bleibt die Anzeige mit `–` sichtbar.
 - Aktualisierung beim Anheften, beim Öffnen/Aktivieren des Boards und bei einer Größenänderung. **Kein Dauer-Timer und kein Hintergrund-Polling.**
 - Werte werden deutsch formatiert (z. B. `19,5 von 32,0 GB`).
+
+### Angezeigte Werte im Desktop-Host
+
+- Der Stift im Kopf der System-Karte öffnet die Auswahl der angezeigten Werte. Die Liste zeigt die aktuellen Werte; CPU, Arbeitsspeicher und Akkustand lassen sich dort einzeln aus- und wieder einblenden. „Fertig“ schließt die Auswahl, ein Klick auf eine Zeile schaltet den zugehörigen Wert ebenfalls um.
+- Die Auswahl wirkt sofort: Ausgeblendete Werte geben ihre Breite an die verbleibenden ab. Sind alle Werte ausgeblendet, zeigt die Karte einen Hinweis mit „Alle wieder einblenden“.
+- Die Auswahl wird zusammen mit der Fensterposition in `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` gespeichert und beim Start wiederhergestellt. Ältere Einstellungsdateien ohne diese Angaben zeigen weiterhin alle Werte.
+- Ohne Akku ist der zugehörige Schalter deaktiviert; die gespeicherte Auswahl bleibt erhalten, falls später wieder ein Akku gemeldet wird.
 
 ### Lautstärke
 
@@ -285,7 +312,7 @@ Die Adaptive Cards verwenden ausschließlich vom Host eingefärbte Standardtexte
 <uap7:Capability Name="globalMediaControl" />
 ```
 
-`globalMediaControl` ist eine **eingeschränkte Capability**. Für Sideloading ist keine Microsoft-Freigabe nötig; bei einer Store-Veröffentlichung müsste sie begründet und genehmigt werden. Die App fordert keine Netzwerk-, Kamera- oder Dateisystem-Capabilities an.
+`globalMediaControl` ist eine **eingeschränkte Capability**. Für Sideloading ist keine Microsoft-Freigabe nötig; bei einer Store-Veröffentlichung müsste sie begründet und genehmigt werden; der Freigabetext steht in [`store/README.md`](store/README.md). Die App fordert keine Netzwerk-, Kamera- oder Dateisystem-Capabilities an.
 
 ---
 
@@ -369,7 +396,7 @@ Get-ChildItem Cert:\LocalMachine\TrustedPeople |
 
 ## Grenzen dieses Projekts
 
-- **Keine Store-Veröffentlichung:** Das Manifest deklariert eine eingeschränkte Capability und nutzt ein selbstsigniertes Entwicklungszertifikat. Beides ist für Sideloading vorgesehen, nicht für den Store.
+- **Store-Fassung vorbereitet, nicht eingereicht:** Build, Identität, Unterlagen und Listing-Texte liegen in [`store/`](store/README.md). Offen sind die Partner-Center-Werte (Identität, Store-ID), die Store-Screenshots und die Freigabe der eingeschränkten Capability durch die Zertifizierung.
 - **Sperrbildschirm-Widgets sind OS-abhängig.** Die App liefert die technische Voraussetzung (kleine Größe), aber Windows entscheidet, ob und wo Sperrbildschirm-Widgets angeboten werden.
 - **Nur x64.** Das Widgets-Board unterstützt keine x86-Anbieter.
 - **Keine Hintergrundaktualisierung bei geschlossenem Board.** Medienänderungen werden nur verarbeitet, solange der Anbieterprozess aktiv ist; das Board aktiviert ihn bei Bedarf erneut. Das ist bewusst ressourcenschonend. Der Desktop-Host ist davon unabhängig und läuft ab der Anmeldung.
