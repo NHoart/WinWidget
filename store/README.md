@@ -28,11 +28,13 @@ Eintrag im Store.
 | Logs | `%LOCALAPPDATA%\CustomWidgets\logs` | gleicher Pfad, im paketierten LocalCache |
 | Startmenü | Eintrag vorhanden | Eintrag vorhanden |
 
-Die Store-Fassung hat keinen Selbstupdater und keine sichtbare Updates-Oberfläche:
+Die Store-Fassung hat keinen Selbstupdater und keine Updates-Oberfläche:
 Der Store-Build kompiliert Update-Prüfung und Installer aus (`STORE_BUILD`,
-gesetzt von `Build.ps1 -Store`) und blendet das Banner aus; `Verify-Appx.ps1`
-prüft, dass das Paket kein `api.github.com` enthält. `globalMediaControl` ist
-eine eingeschränkte Capability und wird bei der Einreichung begründet.
+gesetzt von `Build.ps1 -Store`) und erzeugt das Fenster-XAML ohne Banner aus
+`DesktopHostWindow.xaml`; `Verify-Appx.ps1` prüft, dass das Paket weder
+`api.github.com` noch `UpdateBanner`/`Update verfügbar` enthält.
+`globalMediaControl` ist eine eingeschränkte Capability und wird bei der
+Einreichung begründet.
 
 ## Angaben für Partner Center
 
@@ -62,7 +64,10 @@ Der Workflow prüft zuerst Versionsquellen und Release Notes, dann die
 Store-Konfiguration (mit `-AllowPlaceholderIdentity` außerhalb von Tags), baut
 das Paket, prüft Manifest und Signatur im Paket und lädt es als Artefakt hoch.
 Store-Pakete werden **nie** an ein GitHub-Release gehängt; dort liegt nur das
-signierte Sideloading-MSIX für den Updater.
+signierte Sideloading-MSIX für den Updater. Gebaut und veröffentlicht wird es
+von [`.github/workflows/windows-release.yml`](../.github/workflows/windows-release.yml)
+bei einem Tag (Signaturschlüssel aus den Repository-Secrets).
+Ein Tag ohne echte Identität oder ohne Release Notes bricht ab; dann entsteht kein Store-Paket.
 
 ## Store-Paket lokal bauen
 
@@ -100,9 +105,17 @@ Nur zum Testen der Verpackung gibt es `-AllowPlaceholderIdentity` (oder
   Sprachkonsistenz, `runFullTrust`, Hinweis auf `globalMediaControl`,
   Identitäts-Injektion in einer Manifest-Kopie.
 - `Verify-Appx.ps1`: gepacktes `AppxManifest.xml` (Version, x64, `de-DE`, kein
-  `AppListEntry="none"`, `runFullTrust`, Identität) und unsigniertes Paket;
-  gibt Größe und SHA256 aus.
-- `CheckReleaseNotes.ps1` und `CheckStoreScreenshots.ps1` wie oben.
+  `AppListEntry="none"`, `runFullTrust`, Identität), unsigniertes Paket; das
+  Sideloading-Paket muss Updater-Endpunkt/Updates-Banner enthalten, das
+  Store-Paket darf beides nicht enthalten; gibt Größe und SHA256 aus.
+- `Verify-Msix.ps1`: Sideloading-Paket gegen das Manifest (Identität, Publisher,
+  Version, Tag), gültige Signatur und Übereinstimmung mit dem committeten
+  Vertrauensanker `.github\sideload-signing.cer`, Updater-Endpunkt; gibt Größe
+  und SHA256 aus.
+- `Check-ReleaseNotes.ps1` und `CheckStoreScreenshots.ps1` wie oben.
+- Der Store-Build erzeugt das Fenster-XAML ohne Updates-Banner aus
+  `DesktopHostWindow.xaml` (`scripts\New-StoreWindowXaml.ps1`, Target vor dem
+  XAML-Compiler); der Sideload-Build kompiliert die Quelle unverändert.
 
 ## Geprüfte Pakete
 
@@ -117,12 +130,15 @@ Partner Center hochgeladene Paket.
 | Version | Einreichung | Paket | Datum | Status |
 | --- | --- | --- | --- | --- |
 | — | — | — | — | noch keine Einreichung |
+| 1.2.9.0 | — | Testpaket 1.2.9.0 (114,9 MB), verifiziert und gelöscht, nicht eingereicht | 2026-12-03 | nur Test |
 
 ## Historie
 
 | Datum | Änderung |
 | --- | --- |
 | 2026-12-03 | Store-Workflow, Version-Bump, Release-Notes-Prüfung, Paket-Verifikation und Screenshot-Checker angelegt; Testpaket gebaut, geprüft und gelöscht. |
+| 2026-12-03 | Release-Workflow für das signierte Sideloading-MSIX angelegt; `Verify-Msix.ps1` und `New-SigningCertificate.ps1` ergänzt. |
+| 2026-12-03 | Release 1.2.9: Sideloading-Updater nur im Sideload-Build, Store-Paket ohne Updater und ohne Updates-Banner, Startmenü-Klick zeigt den Host acht Sekunden. |
 
 ## Was ist neu
 
@@ -179,8 +195,8 @@ Deutsch:
 > 3. Start playback in an app that uses the system media controls (Spotify,
 >    Windows Media Player or Edge). "Jetzt läuft" shows title, artist, album and
 >    cover, and its buttons control playback.
-> 4. "System" shows CPU, RAM and battery; the battery tile is hidden on devices
->    without a battery.
+> 4. "System" shows CPU, RAM, GPU utilization and battery; the battery tile is hidden on devices
+>    without a battery and the GPU tile when no GPU counters are available.
 > 5. The desktop host starts at sign-in. It is visible only while the desktop is
 >    in the foreground and hides behind normal windows by design; press Win+D or
 >    click the desktop to see it. The app entry in the Start menu also shows it
@@ -215,6 +231,8 @@ Deutsch:
 - [ ] Unter „Sprachen, die in Paketen unterstützt werden“ steht `de-DE`.
 - [ ] Listing aus `store\listing.md`, Screenshots und „Was ist neu“ eingetragen.
 - [ ] `CheckStoreScreenshots.ps1` läuft durch (ggf. mit `-StoreId`).
+- [ ] Nach der Zertifizierung die Live-Version mit `Get-StoreVersion.ps1
+      -StoreId <Store-ID>` lesen und hier festhalten.
 - [ ] Freigabetext für `globalMediaControl` und Zertifizierungsnotizen
       eingetragen.
 - [ ] Alte Prüfkopien von Paketen gelöscht, SHA256 im Store-Dokument notiert.

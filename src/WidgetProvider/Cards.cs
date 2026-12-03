@@ -9,12 +9,19 @@ namespace CustomWidgets.WidgetProvider;
 
 /// <summary>
 /// Builds the Adaptive Card payloads. Cards intentionally use only host-theme
-/// colors (default text plus isSubtle) so light and dark mode both render
-/// correctly without a separate template per theme.
+/// colors (default text, isSubtle, and the accent color for the editor's
+/// "Fertig" link) so light and dark mode both render correctly without a
+/// separate template per theme.
 /// </summary>
 internal static class Cards
 {
     internal const string OpenSourceAppVerb = "openSourceApp";
+    internal const string EditSystemVerb = "editSystemMetrics";
+    internal const string CloseSystemEditorVerb = "closeSystemMetricsEditor";
+    internal const string ToggleSystemCpuVerb = "toggleSystemCpu";
+    internal const string ToggleSystemRamVerb = "toggleSystemRam";
+    internal const string ToggleSystemGpuVerb = "toggleSystemGpu";
+    internal const string ToggleSystemBatteryVerb = "toggleSystemBattery";
 
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
 
@@ -216,10 +223,20 @@ internal static class Cards
         return Serialize(new CardDocument { Body = body, SelectAction = selectAction });
     }
 
-    public static string SystemWidget(SystemSnapshot snapshot, WidgetSize size)
+    public static string SystemWidget(
+        SystemSnapshot snapshot,
+        WidgetSize size,
+        SystemMetricSelection selection,
+        bool editing)
     {
         bool small = size == WidgetSize.Small;
+        return editing
+            ? SystemEditor(snapshot, small, selection)
+            : SystemSummary(snapshot, small, selection);
+    }
 
+    private static string SystemSummary(SystemSnapshot snapshot, bool small, SystemMetricSelection selection)
+    {
         string cpu = Percent(snapshot.CpuPercent);
         string ram = Percent(snapshot.MemoryPercent);
 
@@ -227,14 +244,53 @@ internal static class Cards
             ? $"{Gigabytes(snapshot.MemoryUsedBytes)} von {Gigabytes(snapshot.MemoryTotalBytes)} GB"
             : "Nicht verfügbar";
 
-        var columns = new List<object>
-        {
-            Stat(cpu, "CPU", small ? null : $"{snapshot.LogicalProcessors} logische Kerne"),
-            Stat(ram, "Arbeitsspeicher", small ? null : memoryDetail)
-        };
+        bool showGpu = !small && selection.Gpu && snapshot.HasGpu;
+        bool showBattery = selection.Battery && snapshot.HasBattery;
+        int valueCount = (selection.Cpu ? 1 : 0) +
+            (selection.Ram ? 1 : 0) +
+            (showGpu ? 1 : 0) +
+            (showBattery ? 1 : 0);
 
-        // Devices without a battery get no battery column, so CPU and RAM share the card.
-        if (snapshot.HasBattery)
+        // The medium card's fourth value (GPU) and the small card's inline
+        // pencil leave less width per column, so full values like "100 %" use
+        // the medium font instead of the large one.
+        bool compactValues = small ? valueCount >= 3 : valueCount >= 4;
+
+        var columns = new List<object>();
+        if (selection.Cpu)
+        {
+            columns.Add(Stat(
+                cpu,
+                "CPU",
+                small ? null : $"{snapshot.LogicalProcessors} logische Kerne",
+                compactValues));
+        }
+
+        if (selection.Ram)
+        {
+            // "RAM" keeps the small card's three value columns from wrapping.
+            columns.Add(Stat(
+                ram,
+                small ? "RAM" : "Arbeitsspeicher",
+                small ? null : memoryDetail,
+                compactValues));
+        }
+
+        // The small card is sized for three values and a fourth column would
+        // not fit; the GPU appears in the medium card and in the desktop host.
+        // The tile disappears when no GPU counters exist; the preference is kept.
+        if (showGpu)
+        {
+            string gpuDetail = snapshot.GpuMemoryUsedBytes is ulong gpuMemory
+                ? $"{Gigabytes(gpuMemory)} GB VRAM"
+                : string.Empty;
+
+            columns.Add(Stat(Percent(snapshot.GpuPercent), "GPU", gpuDetail, compactValues));
+        }
+
+        // A device without a battery never gets a battery column; the saved
+        // preference is kept in case a battery appears later.
+        if (showBattery)
         {
             string battery = snapshot.BatteryPercent is int batteryPercent
                 ? batteryPercent.ToString(German) + " %"
@@ -248,21 +304,63 @@ internal static class Cards
                 _ => "Nicht verfügbar"
             };
 
-            columns.Add(Stat(battery, "Akku", small ? null : batteryDetail));
+            columns.Add(Stat(battery, "Akku", small ? null : batteryDetail, compactValues));
         }
-
-        var body = new List<object>();
 
         if (small)
         {
-            body.Add(new
+            // The small card has only 82 px of content. Keeping the pencil in
+            // the value row instead of a button header leaves room for all
+            // three values even when the host renders 40 px buttons.
+            var smallBody = new List<object>
+            {
+                new
+                {
+                    type = "TextBlock",
+                    text = "SYSTEM",
+                    size = "small",
+                    weight = "bolder",
+                    isSubtle = true,
+                    spacing = "none"
+                },
+                SystemSmallValueRow(columns)
+            };
+
+            return Serialize(new CardDocument { Body = smallBody });
+        }
+
+        var headerItems = new List<object>
+        {
+            new
             {
                 type = "TextBlock",
-                text = "SYSTEM",
-                size = "small",
+                text = "System",
+                size = "medium",
                 weight = "bolder",
+                spacing = "none"
+            },
+            new
+            {
+                type = "TextBlock",
+                text = $"Aktualisiert um {snapshot.UpdatedAt.ToLocalTime().ToString("HH:mm", German)}",
+                size = "small",
                 isSubtle = true,
                 spacing = "none"
+            }
+        };
+
+        var body = new List<object>
+        {
+            SystemHeader(headerItems, PencilAction("✎ Werte"))
+        };
+
+        if (columns.Count > 0)
+        {
+            body.Add(new
+            {
+                type = "ColumnSet",
+                spacing = "medium",
+                columns = columns.ToArray()
             });
         }
         else
@@ -270,32 +368,276 @@ internal static class Cards
             body.Add(new
             {
                 type = "TextBlock",
-                text = "System",
-                size = "medium",
-                weight = "bolder",
-                spacing = "none"
-            });
-            body.Add(new
-            {
-                type = "TextBlock",
-                text = $"Aktualisiert um {snapshot.UpdatedAt.ToLocalTime().ToString("HH:mm", German)}",
+                text = "Keine Werte sichtbar",
                 size = "small",
                 isSubtle = true,
-                spacing = "none"
+                wrap = true,
+                spacing = "medium"
             });
         }
-
-        body.Add(new
-        {
-            type = "ColumnSet",
-            spacing = "medium",
-            columns = columns.ToArray()
-        });
 
         return Serialize(new CardDocument { Body = body });
     }
 
-    private static object Stat(string value, string label, string? detail)
+    /// <summary>
+    /// Small summary row: the visible values and the pencil share one row, so
+    /// the card keeps its header line and still fits the 82 px content height.
+    /// </summary>
+    private static object SystemSmallValueRow(IReadOnlyList<object> stats)
+    {
+        var columns = new List<object>(stats);
+        if (columns.Count == 0)
+        {
+            columns.Add(new
+            {
+                type = "Column",
+                width = "stretch",
+                verticalContentAlignment = "center",
+                items = new object[]
+                {
+                    new
+                    {
+                        type = "TextBlock",
+                        text = "Keine Werte sichtbar",
+                        size = "small",
+                        isSubtle = true,
+                        wrap = true,
+                        spacing = "none"
+                    }
+                }
+            });
+        }
+
+        columns.Add(new
+        {
+            type = "Column",
+            width = "auto",
+            verticalContentAlignment = "center",
+            items = new object[]
+            {
+                new
+                {
+                    type = "ActionSet",
+                    spacing = "none",
+                    actions = new object[] { PencilAction("✎") }
+                }
+            }
+        });
+
+        return new
+        {
+            type = "ColumnSet",
+            spacing = "small",
+            columns = columns.ToArray()
+        };
+    }
+
+    private static object PencilAction(string title)
+    {
+        return new
+        {
+            type = "Action.Execute",
+            title,
+            verb = EditSystemVerb,
+            associatedInputs = "none"
+        };
+    }
+
+    /// <summary>
+    /// In-card value picker. It replaces the summary while it is open, so the
+    /// small card does not need room for both the editor and the values.
+    /// </summary>
+    private static string SystemEditor(
+        SystemSnapshot snapshot,
+        bool small,
+        SystemMetricSelection selection)
+    {
+        // The small card has 268 px for three buttons. Without the space after
+        // the state marker, the row stays inside that width even with the
+        // host's button padding.
+        var actions = new List<object>
+        {
+            MetricToggleAction("CPU", selection.Cpu, ToggleSystemCpuVerb, small),
+            MetricToggleAction("RAM", selection.Ram, ToggleSystemRamVerb, small)
+        };
+
+        if (!small && snapshot.HasGpu)
+        {
+            actions.Add(MetricToggleAction("GPU", selection.Gpu, ToggleSystemGpuVerb));
+        }
+
+        if (snapshot.HasBattery)
+        {
+            actions.Add(MetricToggleAction("Akku", selection.Battery, ToggleSystemBatteryVerb, small));
+        }
+
+        var headerItems = new List<object>
+        {
+            new
+            {
+                type = "TextBlock",
+                text = small ? "Werte" : "Angezeigte Werte",
+                size = small ? "small" : "medium",
+                weight = "bolder",
+                spacing = "none",
+                wrap = false
+            },
+            new
+            {
+                type = "TextBlock",
+                text = small ? "Antippen: ein/aus" : "Antippen blendet den Wert ein oder aus.",
+                size = "small",
+                isSubtle = true,
+                wrap = true,
+                spacing = "none"
+            }
+        };
+
+        var body = new List<object>
+        {
+            SystemEditorHeader(headerItems)
+        };
+
+        // The medium card has room for two rows; splitting every 3+ toggle
+        // configuration avoids a 272 px row in 268 px. The small card's compact
+        // titles keep its three toggles in one row.
+        if (!small && actions.Count >= 3)
+        {
+            int firstRowCount = (actions.Count + 1) / 2;
+            body.Add(ActionRow(actions.GetRange(0, firstRowCount), "medium"));
+            body.Add(ActionRow(
+                actions.GetRange(firstRowCount, actions.Count - firstRowCount),
+                "small"));
+        }
+        else
+        {
+            body.Add(ActionRow(actions, small ? "none" : "medium"));
+        }
+
+        return Serialize(new CardDocument { Body = body });
+    }
+
+    private static object SystemHeader(IReadOnlyList<object> leftItems, object action)
+    {
+        return new
+        {
+            type = "ColumnSet",
+            spacing = "none",
+            columns = new object[]
+            {
+                new
+                {
+                    type = "Column",
+                    width = "stretch",
+                    verticalContentAlignment = "center",
+                    items = leftItems.ToArray()
+                },
+                new
+                {
+                    type = "Column",
+                    width = "auto",
+                    verticalContentAlignment = "center",
+                    items = new object[]
+                    {
+                        new
+                        {
+                            type = "ActionSet",
+                            spacing = "none",
+                            actions = new[] { action }
+                        }
+                    }
+                }
+            }
+        };
+    }
+
+    /// <summary>
+    /// Editor header with a compact "Fertig" text action instead of a button.
+    /// A button header plus the toggle row would take 80 of the small card's
+    /// 82 px before any host margin.
+    /// </summary>
+    private static object SystemEditorHeader(IReadOnlyList<object> leftItems)
+    {
+        object closeAction = new
+        {
+            type = "Action.Execute",
+            title = "Fertig",
+            verb = CloseSystemEditorVerb,
+            associatedInputs = "none"
+        };
+
+        return new
+        {
+            type = "ColumnSet",
+            spacing = "none",
+            columns = new object[]
+            {
+                // The whole header closes the editor, so the small card gets a
+                // large target even though "Fertig" itself is only text.
+                new
+                {
+                    type = "Column",
+                    width = "stretch",
+                    verticalContentAlignment = "center",
+                    selectAction = closeAction,
+                    items = leftItems.ToArray()
+                },
+                new
+                {
+                    type = "Column",
+                    width = "auto",
+                    verticalContentAlignment = "center",
+                    selectAction = closeAction,
+                    items = new object[]
+                    {
+                        new
+                        {
+                            type = "TextBlock",
+                            text = "Fertig",
+                            size = "default",
+                            weight = "bolder",
+                            color = "accent",
+                            spacing = "none",
+                            wrap = false
+                        }
+                    }
+                }
+            }
+        };
+    }
+
+    private static object ActionRow(IReadOnlyList<object> actions, string spacing)
+    {
+        return new
+        {
+            type = "ActionSet",
+            spacing,
+            actions = actions.ToArray()
+        };
+    }
+
+    private static object MetricToggleAction(
+        string label,
+        bool visible,
+        string verb,
+        bool compact = false)
+    {
+        return new
+        {
+            type = "Action.Execute",
+            title = visible
+                ? (compact ? $"✓{label}" : $"✓ {label}")
+                : (compact ? $"+{label}" : $"+ {label}"),
+            verb,
+            associatedInputs = "none"
+        };
+    }
+
+    private static object Stat(
+        string value,
+        string label,
+        string? detail,
+        bool compactValue = false)
     {
         var items = new List<object>
         {
@@ -303,7 +645,7 @@ internal static class Cards
             {
                 type = "TextBlock",
                 text = value,
-                size = "large",
+                size = compactValue ? "medium" : "large",
                 weight = "bolder",
                 wrap = false,
                 spacing = "none"

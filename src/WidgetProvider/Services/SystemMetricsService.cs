@@ -16,6 +16,9 @@ internal sealed record SystemSnapshot(
     double? MemoryPercent,
     ulong MemoryUsedBytes,
     ulong MemoryTotalBytes,
+    double? GpuPercent,
+    ulong? GpuMemoryUsedBytes,
+    bool HasGpu,
     int? BatteryPercent,
     BatteryState Battery,
     int LogicalProcessors,
@@ -26,17 +29,18 @@ internal sealed record SystemSnapshot(
 }
 
 /// <summary>
-/// Samples CPU, RAM and battery only when a widget asks for new content. The CPU
-/// figure needs a short delta between two kernel counters; there is no background
+/// Samples CPU, RAM, GPU and battery only when a widget asks for new content. CPU
+/// and GPU need a short delta between two measurements; there is no background
 /// timer and no polling while the provider is idle.
 /// </summary>
-internal sealed class SystemMetricsService
+internal sealed class SystemMetricsService : IDisposable
 {
     private const byte NoSystemBattery = 128;
     private const byte BatteryIsCharging = 8;
     private const byte BatteryPercentUnknown = 255;
 
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly GpuUsageSampler _gpu = new();
 
     /// <summary>
     /// Reads only the power status, without the 500 ms CPU sample, so the desktop
@@ -53,6 +57,10 @@ internal sealed class SystemMetricsService
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            // The GPU counters need two collects as well; the second one runs
+            // right after the CPU window, so both values cover the same 500 ms.
+            _gpu.BeginSample();
+
             double? cpuPercent = null;
             try
             {
@@ -80,6 +88,7 @@ internal sealed class SystemMetricsService
                 Log.Warn($"CPU sampling failed: {ex.GetType().Name}: {ex.Message}");
             }
 
+            GpuSample gpu = _gpu.EndSample();
             ReadMemory(out ulong usedBytes, out ulong totalBytes, out double? memoryPercent);
             ReadBattery(out int? batteryPercent, out BatteryState batteryState);
 
@@ -88,6 +97,9 @@ internal sealed class SystemMetricsService
                 memoryPercent,
                 usedBytes,
                 totalBytes,
+                gpu.UtilizationPercent,
+                gpu.DedicatedMemoryUsedBytes,
+                gpu.Available,
                 batteryPercent,
                 batteryState,
                 Environment.ProcessorCount,
@@ -98,6 +110,8 @@ internal sealed class SystemMetricsService
             _gate.Release();
         }
     }
+
+    public void Dispose() => _gpu.Dispose();
 
     private static bool TryReadCpuTimes(out ulong idle, out ulong kernel, out ulong user)
     {

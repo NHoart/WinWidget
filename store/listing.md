@@ -16,7 +16,7 @@ Beschreibung als Fließtext ohne Zeilenumbrüche einfügen.
 ## Kurzbeschreibung (max. 270 Zeichen)
 
 Zwei eigene Widgets für Windows 11: „Jetzt läuft“ zeigt Titel, Interpret und
-Cover der Wiedergabe, „System“ zeigt CPU, Arbeitsspeicher und Akku. Dazu ein
+Cover der Wiedergabe, „System“ zeigt CPU, Arbeitsspeicher, GPU und Akku. Dazu ein
 schlanker Desktop-Host mit Wiedergabesteuerung und Lautstärkeregler.
 
 ## Beschreibung
@@ -30,9 +30,10 @@ kommen über die System-Mediensteuerung (GSMTC); das Cover wird direkt im Widget
 eingebettet. Es gibt keinen Server, keinen Upload und keinen Netzwerkzugriff.
 
 **System**
-CPU-Auslastung, belegter und gesamter Arbeitsspeicher sowie der Akkustand mit
-Ladezustand und Netzbetrieb. Auf Geräten ohne Akku entfällt die Akku-Zeile
-automatisch; CPU und Arbeitsspeicher nutzen dann die volle Breite.
+CPU-Auslastung, belegter und gesamter Arbeitsspeicher, die GPU-Auslastung mit
+belegtem Grafikspeicher sowie der Akkustand mit Ladezustand und Netzbetrieb. Auf
+Geräten ohne Akku entfällt die Akku-Zeile automatisch; CPU und Arbeitsspeicher
+nutzen dann die volle Breite.
 
 Beide Widgets unterstützen die kleine Größe und sind damit für den
 Sperrbildschirm geeignet, wenn Windows dort Widgets anbietet. Sie passen sich
@@ -56,7 +57,7 @@ Lautstärkepegel werden ausschließlich lokal gelesen und angezeigt.
 1. Widget „Jetzt läuft“ für das Windows-11-Widgets-Board
 2. Titel, Interpret und Album der laufenden Wiedergabe
 3. Cover direkt im Widget, ohne Netzwerkzugriff
-4. Widget „System“ mit CPU-Auslastung und Arbeitsspeicher
+4. Widget „System“ mit CPU-, RAM- und GPU-Auslastung
 5. Akkustand mit Ladezustand und Netzbetrieb
 6. Ohne Akku entfällt die Akku-Zeile automatisch
 7. Beide Widgets in klein und mittel, klein ist sperrbildschirm-tauglich
@@ -69,6 +70,7 @@ Lautstärkepegel werden ausschließlich lokal gelesen und angezeigt.
 14. Ereignisgesteuerte Medienaktualisierung statt Sekunden-Polling
 15. Systemwerte nur bei sichtbarem Desktop, sonst pausiert der Timer
 16. Keine Konten, keine Cloud, keine Telemetrie, keine Werbung
+17. GPU-Auslastung mit belegtem Grafikspeicher
 
 ## Keywords (max. 7, je max. 30 Zeichen)
 

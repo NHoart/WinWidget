@@ -1,3 +1,4 @@
+using Microsoft.Windows.AppLifecycle;
 using System.Windows;
 
 namespace CustomWidgets.WidgetProvider.Desktop;
@@ -29,6 +30,25 @@ internal static class DesktopHost
     }
 
     /// <summary>
+    /// Reads how Windows started this process. The startup task starts the host
+    /// at sign-in and must not flash it over other windows; an explicit launch
+    /// (for example from the Start menu) shows the host once.
+    /// </summary>
+    private static bool IsStartupTaskLaunch()
+    {
+        try
+        {
+            AppActivationArguments arguments = AppInstance.GetCurrent().GetActivatedEventArgs();
+            return arguments is not null && arguments.Kind == ExtendedActivationKind.StartupTask;
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"The activation kind is unavailable: {ex.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>
     /// A second launch, for example from the Start menu, never starts a second
     /// host: it asks the running host to show itself once, so the launch is
     /// visible even when another app is in the foreground.
@@ -56,12 +76,16 @@ internal static class DesktopHost
         try
         {
             WinRT.ComWrappersSupport.InitializeComWrappers();
+
+            // The activation kind needs the WinRT wrappers, so it is read here.
+            bool showOnLaunch = !IsStartupTaskLaunch();
+
             var application = new Application
             {
                 ShutdownMode = ShutdownMode.OnMainWindowClose
             };
 
-            var window = new DesktopHostWindow();
+            var window = new DesktopHostWindow { ShowOnLaunch = showOnLaunch };
             var listener = new Thread(() => ListenForShowRequests(window, showEvent))
             {
                 IsBackground = true,

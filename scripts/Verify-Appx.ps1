@@ -177,14 +177,15 @@ if ($signature.Status -ne 'NotSigned') {
     $problems += "The package is '$($signature.Status)'; Store submissions stay unsigned because the Store signs them."
 }
 
-# Store packages never carry the self-updater endpoint (Build.ps1 builds them
-# with -p:StoreBuild=true, and the updater code is compiled out).
+# Store packages never carry the self-updater or its updates banner: Build.ps1
+# builds them with -p:StoreBuild=true (the updater code is compiled out) and
+# New-StoreWindowXaml.ps1 generates the window XAML without the banner.
 $dllBytes = Read-PackageEntryBytes -Package $packagePath -Name 'CustomWidgets.WidgetProvider.dll'
 if (-not $dllBytes) {
     $problems += 'The package has no CustomWidgets.WidgetProvider.dll.'
 }
-elseif (Test-TextInEntry -Bytes $dllBytes -Text 'api.github.com') {
-    $problems += 'The package still contains the self-updater endpoint; Store builds must compile it out.'
+elseif ((Test-TextInEntry -Bytes $dllBytes -Text 'api.github.com') -or (Test-TextInEntry -Bytes $dllBytes -Text 'UpdateBanner') -or (Test-TextInEntry -Bytes $dllBytes -Text 'Update verfügbar')) {
+    $problems += 'The package still contains the self-updater or its updates banner; Store builds must compile them out.'
 }
 
 if ($problems.Count -gt 0) {

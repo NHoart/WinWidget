@@ -26,10 +26,21 @@ App hat keine Konten, keine Anmeldung, keine Cloud und keine Telemetrie.
 
 Beides verlässt das Gerät nicht und kann jederzeit gelöscht werden.
 
+## Update-Prüfung (nur Sideloading-Fassung)
+
+Die Sideloading-Fassung fragt höchstens einmal täglich die GitHub-Releases des
+Projekts (`api.github.com`) nach einer neueren Version und lädt auf Wunsch das
+neue MSIX herunter. Dabei wird nur der öffentliche Release-Eintrag gelesen
+(HTTP-Anfrage mit eigenem User-Agent); es werden keine Medien-, System- oder
+Nutzungsdaten übertragen, und nach einem Fehler versucht sie es nach vier
+Stunden erneut. Die Store-Fassung enthält diese Prüfung nicht, dort aktualisiert
+der Store die App.
+
 ## Was nicht passiert
 
-- Keine Übertragung von Daten an den Entwickler oder an Dritte.
-- Keine Netzwerkverbindung, keine Analyse, keine Werbung, keine Profile.
+- Keine Übertragung von Medien-, System- oder Nutzungsdaten an den Entwickler
+  oder an Dritte.
+- Keine Analyse, keine Werbung, keine Profile.
 - Kein Zugriff auf Dateien, Kamera, Mikrofon, Standort oder Kontakte.
 - Keine Weitergabe oder kein Verkauf von Daten.
 
@@ -41,5 +52,8 @@ Fragen zum Datenschutz: <Support-Adresse eintragen>
 
 Eigene Widgets runs entirely on the device. It reads media metadata, system
 metrics and the master volume to display them, and it stores only the desktop
-host position and local log files. Nothing is uploaded, and there is no
-telemetry, advertising or network access.
+host position and local log files. The sideloaded build checks the project's
+GitHub releases at most once a day for a newer MSIX (a request with its own user
+agent, retried four hours after a failure); the Store build checks nothing, the
+Store updates it. Nothing else is uploaded, and there is no telemetry or
+advertising.

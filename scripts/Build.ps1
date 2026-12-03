@@ -7,6 +7,15 @@ param(
 
     [switch]$SkipSign,
 
+    # Signs with this PFX instead of the local development certificate. The
+    # release workflow signs with one fixed key, so every release carries the
+    # publisher and trust chain the installed copies already accepted.
+    [string]$CertificatePath,
+
+    # Password of -CertificatePath. Prefer CUSTOMWIDGETS_CERTIFICATE_PASSWORD:
+    # an argument can end up in a log.
+    [string]$CertificatePassword,
+
     # Packages the app for the Microsoft Store: the identity from
     # store\store.config.json replaces the sideloading identity and the package
     # stays unsigned, because the Store signs every submitted package.
@@ -44,6 +53,16 @@ if ($Check -and -not $Store) {
     throw '-Check validates the Store build; use it together with -Store.'
 }
 
+if (-not [string]::IsNullOrWhiteSpace($CertificatePath)) {
+    if ($Store) {
+        throw 'Store packages are never signed locally; -CertificatePath applies to the sideloading MSIX only.'
+    }
+
+    if ($SkipSign) {
+        throw '-CertificatePath signs the package; drop -SkipSign.'
+    }
+}
+
 # The CI workflow sets this instead of passing the switch (like Toolbox's
 # ALLOW_STORE_PLACEHOLDER for test artifacts).
 $AllowPlaceholderIdentity = $AllowPlaceholderIdentity -or ($env:ALLOW_STORE_PLACEHOLDER -eq '1')
@@ -73,6 +92,81 @@ function Find-BuildTool {
         Where-Object { $_.FullName -match '\\x64\\' } |
         Sort-Object LastWriteTime -Descending |
         Select-Object -First 1
+}
+
+function Resolve-SigningCertificate {
+    param(
+        [string]$Publisher,
+        [string]$PfxPath,
+        [string]$Password
+    )
+
+    if (-not [string]::IsNullOrWhiteSpace($PfxPath)) {
+        $fullPath = [System.IO.Path]::GetFullPath($PfxPath)
+        if (-not (Test-Path $fullPath)) {
+            throw "Signing certificate not found at '$fullPath'."
+        }
+
+        if ([string]::IsNullOrEmpty($Password)) {
+            # Only a trailing line break is stripped; spaces can be part of a
+            # password. The environment keeps the secret out of the command line
+            # and the build log.
+            $Password = $env:CUSTOMWIDGETS_CERTIFICATE_PASSWORD
+            if (-not [string]::IsNullOrEmpty($Password)) {
+                $Password = $Password.TrimEnd("`r", "`n")
+            }
+        }
+
+        $securePassword = if ([string]::IsNullOrEmpty($Password)) {
+            New-Object System.Security.SecureString
+        }
+        else {
+            ConvertTo-SecureString -String $Password -AsPlainText -Force
+        }
+
+        Write-Host "==> Importing the signing certificate from '$(Split-Path -Leaf $fullPath)'" -ForegroundColor Cyan
+        try {
+            $certificate = Import-PfxCertificate -FilePath $fullPath -CertStoreLocation 'Cert:\CurrentUser\My' -Password $securePassword
+        }
+        catch {
+            throw "The signing certificate could not be imported: $($_.Exception.Message)"
+        }
+
+        if (-not $certificate -or -not $certificate.HasPrivateKey) {
+            throw "The signing certificate '$fullPath' has no usable private key."
+        }
+    }
+    else {
+        # Local builds use a development certificate generated on this machine.
+        # It carries the manifest publisher so the package installs, but it is
+        # not the key the release workflow uses.
+        # Prefer the longest-lived valid development certificate: a short-lived
+        # test certificate can otherwise be selected by accident.
+        $certificate = Get-ChildItem Cert:\CurrentUser\My |
+            Where-Object { $_.Subject -eq $Publisher -and $_.NotAfter -gt (Get-Date).AddDays(1) } |
+            Sort-Object NotAfter -Descending |
+            Select-Object -First 1
+
+        if (-not $certificate) {
+            $certificate = New-SelfSignedCertificate `
+                -Type Custom `
+                -Subject $Publisher `
+                -KeyUsage DigitalSignature `
+                -KeyExportPolicy Exportable `
+                -FriendlyName 'CustomWidgets Widget Provider development' `
+                -CertStoreLocation 'Cert:\CurrentUser\My' `
+                -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}') `
+                -NotAfter (Get-Date).AddYears(3)
+        }
+    }
+
+    # Windows only installs a package whose publisher matches the signing
+    # certificate, so a mismatched key has to fail here and not on the device.
+    if ($certificate.Subject -ne $Publisher) {
+        throw "The signing certificate's subject '$($certificate.Subject)' does not match the manifest publisher '$Publisher'. Windows rejects a package whose publisher differs from its signing certificate."
+    }
+
+    return $certificate
 }
 
 function Read-StoreConfig {
@@ -340,6 +434,32 @@ else {
     }
 }
 
+# Release notes are part of the Store submission (and of Toolbox's release
+# convention): a Store build fails without a non-empty "### Neu in <version>".
+$releaseNotesPath = Join-Path $repoRoot '.github\windows-release-notes.md'
+if ($Store) {
+    $shortVersion = $manifest.Version -replace '\.0$', ''
+    if (-not (Test-Path $releaseNotesPath)) {
+        $problems.Add("Release notes not found at '$releaseNotesPath'.")
+    }
+    elseif (-not (Select-String -Path $releaseNotesPath -Pattern "^### Neu in $([regex]::Escape($shortVersion))\s*$" -Quiet)) {
+        $problems.Add("Release notes: add '### Neu in $shortVersion' with at least one bullet to '$releaseNotesPath'.")
+    }
+    else {
+        $releaseNotesText = Get-Content -Path $releaseNotesPath -Raw
+        $start = $releaseNotesText.IndexOf("### Neu in $shortVersion")
+        $rest = $releaseNotesText.Substring($start + "### Neu in $shortVersion".Length)
+        $next = $rest.IndexOf('###')
+        if ($next -ge 0) {
+            $rest = $rest.Substring(0, $next)
+        }
+
+        if (-not ($rest -split "`n" | Where-Object { $_.TrimStart().StartsWith('- ') })) {
+            $problems.Add("Release notes: the section '### Neu in $shortVersion' needs at least one bullet.")
+        }
+    }
+}
+
 foreach ($warning in $warnings) {
     Write-Host "Warning: $warning" -ForegroundColor Yellow
 }
@@ -372,6 +492,16 @@ if ($Check) {
     }
     Write-Host ''
     exit 0
+}
+
+# --- Prepare the signing certificate ------------------------------------
+
+# Import and validate the key before the slow publish: a wrong password, a
+# missing file or a publisher mismatch then fails in seconds instead of after
+# the build.
+$signingCertificate = $null
+if (-not $SkipSign -and -not $Store) {
+    $signingCertificate = Resolve-SigningCertificate -Publisher $manifest.Publisher -PfxPath $CertificatePath -Password $CertificatePassword
 }
 
 # --- Build --------------------------------------------------------------
@@ -471,35 +601,19 @@ if ($Store) {
 }
 
 if (-not $SkipSign) {
-    Write-Host '==> Signing MSIX with a development certificate' -ForegroundColor Cyan
-
     $signTool = Find-BuildTool -Name 'signtool.exe'
     if (-not $signTool) {
         throw 'signtool.exe was not found. Restore the Microsoft.Windows.SDK.BuildTools NuGet package first.'
     }
 
-    $subject = 'CN=CustomWidgets Development'
-    $certificate = Get-ChildItem Cert:\CurrentUser\My |
-        Where-Object { $_.Subject -eq $subject -and $_.NotAfter -gt (Get-Date).AddDays(1) } |
-        Select-Object -First 1
+    $certificate = $signingCertificate
 
-    if (-not $certificate) {
-        $certificate = New-SelfSignedCertificate `
-            -Type Custom `
-            -Subject $subject `
-            -KeyUsage DigitalSignature `
-            -KeyExportPolicy Exportable `
-            -FriendlyName 'CustomWidgets Widget Provider development' `
-            -CertStoreLocation 'Cert:\CurrentUser\My' `
-            -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}') `
-            -NotAfter (Get-Date).AddYears(3)
-    }
-
+    # The exported certificate always matches the key that signed the package;
+    # the release attaches it so an installation can trust the update.
     $cerPath = Join-Path $outputRoot 'dev-cert.cer'
     Export-Certificate -Cert $certificate -FilePath $cerPath | Out-Null
 
-    # Sign with the certificate from the current user's store. This needs neither
-    # a PFX file nor a password, so no secret is stored in the repository.
+    Write-Host "==> Signing with '$($certificate.Subject)' ($($certificate.Thumbprint))" -ForegroundColor Cyan
     & $signTool.FullName sign /fd SHA256 /sha1 $certificate.Thumbprint $packagePath
     if ($LASTEXITCODE -ne 0) {
         throw 'signtool failed.'
@@ -509,6 +623,7 @@ if (-not $SkipSign) {
 Write-Host ''
 Write-Host "MSIX: $packagePath ($sizeMb MB)" -ForegroundColor Green
 if (-not $SkipSign) {
-    Write-Host "Development certificate: $(Join-Path $outputRoot 'dev-cert.cer')" -ForegroundColor Green
+    $certificateLabel = if ([string]::IsNullOrWhiteSpace($CertificatePath)) { 'Development certificate' } else { 'Signing certificate' }
+    Write-Host "${certificateLabel}: $(Join-Path $outputRoot 'dev-cert.cer')" -ForegroundColor Green
     Write-Host 'Install with: powershell -ExecutionPolicy Bypass -File .\scripts\Install.ps1 (as administrator)'
 }

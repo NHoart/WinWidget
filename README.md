@@ -5,7 +5,7 @@ Eine paketierte C#/.NET-10-App (WPF, Windows App SDK 2.6.4), die zwei eigene Wid
 | Widget | Größen | Inhalt |
 | --- | --- | --- |
 | **Jetzt läuft** | klein, mittel | Titel, Interpret, Album und Cover des systemweit laufenden Players über `GlobalSystemMediaTransportControlsSessionManager` |
-| **System** | klein, mittel | CPU-Auslastung, Arbeitsspeicher und Akkustand |
+| **System** | klein, mittel | CPU-Auslastung, Arbeitsspeicher, Akku und in der mittleren Größe die GPU-Auslastung; Stift im Board und im Desktop-Host blendet die Werte ein/aus |
 
 Beide Widgets deklarieren ausdrücklich die **kleine** Größe. Damit sind sie für den Sperrbildschirm geeignet, sofern die installierte Windows-11-Version Sperrbildschirm-Widgets anbietet.
 
@@ -54,7 +54,9 @@ src/WidgetProvider/
     VolumeController.cs        Master-Lautstärke über Core Audio (WASAPI)
   Services/MediaAppLauncher.cs Öffnet die App der aktuellen Wiedergabe
   Services/MediaWatcher.cs     GSMTC-Ereignisse, Wiedergabebefehle, Cover
-  Services/SystemMetricsService.cs  CPU/RAM/Akku auf Anforderung
+  Services/SystemMetricsService.cs  CPU/RAM/GPU/Akku auf Anforderung
+  Services/GpuUsageSampler.cs      GPU-Auslastung und Grafikspeicher über Leistungsindikatoren
+  Services/SystemWidgetPreferences.cs  Wertauswahl der Board-System-Karte (JSON)
   Services/UpdateService.cs    GitHub-Release-Prüfung, Download, MSIX-Prüfung, Installer
   Services/UpdateScheduleStore.cs  Zeitpunkt der letzten Update-Prüfung (JSON)
   Assets/                      Logos, Widget-Icons, helle/dunkle Picker-Screenshots
@@ -62,6 +64,8 @@ scripts/
   GenerateAssets.ps1           erzeugt alle PNG-Assets neu
   Build.ps1                    publish + MSIX packen + signieren
   Install.ps1                  Dev-Zertifikat vertrauen + MSIX sideloaden
+  Verify-Msix.ps1              prüft das signierte Sideloading-MSIX
+  New-SigningCertificate.ps1   erzeugt den Release-Signaturschlüssel
 artifacts/                     Build-Ausgabe (nicht versioniert)
 ```
 
@@ -105,6 +109,15 @@ Optionen des Build-Skripts:
 # Debug-Build
 .\scripts\Build.ps1 -Configuration Debug
 ```
+
+Ohne `-CertificatePath` signiert das Skript mit dem lokalen Entwicklungszertifikat (`CN=CustomWidgets Development`, drei Jahre gültig). Für ein Release-Paket mit dem hinterlegten Schlüssel:
+
+```powershell
+$env:CUSTOMWIDGETS_CERTIFICATE_PASSWORD = '…'
+.\scripts\Build.ps1 -CertificatePath .\artifacts\sideload-signing.pfx
+```
+
+Das Kennwort lässt sich auch mit `-CertificatePassword` übergeben; die Umgebungsvariable hält es aus der Kommandozeile und dem Build-Log heraus.
 
 Nach Änderungen am Manifest oder an Assets immer neu bauen und **neu installieren** – Windows cached Paketmetadaten.
 
@@ -165,7 +178,7 @@ Das Skript:
 
 Die Fassung außerhalb des Microsoft Store aktualisiert sich selbst; die Store-Fassung nicht, dort übernimmt der Store die Updates.
 
-- **Quelle:** das neueste veröffentlichte Release von [NHoart/WinWidget](https://github.com/NHoart/WinWidget/releases) über die GitHub-API (`releases/latest`). Das Release muss ein `.msix`-Asset enthalten, und sein Tag muss die Paketversion sein (`v1.3.0` oder `1.3.0`, keine Vorabversionen).
+- **Quelle:** das neueste veröffentlichte Release von [NHoart/WinWidget](https://github.com/NHoart/WinWidget/releases) über die GitHub-API (`releases/latest`). Das Release muss ein `.msix`-Asset enthalten, und sein Tag muss die Paketversion sein (`v1.3.0` oder `1.3.0`, keine Vorabversionen). Erzeugt wird es vom Workflow [`.github/workflows/windows-release.yml`](.github/workflows/windows-release.yml).
 - **Zeitplan:** Der Desktop-Host prüft beim Start und danach einmal alle 24 Stunden. Der Zeitpunkt steht in `%LOCALAPPDATA%\CustomWidgets\update-state.json`, damit ein Neustart keine zusätzliche Prüfung auslöst. Nach einem Fehler (etwa offline) folgt ein neuer Versuch nach vier Stunden; ein 404 gilt als „kein Release veröffentlicht“ und wird erst am nächsten Tag erneut geprüft.
 - **Angebot:** Ist eine höhere Version verfügbar, erscheint über den beiden Karten ein Banner mit Version, **Installieren** und **Später**. „Später“ blendet es bis zur nächsten täglichen Prüfung aus. Ohne laufenden Desktop-Host (Autostart deaktiviert, App geschlossen) findet keine Prüfung statt.
 - **Installation:** **Installieren** lädt das MSIX nach `%LOCALAPPDATA%\CustomWidgets\updates`, prüft Paketname, Publisher und Version gegen die installierte App (die Signatur prüft Windows beim Installieren), beendet den Host und installiert mit `Add-AppxPackage -ForceUpdateFromAnyVersion`. Danach startet der Host neu. Voraussetzungen sind dieselben wie bei der ersten Installation: vertrautes Entwicklungszertifikat und Sideloading/Entwicklermodus.
@@ -175,6 +188,8 @@ Die Fassung außerhalb des Microsoft Store aktualisiert sich selbst; die Store-F
 
 ### Ein Release veröffentlichen
 
+Der Sideloading-Release läuft automatisch in [`.github/workflows/windows-release.yml`](.github/workflows/windows-release.yml): Ein Tag `v<Version>` baut das signierte MSIX, prüft es und hängt es an das GitHub-Release. Der Updater liest `releases/latest`; ein Paket von Hand hochladen muss man nicht mehr.
+
 1. Version anheben und Release Notes ergänzen:
 
    ```powershell
@@ -182,19 +197,37 @@ Die Fassung außerhalb des Microsoft Store aktualisiert sich selbst; die Store-F
    powershell -ExecutionPolicy Bypass -File .\scripts\Check-ReleaseNotes.ps1
    ```
 
-2. Sideloading-Paket bauen und signieren:
+   `Bump-Version.ps1` ändert Manifest, `README.md` und `store/README.md`. Vor `Check-ReleaseNotes.ps1` den Abschnitt `### Neu in 1.3.0` mit mindestens einem Punkt in `.github\windows-release-notes.md` anlegen; sonst bricht die Prüfung ab.
+
+2. Committen, Tag setzen und pushen:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\scripts\Build.ps1
+   git add -A
+   git commit -m "Release 1.3.0"
+   git tag v1.3.0
+   git push origin main --tags
    ```
 
-3. Das Paket an ein **veröffentlichtes** Release hängen (kein Draft, kein Pre-Release), Tag gleich Version – über die GitHub-Oberfläche oder mit `gh`:
+3. Der Workflow prüft Version, Tag und Release Notes, signiert mit dem Release-Schlüssel aus den Repository-Secrets und prüft das Paket mit `scripts\Verify-Msix.ps1`: Manifest, Identität, Version, Signatur und Updater-Endpunkt. Danach legt er das Release an beziehungsweise aktualisiert es und hängt `CustomWidgets.msix`, `CustomWidgets.cer` und `SHA256SUMS.txt` an; den Text liefert `### Neu in 1.3.0` beim Anlegen (ein vorhandenes Release behält seinen Text). Ein vorhandener Draft oder Pre-Release wird veröffentlicht, ein bereits veröffentlichtes Release bekommt die Dateien ersetzt.
+
+   Das Release muss genau ein `.msix`-Asset enthalten; hängt schon ein anderes MSIX daran, bricht der Workflow ab. Ein erneuter Lauf ist gefahrlos, weil die Dateien ersetzt werden. Fehler und Logs stehen unter **Actions → Windows sideload release**. Das Store-Paket (`.appx`) gehört nicht an dieses Release.
+
+4. Einmalig den Signaturschlüssel hinterlegen; ohne ihn bricht der Workflow mit einem Hinweis ab:
 
    ```powershell
-   gh release create v1.3.0 .\artifacts\CustomWidgets.msix --title "1.3.0" --notes "Siehe .github/windows-release-notes.md"
+   powershell -ExecutionPolicy Bypass -File .\scripts\New-SigningCertificate.ps1
    ```
 
-   Das Release muss genau ein `.msix`-Asset enthalten; der Dateiname ist frei, mehrere MSIX-Pakete lehnt der Updater ab. Das Store-Paket (`.appx`) gehört nicht an dieses Release.
+   Das Skript erzeugt ein Zertifikat mit dem `Publisher` aus dem Manifest und schreibt `artifacts\sideload-signing.pfx`, `artifacts\sideload-signing.cer` und `artifacts\sideload-signing.pfx.base64.txt`. Außerdem legt es den Vertrauensanker `.github\sideload-signing.cer` ab; diese öffentliche Datei wird committet. Unter **Settings → Secrets and variables → Actions** zwei Repository-Secrets anlegen:
+
+   - `SIDELOAD_SIGNING_PFX`: Inhalt von `sideload-signing.pfx.base64.txt`
+   - `SIDELOAD_SIGNING_PFX_PASSWORD`: das gewählte Kennwort
+
+   Mit `-Thumbprint <Thumbprint>` exportiert das Skript stattdessen das vorhandene Entwicklungszertifikat aus `Cert:\CurrentUser\My`. Das ist der bequemere Weg, wenn installierte Kopien diesem Zertifikat schon vertrauen: Sie installieren das Update ohne neuen Zertifikatsimport.
+
+   Wichtig: Alle Releases müssen mit demselben Schlüssel signiert sein. Der Workflow prüft jedes Paket gegen den committeten Anker und bricht ab, wenn der Schlüssel aus den Secrets nicht dazu passt – ein versehentlich gewechselter Schlüssel kann so keinen Release veröffentlichen, den installierte Kopien nicht annehmen. Nach einem beabsichtigten Schlüsselwechsel muss auf jedem Gerät `CustomWidgets.cer` aus dem Release einmal als Administrator nach `Cert:\LocalMachine\TrustedPeople` importiert werden, sonst lehnt Windows das Update ab. `.pfx` und Base64-Datei gehören nie ins Repository.
+
+Ohne GitHub Actions geht derselbe Ablauf lokal: `Build.ps1` (für den Release-Schlüssel mit `-CertificatePath` und dem Kennwort in `CUSTOMWIDGETS_CERTIFICATE_PASSWORD`), danach `Verify-Msix.ps1 -Path .\artifacts\CustomWidgets.msix -Tag v1.3.0 -CertificatePath .\.github\sideload-signing.cer` und das Paket mit `CustomWidgets.cer` von Hand an ein **veröffentlichtes** Release hängen (`gh release create v1.3.0 ...`, kein Draft, kein Pre-Release).
 
 ---
 
@@ -206,7 +239,7 @@ Die Store-Fassung ist vorbereitet, aber noch nicht eingereicht. Sie unterscheide
 - **Signatur:** Store-Pakete werden nicht lokal signiert, der Store signiert sie.
 - **Eintrag:** Die App erscheint im Startmenü, weil der Store reine Headless-Apps ohne Sonderfreigabe ablehnt.
 
-Der Store-Build läuft auf GitHub in [`.github/workflows/windows-store.yml`](.github/workflows/windows-store.yml): ein Tag `v<Version>` baut das echte Paket als Artefakt `CustomWidgets-appx`, alle anderen Läufe ein Testpaket `CustomWidgets-appx-test` (30 Tage Aufbewahrung). Store-Pakete werden nie an ein GitHub-Release gehängt; das Release enthält nur das signierte Sideloading-MSIX für den Updater.
+Der Store-Build läuft auf GitHub in [`.github/workflows/windows-store.yml`](.github/workflows/windows-store.yml): ein Tag `v<Version>` baut das echte Paket als Artefakt `CustomWidgets-appx`, alle anderen Läufe ein Testpaket `CustomWidgets-appx-test` (30 Tage Aufbewahrung). Solange `store\store.config.json` keine Partner-Center-Identität enthält, überspringt der Workflow den Store-Build bei einem Tag; ein Sideloading-Release ist davon nicht betroffen. Store-Pakete werden nie an ein GitHub-Release gehängt; das Release enthält nur das signierte Sideloading-MSIX für den Updater.
 
 ```powershell
 # Konfiguration, Manifest und Identität prüfen (ohne Build)
@@ -216,7 +249,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\Build.ps1 -Store -Check
 powershell -ExecutionPolicy Bypass -File .\scripts\Build.ps1 -Store
 
 # Version anheben und alle Versionsquellen prüfen
-powershell -ExecutionPolicy Bypass -File .\scripts\Bump-Version.ps1 1.2.9
+powershell -ExecutionPolicy Bypass -File .\scripts\Bump-Version.ps1 1.3.0
 powershell -ExecutionPolicy Bypass -File .\scripts\Bump-Version.ps1 -Check
 
 # Release Notes (### Neu in <Version>) und Store-Screenshots prüfen
@@ -247,7 +280,7 @@ Die Package Family ID kann je nach Publisher abweichen; `Get-AppxPackage -Name C
 
 ### Darstellung und Sichtbarkeit
 
-- Zwei Karten, 820 × 300 DIP. Standardposition oben rechts mit 28 DIP Abstand; die zuletzt gezogene Position wird gespeichert.
+- Zwei Karten, 900 × 340 DIP. Standardposition oben rechts mit 28 DIP Abstand; die zuletzt gezogene Position wird gespeichert.
 - Ziehen an einer freien Kartenfläche (nicht auf den Buttons) verschiebt beide Karten. Der Griff ⠿ oben rechts an jeder Karte markiert die Fläche. Die Position wird in `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` gespeichert und beim Start wiederhergestellt.
 - Nahe der horizontalen Bildschirmmitte rastet der Host ein (Toleranz 18 DIP), ähnlich einer PowerPoint-Ausrichtungslinie. Die vertikale Position bleibt frei; der Host lässt sich anschließend entlang der Mittellinie verschieben. Das Einrasten bezieht sich auf die Arbeitsfläche des Hauptbildschirms.
 - Randlos, transparent, kein Taskleisten- oder Alt-Tab-Eintrag, `WS_EX_NOACTIVATE`: Klicks steuern die Widgets, ohne den Tastaturfokus zu übernehmen.
@@ -261,7 +294,7 @@ Die Package Family ID kann je nach Publisher abweichen; `Get-AppxPackage -Name C
 | Karte | Steuerung |
 | --- | --- |
 | **Jetzt läuft** | Zurück, Play/Pause, Weiter; Cover, Titel, Interpret, Album, Wiedergabestatus sowie Lautstärkeregler mit Prozentwert, aktivem Ausgabegerät und Stummschalten |
-| **System** | Stift: angezeigte Werte (CPU, Arbeitsspeicher, Akku) ein- und wieder ausblenden; Aktualisieren; CPU und RAM, dazu Akku nur bei Geräten mit Akku; aktualisiert beim Einblenden und danach alle 15 s |
+| **System** | Stift: angezeigte Werte (CPU, Arbeitsspeicher, GPU, Akku) ein- und wieder ausblenden; Aktualisieren; CPU, RAM und GPU, dazu Akku nur bei Geräten mit Akku; aktualisiert beim Einblenden und danach alle 15 s |
 
 Der Lautstärkebalken liest und setzt den echten Windows-Master-Pegel über die Core-Audio-Schnittstelle `IAudioEndpointVolume`; das Lautsprecher-Symbol schaltet stumm. Die Medienbefehle laufen über die GSMTC-Sitzung. Beides funktioniert auch im paketierten Host. Zum Verschieben an einer freien Kartenfläche ziehen; die Buttons und der Regler bleiben bedienbar.
 
@@ -326,17 +359,26 @@ Der COM-Prozess bleibt am Leben, solange Widgets angeheftet sind, und beendet si
 ### „System“
 
 - CPU: `GetSystemTimes` mit zwei Messpunkten im Abstand von 500 ms; die Differenz wird nur dann erhoben, wenn das Widget aktualisiert wird.
+- GPU: `GPU Engine(*)\Utilization Percentage` und `GPU Adapter Memory(*)\Dedicated Usage` über PDH (`PdhAddEnglishCounter`), ohne zusätzliche Abhängigkeit. Die Werte werden je Engine über alle Prozesse summiert, daraus die höchste Engine je Adapter und der ausgelastetste Adapter gewählt; die Detailzeile nennt dessen belegten Grafikspeicher. Die GPU-Messung liegt im selben 500-ms-Fenster wie die CPU-Messung. Im Widgets-Board erscheint die GPU-Auslastung nur in der mittleren Größe; die kleine Karte ist auf CPU, RAM und Akku ausgelegt.
 - RAM: `GlobalMemoryStatusEx`, Anzeige von belegtem und gesamtem Arbeitsspeicher.
 - Akku: `GetSystemPowerStatus` inklusive Ladezustand und Netzbetrieb. Meldet Windows „Kein Akku“ (Desktop ohne Batterie), wird die Akku-Anzeige im Widget und im Desktop-Host vollständig ausgeblendet; CPU und RAM nutzen dann die freie Breite. Bei unbekanntem Akkustatus bleibt die Anzeige mit `–` sichtbar.
 - Aktualisierung beim Anheften, beim Öffnen/Aktivieren des Boards und bei einer Größenänderung. **Kein Dauer-Timer und kein Hintergrund-Polling.**
+- Die Wertauswahl im Board nutzt für das sofortige Umschalten die zuletzt gemessenen Werte; **Fertig** misst neu.
 - Werte werden deutsch formatiert (z. B. `19,5 von 32,0 GB`).
 
 ### Angezeigte Werte im Desktop-Host
 
-- Der Stift im Kopf der System-Karte öffnet die Auswahl der angezeigten Werte. Die Liste zeigt die aktuellen Werte; CPU, Arbeitsspeicher und Akkustand lassen sich dort einzeln aus- und wieder einblenden. „Fertig“ schließt die Auswahl, ein Klick auf eine Zeile schaltet den zugehörigen Wert ebenfalls um.
+- Der Stift im Kopf der System-Karte des Desktop-Hosts öffnet die Auswahl der angezeigten Werte. Die Liste zeigt die aktuellen Werte; CPU, Arbeitsspeicher, GPU-Auslastung und Akkustand lassen sich dort einzeln aus- und wieder einblenden. „Fertig“ schließt die Auswahl, ein Klick auf eine Zeile schaltet den zugehörigen Wert ebenfalls um.
 - Die Auswahl wirkt sofort: Ausgeblendete Werte geben ihre Breite an die verbleibenden ab. Sind alle Werte ausgeblendet, zeigt die Karte einen Hinweis mit „Alle wieder einblenden“.
 - Die Auswahl wird zusammen mit der Fensterposition in `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` gespeichert und beim Start wiederhergestellt. Ältere Einstellungsdateien ohne diese Angaben zeigen weiterhin alle Werte.
-- Ohne Akku ist der zugehörige Schalter deaktiviert; die gespeicherte Auswahl bleibt erhalten, falls später wieder ein Akku gemeldet wird.
+- Ohne Akku ist der zugehörige Schalter deaktiviert; die gespeicherte Auswahl bleibt erhalten, falls später wieder ein Akku gemeldet wird. Ohne GPU oder ohne lesbare GPU-Leistungsindikatoren ist der GPU-Schalter deaktiviert und die GPU-Kachel verschwindet; liefern die Indikatoren vorübergehend keine Werte, zeigt die Kachel `–`.
+
+### Angezeigte Werte im Windows-Widgets-Board
+
+- Der Stift (in der mittleren Größe **„✎ Werte“** oben rechts, in der kleinen Größe **✎** rechts neben den Werten) öffnet die Wertauswahl direkt im Widget. **✓** vor CPU, RAM, GPU und Akku kennzeichnet sichtbare Werte; ein **+** davor bedeutet, dass der Wert ausgeblendet ist. Ein Klick auf die Schaltfläche schaltet ihn um, **Fertig** schließt die Auswahl. Die GPU-Auslastung und ihre Schaltfläche erscheinen nur in der mittleren Größe; die kleine Karte ist auf drei Werte ausgelegt.
+- Die Auswahl wirkt sofort auf alle System-Karten im Board. Ausgeblendete Werte geben ihre Breite an die verbleibenden ab; sind alle Werte ausgeblendet, zeigt die Karte „Keine Werte sichtbar“, und der Stift bleibt erreichbar.
+- Ohne Akku fehlt die Akku-Schaltfläche; die gespeicherte Auswahl bleibt erhalten, falls später wieder ein Akku gemeldet wird.
+- Die Board-Auswahl wird getrennt von der Desktop-Host-Auswahl in `%LOCALAPPDATA%\CustomWidgets\system-widget.json` gespeichert. Beide Oberflächen lassen sich dadurch unabhängig einstellen. Ältere Dateien ohne Angaben zeigen weiterhin alle Werte.
 
 ### Lautstärke
 
@@ -349,7 +391,7 @@ Der COM-Prozess bleibt am Leben, solange Widgets angeheftet sind, und beendet si
 
 ### Darstellung hell/dunkel
 
-Die Adaptive Cards verwenden ausschließlich vom Host eingefärbte Standardtexte und `isSubtle`; dadurch passen sie sich automatisch an das helle bzw. dunkle Systemdesign an. Für den Widget-Picker liefert das Manifest getrennte Screenshots für `DarkMode` und `LightMode`. Der Desktop-Host verwendet bewusst dunkle Karten mit heller Schrift, unabhängig vom Systemdesign; die Board-Widgets bleiben themenabhängig.
+Die Adaptive Cards verwenden ausschließlich vom Host eingefärbte Standardtexte, `isSubtle` und für den „Fertig“-Link die Akzentfarbe; dadurch passen sie sich automatisch an das helle bzw. dunkle Systemdesign an. Für den Widget-Picker liefert das Manifest getrennte Screenshots für `DarkMode` und `LightMode`. Der Desktop-Host verwendet bewusst dunkle Karten mit heller Schrift, unabhängig vom Systemdesign; die Board-Widgets bleiben themenabhängig.
 
 ### Fehlerfälle
 
@@ -413,7 +455,7 @@ Die Adaptive Cards verwenden ausschließlich vom Host eingefärbte Standardtexte
 
 - Log unter `%LOCALAPPDATA%\CustomWidgets\logs\provider.log` prüfen. Bei paketierter Ausführung kann Windows den Pfad in den Paket-LocalCache umleiten: `%LOCALAPPDATA%\Packages\CustomWidgets.WidgetProvider_*\LocalCache\Local\CustomWidgets\logs\provider.log`.
 - Bei „Jetzt läuft“: einen Player starten, der SystemMediaTransportControls nutzt (z. B. Spotify, Windows Media Player, Edge). Manche Player melden keine Metadaten.
-- Bei „System“: Nach dem Öffnen des Boards kurz warten; die CPU-Messung benötigt 500 ms.
+- Bei „System“: Nach dem Öffnen des Boards kurz warten; die CPU-Messung benötigt 500 ms. Fehlt die GPU-Kachel, konnten die Leistungsindikatoren `GPU Engine` nicht geöffnet werden; das Log nennt dann `GPU utilization counter is unavailable`.
 - Fehler `0x80070005` im Log deutet auf eine fehlende/entzogene Medienberechtigung hin.
 
 ### Kein Zugriff auf die Medienwiedergabe
@@ -429,6 +471,8 @@ Meldungen wie „widget may be disabled“ sind erwartbar, wenn das Widget gerad
 ### Update wird nicht angeboten
 
 - Release veröffentlicht, Tag höher als die installierte Version und **genau ein** `.msix`-Asset vorhanden? Ein Draft oder Pre-Release wird nicht gefunden.
+- Ist der Release-Lauf unter **Actions → Windows sideload release** durchgelaufen? Schlägt er fehl, fehlt das `.msix` am Release; ein erneuter Lauf ersetzt die Dateien.
+- Bricht der Lauf mit „signed by … instead of the trust anchor“ ab, passt der Schlüssel in `SIDELOAD_SIGNING_PFX` nicht zu `.github\sideload-signing.cer`. Entweder den alten Schlüssel hinterlegen oder den Anker bewusst ersetzen und allen Installationen das neue `CustomWidgets.cer` nennen.
 - Ist das Repository öffentlich erreichbar? Ein privates Repository beantwortet die API mit 404; die Prüfung wertet das als „kein Release“.
 - Log unter `%LOCALAPPDATA%\CustomWidgets\logs\provider.log` prüfen. `Update checks are disabled` bedeutet: Store-Installation oder keine Paketidentität. Nach einem fehlgeschlagenen Installationsversuch erscheint nach dem Neustart ein Banner mit der Meldung; Details stehen in `%LOCALAPPDATA%\CustomWidgets\updates\install.log`.
 - `%LOCALAPPDATA%\CustomWidgets\update-state.json` löschen, dann den Host neu starten; die nächste Prüfung läuft nach zehn Sekunden. Die Details stehen im Abschnitt [Updates (Sideloading)](#updates-sideloading).

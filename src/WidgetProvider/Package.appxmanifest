@@ -127,7 +127,7 @@
                   <Definition
                     Id="SystemWidget"
                     DisplayName="System"
-                    Description="CPU-Auslastung, Arbeitsspeicher und Akkustand"
+                    Description="CPU-Auslastung, Arbeitsspeicher, GPU-Auslastung und Akkustand"
                     AllowMultiple="false">
                     <Capabilities>
                       <Capability>

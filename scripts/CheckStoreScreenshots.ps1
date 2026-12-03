@@ -43,8 +43,9 @@ function Get-PngSize {
         throw "Not a PNG file: '$Path'."
     }
 
-    $width = ($bytes[16] -shl 24) -bor ($bytes[17] -shl 16) -bor ($bytes[18] -shl 8) -bor $bytes[19]
-    $height = ($bytes[20] -shl 24) -bor ($bytes[21] -shl 16) -bor ($bytes[22] -shl 8) -bor $bytes[23]
+    # Shifting [byte] values would stay byte-sized and truncate the dimensions.
+    $width = ([int]$bytes[16] * 16777216) + ([int]$bytes[17] * 65536) + ([int]$bytes[18] * 256) + [int]$bytes[19]
+    $height = ([int]$bytes[20] * 16777216) + ([int]$bytes[21] * 65536) + ([int]$bytes[22] * 256) + [int]$bytes[23]
     return [pscustomobject]@{ Width = $width; Height = $height }
 }
 
@@ -77,7 +78,14 @@ foreach ($language in $listingLanguages) {
             continue
         }
 
-        $size = Get-PngSize -Path $filePath
+        try {
+            $size = Get-PngSize -Path $filePath
+        }
+        catch {
+            $problems += "'$fileName' is not a readable PNG: $($_.Exception.Message)"
+            continue
+        }
+
         if ($size.Width -lt $minimumWidth -or $size.Height -lt $minimumHeight) {
             $problems += "'$fileName' is $($size.Width)x$($size.Height); the Store needs at least ${minimumWidth}x${minimumHeight}."
         }
@@ -86,7 +94,7 @@ foreach ($language in $listingLanguages) {
 
 if (-not [string]::IsNullOrWhiteSpace($StoreId)) {
     if ($StoreId -notmatch '^9[A-Z0-9]{11}$') {
-        $problems += "storeId '$StoreId' does not look like a Store product ID (12 characters, starting with 9)."
+        throw "storeId '$StoreId' does not look like a Store product ID (12 characters, starting with 9)."
     }
 
     if ($PSVersionTable.PSVersion.Major -lt 6) {

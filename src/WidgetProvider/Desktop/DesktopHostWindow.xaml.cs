@@ -52,10 +52,18 @@ public partial class DesktopHostWindow : Window
     private bool _updatingVolumeSlider;
     private bool _updatingMetricToggles;
     private bool _hasBattery;
+    private bool _hasGpu = true;
     private int _lastVolumePercent = -1;
     private Point _dragStartScreen;
     private double _dragStartLeft;
     private double _dragStartTop;
+
+    /// <summary>
+    /// Set when the host was started by an explicit launch (for example from the
+    /// Start menu): the window shows itself once after loading, even when
+    /// another app is foreground.
+    /// </summary>
+    public bool ShowOnLaunch { get; init; }
 
     public DesktopHostWindow()
     {
@@ -122,7 +130,15 @@ public partial class DesktopHostWindow : Window
         RefreshVolume();
 
         _visibilityTimer.Start();
-        UpdateDesktopVisibility(force: true);
+        if (ShowOnLaunch)
+        {
+            ShowFromLaunch();
+        }
+        else
+        {
+            UpdateDesktopVisibility(force: true);
+        }
+
         InitializeUpdates();
         Log.Info("Desktop host window loaded.");
     }
@@ -137,6 +153,7 @@ public partial class DesktopHostWindow : Window
         _visibilityTimer.Stop();
         _visibilityTimer.Tick -= OnVisibilityTimerTick;
         _media.Changed -= OnMediaChanged;
+        _metrics.Dispose();
         _volume.Dispose();
         _source?.RemoveHook(WndProc);
         Log.Info("Desktop host window closed.");
@@ -285,11 +302,20 @@ public partial class DesktopHostWindow : Window
             : "Nicht verfügbar";
         RamBar.Value = snapshot.MemoryPercent ?? 0;
 
+        string gpu = Percent(snapshot.GpuPercent);
+        GpuValue.Text = gpu;
+        GpuToggleValue.Text = gpu;
+        GpuDetail.Text = snapshot.GpuMemoryUsedBytes is ulong gpuMemory
+            ? $"{Gigabytes(gpuMemory)} GB VRAM"
+            : string.Empty;
+        GpuBar.Value = snapshot.GpuPercent ?? 0;
+
         string battery = snapshot.BatteryPercent is int batteryPercent
             ? batteryPercent.ToString(German) + " %"
             : "–";
         BatteryToggleValue.Text = battery;
 
+        _hasGpu = snapshot.HasGpu;
         _hasBattery = snapshot.HasBattery;
         ApplyMetricLayout();
 
@@ -317,13 +343,16 @@ public partial class DesktopHostWindow : Window
     private void ApplyMetricLayout()
     {
         bool batteryVisible = _hasBattery && _settings.ShowBattery;
+        bool gpuVisible = _hasGpu && _settings.ShowGpu;
 
         CpuStat.Visibility = Shown(_settings.ShowCpu);
         RamStat.Visibility = Shown(_settings.ShowRam);
+        GpuStat.Visibility = Shown(gpuVisible);
         BatteryStat.Visibility = Shown(batteryVisible);
 
         int columns = (_settings.ShowCpu ? 1 : 0) +
                       (_settings.ShowRam ? 1 : 0) +
+                      (gpuVisible ? 1 : 0) +
                       (batteryVisible ? 1 : 0);
 
         // While the editor owns the card face, the values stay hidden so their
@@ -342,7 +371,16 @@ public partial class DesktopHostWindow : Window
         // without closing it; hidden values are dimmed there.
         CpuToggleValue.Opacity = _settings.ShowCpu ? 1 : 0.45;
         RamToggleValue.Opacity = _settings.ShowRam ? 1 : 0.45;
+        GpuToggleValue.Opacity = gpuVisible ? 1 : 0.45;
         BatteryToggleValue.Opacity = batteryVisible ? 1 : 0.45;
+
+        GpuToggle.IsEnabled = _hasGpu;
+        GpuRow.Cursor = _hasGpu ? Cursors.Hand : Cursors.Arrow;
+        GpuEditorLabel.Foreground = (Brush)FindResource(
+            _hasGpu ? "PrimaryTextBrush" : "TertiaryTextBrush");
+        GpuEditorDetail.Text = _hasGpu
+            ? "Last der Grafik-Engine"
+            : "Keine GPU gefunden";
 
         BatteryToggle.IsEnabled = _hasBattery;
         BatteryRow.Cursor = _hasBattery ? Cursors.Hand : Cursors.Arrow;
@@ -354,6 +392,7 @@ public partial class DesktopHostWindow : Window
 
         bool allVisible = _settings.ShowCpu &&
                           _settings.ShowRam &&
+                          (!_hasGpu || _settings.ShowGpu) &&
                           (!_hasBattery || _settings.ShowBattery);
         ShowAllButton.IsEnabled = !allVisible;
     }
@@ -365,6 +404,7 @@ public partial class DesktopHostWindow : Window
         {
             CpuToggle.IsChecked = _settings.ShowCpu;
             RamToggle.IsChecked = _settings.ShowRam;
+            GpuToggle.IsChecked = _settings.ShowGpu;
             BatteryToggle.IsChecked = _settings.ShowBattery;
         }
         finally
@@ -410,6 +450,10 @@ public partial class DesktopHostWindow : Window
         {
             _settings.ShowRam = RamToggle.IsChecked == true;
         }
+        else if (ReferenceEquals(sender, GpuToggle))
+        {
+            _settings.ShowGpu = GpuToggle.IsChecked == true;
+        }
         else if (ReferenceEquals(sender, BatteryToggle))
         {
             _settings.ShowBattery = BatteryToggle.IsChecked == true;
@@ -422,14 +466,15 @@ public partial class DesktopHostWindow : Window
         ApplyMetricLayout();
         SaveSettings();
         Log.Info(
-            $"Desktop metrics updated: cpu={_settings.ShowCpu}, " +
-            $"ram={_settings.ShowRam}, battery={_settings.ShowBattery}.");
+            $"Desktop metrics updated: cpu={_settings.ShowCpu}, ram={_settings.ShowRam}, " +
+            $"gpu={_settings.ShowGpu}, battery={_settings.ShowBattery}.");
     }
 
     private void OnShowAllClick(object sender, RoutedEventArgs e)
     {
         _settings.ShowCpu = true;
         _settings.ShowRam = true;
+        _settings.ShowGpu = true;
         _settings.ShowBattery = true;
 
         SyncMetricToggles();
@@ -452,6 +497,7 @@ public partial class DesktopHostWindow : Window
         {
             "Cpu" => CpuToggle,
             "Ram" => RamToggle,
+            "Gpu" => GpuToggle,
             "Battery" => BatteryToggle,
             _ => null
         };
@@ -782,8 +828,8 @@ public partial class DesktopHostWindow : Window
 
     private void EnsureVisible()
     {
-        double width = Width > 0 ? Width : 820;
-        double height = Height > 0 ? Height : 300;
+        double width = Width > 0 ? Width : 900;
+        double height = Height > 0 ? Height : 340;
         double minLeft = SystemParameters.VirtualScreenLeft;
         double minTop = SystemParameters.VirtualScreenTop;
         double maxLeft = minLeft + SystemParameters.VirtualScreenWidth - width;

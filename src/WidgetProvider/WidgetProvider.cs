@@ -26,6 +26,7 @@ internal sealed class WidgetProvider : IWidgetProvider
 
     private static int _initialized;
     private static CancellationTokenSource? _mediaDebounce;
+    private static SystemSnapshot? _lastSystemSnapshot;
 
     static WidgetProvider()
     {
@@ -120,21 +121,103 @@ internal sealed class WidgetProvider : IWidgetProvider
 
     public void OnActionInvoked(WidgetActionInvokedArgs actionInvokedArgs)
     {
-        RunSafely(
-            "OnActionInvoked",
-            () => HandleAction(actionInvokedArgs.Verb, actionInvokedArgs.WidgetContext.Id));
+        RunSafely("OnActionInvoked", () =>
+        {
+            // The context object is only valid during the callback; Track copies
+            // the fields this provider needs. An edit action proves that the card
+            // exists and may restore a widget missed during recovery; other late
+            // actions must not resurrect a widget the host already removed.
+            WidgetContext context = actionInvokedArgs.WidgetContext;
+            bool canAdd = string.Equals(
+                actionInvokedArgs.Verb,
+                Cards.EditSystemVerb,
+                StringComparison.Ordinal);
+            Track(context, addIfMissing: canAdd);
+            HandleAction(actionInvokedArgs.Verb, context.Id);
+        });
     }
 
     /// <summary>Handles a card verb; kept separate so the action path is testable.</summary>
     internal static void HandleAction(string? verb, string? widgetId = null)
     {
-        if (string.Equals(verb, Cards.OpenSourceAppVerb, StringComparison.Ordinal))
+        switch (verb)
         {
-            _ = OpenSourceAppAsync();
-            return;
+            case Cards.OpenSourceAppVerb:
+                _ = OpenSourceAppAsync();
+                return;
+
+            case Cards.EditSystemVerb:
+                SetSystemEditor(widgetId, editing: true);
+                return;
+
+            case Cards.CloseSystemEditorVerb:
+                SetSystemEditor(widgetId, editing: false);
+                return;
+
+            case Cards.ToggleSystemCpuVerb:
+                ToggleSystemMetric(SystemMetricKind.Cpu);
+                return;
+
+            case Cards.ToggleSystemRamVerb:
+                ToggleSystemMetric(SystemMetricKind.Ram);
+                return;
+
+            case Cards.ToggleSystemGpuVerb:
+                ToggleSystemMetric(SystemMetricKind.Gpu);
+                return;
+
+            case Cards.ToggleSystemBatteryVerb:
+                ToggleSystemMetric(SystemMetricKind.Battery);
+                return;
         }
 
         Log.Info($"Unhandled widget action '{verb}' for {widgetId}.");
+    }
+
+    /// <summary>
+    /// Opens or closes the in-card value picker for one pinned System widget.
+    /// The editor is per widget; the selected values are shared by all System
+    /// cards on the board.
+    /// </summary>
+    private static void SetSystemEditor(string? widgetId, bool editing)
+    {
+        if (string.IsNullOrEmpty(widgetId))
+        {
+            Log.Warn($"System value editor action without a widget id (editing: {editing}).");
+            return;
+        }
+
+        bool found;
+        lock (Gate)
+        {
+            if (Widgets.TryGetValue(widgetId, out WidgetState? state))
+            {
+                found = true;
+                state.Editing = editing;
+            }
+            else
+            {
+                found = false;
+            }
+        }
+
+        if (!found)
+        {
+            Log.Warn($"System value editor action for unknown widget '{widgetId}'.");
+            return;
+        }
+
+        Log.Info($"System widget '{widgetId}': value editor {(editing ? "opened" : "closed")}.");
+
+        // Toggling should feel instant: reuse the last measurement while the
+        // editor is open. Closing takes a fresh measurement for the summary.
+        _ = RefreshDefinitionAsync(WidgetIds.System, useCachedSystemSnapshot: editing);
+    }
+
+    private static void ToggleSystemMetric(SystemMetricKind metric)
+    {
+        SystemWidgetPreferences.Toggle(metric);
+        _ = RefreshDefinitionAsync(WidgetIds.System, useCachedSystemSnapshot: true);
     }
 
     /// <summary>Opens the app that is currently playing, as requested by the card action.</summary>
@@ -205,7 +288,7 @@ internal sealed class WidgetProvider : IWidgetProvider
         }
     }
 
-    private static void Track(WidgetContext context)
+    private static void Track(WidgetContext context, bool addIfMissing = true)
     {
         lock (Gate)
         {
@@ -213,6 +296,11 @@ internal sealed class WidgetProvider : IWidgetProvider
             {
                 state.DefinitionId = context.DefinitionId;
                 state.Size = context.Size;
+                return;
+            }
+
+            if (!addIfMissing)
+            {
                 return;
             }
 
@@ -225,7 +313,9 @@ internal sealed class WidgetProvider : IWidgetProvider
     /// Calls are serialized so a host that invokes callbacks concurrently cannot
     /// interleave two updates.
     /// </summary>
-    private static async Task RefreshDefinitionAsync(string definitionId)
+    private static async Task RefreshDefinitionAsync(
+        string definitionId,
+        bool useCachedSystemSnapshot = false)
     {
         await RefreshGate.WaitAsync().ConfigureAwait(false);
         try
@@ -235,7 +325,11 @@ internal sealed class WidgetProvider : IWidgetProvider
             {
                 targets = Widgets.Values
                     .Where(widget => string.Equals(widget.DefinitionId, definitionId, StringComparison.Ordinal))
-                    .Select(widget => new WidgetSnapshot(widget.Id, widget.DefinitionId, widget.Size))
+                    .Select(widget => new WidgetSnapshot(
+                        widget.Id,
+                        widget.DefinitionId,
+                        widget.Size,
+                        widget.Editing))
                     .ToList();
             }
 
@@ -259,10 +353,25 @@ internal sealed class WidgetProvider : IWidgetProvider
 
                 case WidgetIds.System:
                 {
-                    SystemSnapshot metrics = await Metrics.GetSnapshotAsync().ConfigureAwait(false);
+                    SystemSnapshot metrics;
+                    if (useCachedSystemSnapshot && _lastSystemSnapshot is { } cachedSnapshot)
+                    {
+                        metrics = cachedSnapshot;
+                    }
+                    else
+                    {
+                        metrics = await Metrics.GetSnapshotAsync().ConfigureAwait(false);
+                    }
+
+                    _lastSystemSnapshot = metrics;
+                    SystemMetricSelection selection = SystemWidgetPreferences.Current;
+
                     foreach (WidgetSnapshot target in targets)
                     {
-                        await PushAsync(target.Id, Cards.SystemWidget(metrics, target.Size)).ConfigureAwait(false);
+                        await PushAsync(
+                            target.Id,
+                            Cards.SystemWidget(metrics, target.Size, selection, target.Editing))
+                            .ConfigureAwait(false);
                     }
 
                     break;
@@ -381,7 +490,11 @@ internal sealed class WidgetProvider : IWidgetProvider
         }
     }
 
-    private readonly record struct WidgetSnapshot(string Id, string DefinitionId, WidgetSize Size);
+    private readonly record struct WidgetSnapshot(
+        string Id,
+        string DefinitionId,
+        WidgetSize Size,
+        bool Editing);
 
     private sealed class WidgetState
     {
@@ -397,6 +510,9 @@ internal sealed class WidgetProvider : IWidgetProvider
         public string DefinitionId { get; set; }
 
         public WidgetSize Size { get; set; }
+
+        /// <summary>True while this card shows its in-card value picker.</summary>
+        public bool Editing { get; set; }
 
         public string? LastTemplate { get; set; }
     }

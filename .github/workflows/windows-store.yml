@@ -12,7 +12,8 @@ on:
       - 'src/**'
       - 'scripts/**'
       - 'store/**'
-      - '.github/workflows/windows-store.yml'
+      - 'README.md'
+      - '.github/**'
   workflow_dispatch:
 
 permissions:
@@ -30,6 +31,15 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@v4
+
+      - name: Check the Store identity
+        id: store
+        shell: pwsh
+        run: |
+          $config = Get-Content store/store.config.json -Raw | ConvertFrom-Json
+          $ready = -not [string]::IsNullOrWhiteSpace($config.identityName) -and
+                   -not [string]::IsNullOrWhiteSpace($config.publisher)
+          "ready=$($ready.ToString().ToLower())" >> $env:GITHUB_OUTPUT
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
@@ -58,6 +68,11 @@ jobs:
         shell: pwsh
         run: ./scripts/Check-ReleaseNotes.ps1
 
+      - name: Note the skipped Store build
+        if: github.ref_type == 'tag' && steps.store.outputs.ready != 'true'
+        shell: pwsh
+        run: Write-Host '::notice::The Store identity is not configured; skipping the Store package for this tag.'
+
       # Until the Partner Center identity is filled, non-tag runs build a
       # *-test package; the Store package itself is only built for a release tag
       # and then needs the real identity from store\store.config.json.
@@ -67,7 +82,7 @@ jobs:
         run: ./scripts/Build.ps1 -Store -Check -AllowPlaceholderIdentity
 
       - name: Check the Store configuration (Store identity)
-        if: github.ref_type == 'tag'
+        if: github.ref_type == 'tag' && steps.store.outputs.ready == 'true'
         shell: pwsh
         run: ./scripts/Build.ps1 -Store -Check
 
@@ -77,11 +92,12 @@ jobs:
         run: ./scripts/Build.ps1 -Store -AllowPlaceholderIdentity
 
       - name: Build the Store package
-        if: github.ref_type == 'tag'
+        if: github.ref_type == 'tag' && steps.store.outputs.ready == 'true'
         shell: pwsh
         run: ./scripts/Build.ps1 -Store
 
       - name: Verify the package
+        if: github.ref_type != 'tag' || steps.store.outputs.ready == 'true'
         shell: pwsh
         run: |
           $testIdentity = '${{ github.ref_type }}' -ne 'tag'
@@ -95,6 +111,7 @@ jobs:
           }
 
       - name: Upload the package
+        if: github.ref_type != 'tag' || steps.store.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ github.ref_type == 'tag' && 'CustomWidgets-appx' || 'CustomWidgets-appx-test' }}

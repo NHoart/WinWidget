@@ -18,6 +18,9 @@ publish/
 *.pfx
 *.cer
 *.snk
+# The public certificate of the release signing key is committed on purpose:
+# it is the trust anchor the release workflow verifies against.
+!.github/sideload-signing.cer
 
 # Local and user-specific files
 *.user

@@ -133,6 +133,10 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
 }
 
 $targetVersion = Resolve-TargetVersion -InputVersion $Version
+if ([version]$targetVersion -le [version]$manifestVersion) {
+    throw "The target $targetVersion must be higher than the current $manifestVersion."
+}
+
 $targetShortVersion = Get-ShortVersion -PackageVersion $targetVersion
 $previousVersion = $manifestVersion
 
@@ -146,7 +150,7 @@ if (-not (Select-String -Path $releaseNotesPath -Pattern "^### Neu in $([regex]:
 }
 
 $listingPath = Join-Path $repoRoot 'store\listing.md'
-if ((Test-Path $listingPath) -and (Select-String -Path $listingPath -Pattern [regex]::Escape($previousVersion) -Quiet)) {
+if ((Test-Path $listingPath) -and (Select-String -Path $listingPath -Pattern ([regex]::Escape($previousVersion)) -Quiet)) {
     Write-Host "Warning: store\listing.md still mentions $previousVersion; update 'Was ist neu' from the release notes." -ForegroundColor Yellow
 }
 

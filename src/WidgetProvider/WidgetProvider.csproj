@@ -27,6 +27,7 @@
     <StartupObject>CustomWidgets.WidgetProvider.Program</StartupObject>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
     <WindowsPackageType>None</WindowsPackageType>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
     <!-- The Store build compiles the self-updater out; the Store updates the app. -->
     <DefineConstants Condition="'$(StoreBuild)' == 'true'">$(DefineConstants);STORE_BUILD</DefineConstants>
     <EnableMsixTooling>false</EnableMsixTooling>
@@ -49,4 +50,21 @@
     <None Include="Package.appxmanifest" />
   </ItemGroup>
 
+  <!-- Both builds compile one window XAML. The Store build compiles a
+       generated copy without the updates banner instead of a second source
+       file, so the variants cannot drift apart. -->
+  <ItemGroup Condition="'$(StoreBuild)' == 'true'">
+    <Page Include="$(BaseIntermediateOutputPath)StoreWindow\DesktopHostWindow.xaml" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(StoreBuild)' != 'true'">
+    <Page Include="Desktop\DesktopHostWindow.xaml" />
+  </ItemGroup>
+
+  <!-- Always generated, not incremental: a stale or hand-written file under
+       obj must never be compiled instead of the file derived from the source. -->
+  <Target Name="GenerateStoreWindowXaml"
+          BeforeTargets="BeforeBuild"
+          Condition="'$(StoreBuild)' == 'true'">
+    <Exec Command="powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\..\scripts\New-StoreWindowXaml.ps1&quot; -SourcePath &quot;$(MSBuildProjectDirectory)\Desktop\DesktopHostWindow.xaml&quot; -DestinationPath &quot;$(BaseIntermediateOutputPath)StoreWindow\DesktopHostWindow.xaml&quot;" />
+  </Target>
 </Project>

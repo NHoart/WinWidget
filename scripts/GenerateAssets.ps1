@@ -220,36 +220,36 @@ function New-Screenshot {
     else {
         $titleFont = [System.Drawing.Font]::new('Segoe UI', 18, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
         $smallFont = [System.Drawing.Font]::new('Segoe UI', 11, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-        $valueFont = [System.Drawing.Font]::new('Segoe UI', 26, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+        $valueFont = [System.Drawing.Font]::new('Segoe UI', 22, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
         $labelFont = [System.Drawing.Font]::new('Segoe UI', 10, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
 
         Draw-Text $graphics 'System' $titleFont $primaryBrush 20 22 260 26
         Draw-Text $graphics 'Aktualisiert um 18:42' $smallFont $secondaryBrush 20 50 260 18
 
-        $values = @('23 %', '61 %', '87 %')
-        $labels = @('CPU', 'Arbeitsspeicher', 'Akku')
-        $details = @('16 Kerne', '19,5 / 32 GB', 'Lädt')
+        $values = @('23 %', '61 %', '73 %', '87 %')
+        $labels = @('CPU', 'RAM', 'GPU', 'Akku')
+        $details = @('16 Kerne', '19,5 GB', '7,7 GB', 'Lädt')
 
-        for ($i = 0; $i -lt 3; $i++) {
-            $x = 20 + $i * 88
-            Draw-Text $graphics $values[$i] $valueFont $primaryBrush $x 90 82 36
-            Draw-Text $graphics $labels[$i] $labelFont $secondaryBrush $x 128 82 16
+        for ($i = 0; $i -lt 4; $i++) {
+            $x = 18 + $i * 66
+            Draw-Text $graphics $values[$i] $valueFont $primaryBrush $x 90 62 36
+            Draw-Text $graphics $labels[$i] $labelFont $secondaryBrush $x 128 62 16
 
-            $trackPath = New-RoundedPath $x 154 74 5 2.5
+            $trackPath = New-RoundedPath $x 154 56 5 2.5
             $trackBrush = [System.Drawing.SolidBrush]::new($track)
             $graphics.FillPath($trackBrush, $trackPath)
             $trackBrush.Dispose()
             $trackPath.Dispose()
 
-            $fillWidths = @(17, 45, 64)
+            $fillWidths = @(13, 34, 41, 49)
             $fillPath = New-RoundedPath $x 154 $fillWidths[$i] 5 2.5
-            $accent = @('#7C6CF2', '#2CB7C9', '#59C27A')[$i]
+            $accent = @('#7C6CF2', '#2CB7C9', '#F2A23C', '#59C27A')[$i]
             $fillBrush = [System.Drawing.SolidBrush]::new([System.Drawing.ColorTranslator]::FromHtml($accent))
             $graphics.FillPath($fillBrush, $fillPath)
             $fillBrush.Dispose()
             $fillPath.Dispose()
 
-            Draw-Text $graphics $details[$i] $smallFont $secondaryBrush $x 172 82 18
+            Draw-Text $graphics $details[$i] $smallFont $secondaryBrush $x 172 62 18
         }
 
         $dividerPen = [System.Drawing.Pen]::new($border, 1)

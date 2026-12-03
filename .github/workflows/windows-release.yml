@@ -1,0 +1,196 @@
+# Builds the signed sideloading MSIX for a release tag, verifies that Windows
+# accepts it as an update, and attaches it to the GitHub release. The in-app
+# updater reads releases/latest, so a release has to be published and carry
+# exactly one .msix asset.
+#
+# The signing key comes from the repository secrets SIDELOAD_SIGNING_PFX
+# (base64 of the .pfx) and SIDELOAD_SIGNING_PFX_PASSWORD. Reusing one key is
+# what makes updates install: every release has to carry the publisher and trust
+# chain the installed copies already accepted.
+name: Windows sideload release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build and publish (for example v1.3.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build, verify and attach the MSIX
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+          persist-credentials: false
+
+      - name: Resolve the release tag
+        shell: pwsh
+        env:
+          RELEASE_TAG_INPUT: ${{ inputs.tag }}
+        run: |
+          $tag = if ('${{ github.event_name }}' -eq 'workflow_dispatch') {
+              $env:RELEASE_TAG_INPUT.Trim()
+          }
+          else {
+              $env:GITHUB_REF_NAME
+          }
+
+          if ($tag -notmatch '^v\d{1,5}\.\d{1,5}\.\d{1,5}$') {
+              throw "The release tag '$tag' must look like v<major>.<minor>.<build>."
+          }
+
+          "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
+          "RELEASE_VERSION=$($tag.Substring(1))" >> $env:GITHUB_ENV
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Check the version sources and the tag
+        shell: pwsh
+        run: ./scripts/Bump-Version.ps1 -Check -Tag $env:RELEASE_TAG
+
+      - name: Check the release notes
+        shell: pwsh
+        run: ./scripts/Check-ReleaseNotes.ps1
+
+      - name: Prepare the signing certificate
+        shell: pwsh
+        env:
+          SIDELOAD_SIGNING_PFX: ${{ secrets.SIDELOAD_SIGNING_PFX }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:SIDELOAD_SIGNING_PFX)) {
+              throw 'No signing key: add the repository secrets SIDELOAD_SIGNING_PFX (base64 of the .pfx) and SIDELOAD_SIGNING_PFX_PASSWORD. scripts/New-SigningCertificate.ps1 creates both.'
+          }
+
+          $path = Join-Path $env:RUNNER_TEMP 'sideload-signing.pfx'
+          try {
+              [System.IO.File]::WriteAllBytes($path, [System.Convert]::FromBase64String($env:SIDELOAD_SIGNING_PFX))
+          }
+          catch [System.FormatException] {
+              throw 'SIDELOAD_SIGNING_PFX is not base64; store the content of sideload-signing.pfx.base64.txt.'
+          }
+
+          if (-not (Test-Path '.github/sideload-signing.cer')) {
+              throw 'No trust anchor: run scripts/New-SigningCertificate.ps1, commit .github/sideload-signing.cer and add the two repository secrets. Installed copies only install updates signed by that key.'
+          }
+
+          "SIDELOAD_SIGNING_PFX_PATH=$path" >> $env:GITHUB_ENV
+
+      - name: Build the signed MSIX
+        shell: pwsh
+        env:
+          CUSTOMWIDGETS_CERTIFICATE_PASSWORD: ${{ secrets.SIDELOAD_SIGNING_PFX_PASSWORD }}
+        run: ./scripts/Build.ps1 -CertificatePath $env:SIDELOAD_SIGNING_PFX_PATH
+
+      - name: Trust the signing certificate for the verification
+        shell: pwsh
+        run: Import-Certificate -FilePath .github/sideload-signing.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople -Confirm:$false | Out-Null
+
+      - name: Verify the MSIX
+        shell: pwsh
+        run: ./scripts/Verify-Msix.ps1 -Path artifacts/CustomWidgets.msix -Tag $env:RELEASE_TAG -CertificatePath .github/sideload-signing.cer
+
+      - name: Stage the release assets
+        shell: pwsh
+        run: |
+          $directory = Join-Path 'artifacts' 'release'
+          New-Item -ItemType Directory -Force -Path $directory | Out-Null
+
+          Copy-Item -Path (Join-Path 'artifacts' 'CustomWidgets.msix') -Destination (Join-Path $directory 'CustomWidgets.msix')
+          Copy-Item -Path (Join-Path 'artifacts' 'dev-cert.cer') -Destination (Join-Path $directory 'CustomWidgets.cer')
+
+          $hash = (Get-FileHash -Path (Join-Path $directory 'CustomWidgets.msix') -Algorithm SHA256).Hash.ToLowerInvariant()
+          [System.IO.File]::WriteAllText(
+              (Join-Path $directory 'SHA256SUMS.txt'),
+              "$hash  CustomWidgets.msix`n",
+              [System.Text.UTF8Encoding]::new($false))
+
+          Get-ChildItem -Path $directory | Select-Object Name, Length
+
+      - name: Publish the GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = $env:RELEASE_TAG
+          $assets = @(
+              'artifacts/release/CustomWidgets.msix',
+              'artifacts/release/CustomWidgets.cer',
+              'artifacts/release/SHA256SUMS.txt'
+          )
+
+          $notesPath = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+          ./scripts/Check-ReleaseNotes.ps1 -ExtractPath $notesPath
+          if ($LASTEXITCODE -ne 0) {
+              throw 'The release notes could not be extracted.'
+          }
+
+          gh release view $tag --json assets --jq '.assets[].name' 2>$null | Out-Null
+          $exists = $LASTEXITCODE -eq 0
+
+          if (-not $exists) {
+              # gh release view exits 1 for a missing release and for API errors
+              # alike. Treat it as missing only when the API itself answers.
+              gh api "repos/$env:GITHUB_REPOSITORY" --jq '.full_name' 2>$null | Out-Null
+              if ($LASTEXITCODE -ne 0) {
+                  throw "The GitHub API is not reachable (repository $env:GITHUB_REPOSITORY); release $tag was not changed."
+              }
+          }
+
+          if ($exists) {
+              $names = @(gh release view $tag --json assets --jq '.assets[].name')
+              if ($LASTEXITCODE -ne 0) {
+                  throw "The assets of release $tag could not be read."
+              }
+
+              $foreign = @($names | Where-Object { $_.ToLowerInvariant().EndsWith('.msix') -and $_ -ne 'CustomWidgets.msix' })
+              if ($foreign.Count -gt 0) {
+                  throw "Release $tag already carries another MSIX ($($foreign -join ', ')); the updater needs exactly one .msix asset. Remove it and run the workflow again."
+              }
+
+              gh release upload $tag @assets --clobber
+              if ($LASTEXITCODE -ne 0) {
+                  throw "The assets could not be uploaded to release $tag."
+              }
+
+              # releases/latest skips drafts and prereleases, and the updater reads that endpoint.
+              gh release edit $tag --draft=false --prerelease=false
+              if ($LASTEXITCODE -ne 0) {
+                  throw "Release $tag could not be published."
+              }
+          }
+          else {
+              gh release create $tag @assets --title $env:RELEASE_VERSION --notes-file $notesPath --verify-tag
+              if ($LASTEXITCODE -ne 0) {
+                  throw "Release $tag could not be created."
+              }
+          }
+
+          $url = gh release view $tag --json url --jq '.url'
+          Write-Host "Release $tag published with the signed MSIX: $url"

@@ -2,8 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Eigene Widgets"
-        Width="820"
-        Height="300"
+        Width="900"
+        Height="340"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -635,6 +635,12 @@
                         <ProgressBar x:Name="RamBar" Style="{StaticResource MetricBar}" Value="0" />
                         <TextBlock x:Name="RamDetail" Style="{StaticResource StatDetail}" />
                     </StackPanel>
+                    <StackPanel x:Name="GpuStat" Margin="0,0,10,0">
+                        <TextBlock x:Name="GpuValue" Text="–" Style="{StaticResource StatValue}" />
+                        <TextBlock Text="GPU" Style="{StaticResource StatLabel}" />
+                        <ProgressBar x:Name="GpuBar" Style="{StaticResource MetricBar}" Value="0" />
+                        <TextBlock x:Name="GpuDetail" Style="{StaticResource StatDetail}" />
+                    </StackPanel>
                     <StackPanel x:Name="BatteryStat">
                         <TextBlock x:Name="BatteryValue" Text="–" Style="{StaticResource StatValue}" />
                         <TextBlock Text="AKKU" Style="{StaticResource StatLabel}" />
@@ -741,6 +747,46 @@
                                               Unchecked="OnMetricToggleChanged"
                                               AutomationProperties.Name="Arbeitsspeicher anzeigen"
                                               ToolTip="Arbeitsspeicher anzeigen" />
+                            </Grid>
+                            <Grid x:Name="GpuRow"
+                                  Margin="0,0,0,7"
+                                  Background="Transparent"
+                                  Cursor="Hand"
+                                  Tag="Gpu"
+                                  MouseLeftButtonDown="OnMetricRowMouseDown">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="GpuEditorLabel"
+                                               Text="GPU-Auslastung"
+                                               FontSize="12"
+                                               Foreground="{StaticResource PrimaryTextBrush}" />
+                                    <TextBlock x:Name="GpuEditorDetail"
+                                               Text="Last der Grafik-Engine"
+                                               FontSize="9"
+                                               Foreground="{StaticResource TertiaryTextBrush}"
+                                               Margin="0,1,0,0" />
+                                </StackPanel>
+                                <TextBlock x:Name="GpuToggleValue"
+                                           Grid.Column="1"
+                                           Text="–"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                           VerticalAlignment="Center"
+                                           Margin="8,0,2,0" />
+                                <ToggleButton x:Name="GpuToggle"
+                                              Grid.Column="2"
+                                              Style="{StaticResource SwitchToggle}"
+                                              Margin="8,0,0,0"
+                                              VerticalAlignment="Center"
+                                              Checked="OnMetricToggleChanged"
+                                              Unchecked="OnMetricToggleChanged"
+                                              AutomationProperties.Name="GPU-Auslastung anzeigen"
+                                              ToolTip="GPU-Auslastung anzeigen" />
                             </Grid>
                             <Grid x:Name="BatteryRow"
                                   Background="Transparent"

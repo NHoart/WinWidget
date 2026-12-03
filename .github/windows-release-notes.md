@@ -19,7 +19,7 @@ Workflow brechen ab, wenn der Abschnitt fehlt oder leer ist.
 
 ### Neu in 1.2.8
 
-- Erste Store-Version: die Widgets „Jetzt läuft“ und „System“ für das
+- Store-Fassung: die Widgets „Jetzt läuft“ und „System“ für das
   Widgets-Board und – wo Windows es anbietet – den Sperrbildschirm.
 - Desktop-Host mit Zurück, Play/Pause und Weiter, Cover sowie einem
   Lautstärkeregler mit Prozentwert, Gerätenamen und Stummschaltung.
