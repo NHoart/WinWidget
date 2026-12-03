@@ -835,7 +835,9 @@ public partial class DesktopHostWindow : Window
 
         // An explicit launch is a good moment for a due update check; the
         // schedule still prevents more than one check per day.
+#if !STORE_BUILD
         _ = CheckForUpdatesIfDueAsync();
+#endif
     }
 
     private void UpdateDesktopVisibility(bool force = false)

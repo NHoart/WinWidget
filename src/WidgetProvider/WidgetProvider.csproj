@@ -27,6 +27,8 @@
     <StartupObject>CustomWidgets.WidgetProvider.Program</StartupObject>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
     <WindowsPackageType>None</WindowsPackageType>
+    <!-- The Store build compiles the self-updater out; the Store updates the app. -->
+    <DefineConstants Condition="'$(StoreBuild)' == 'true'">$(DefineConstants);STORE_BUILD</DefineConstants>
     <EnableMsixTooling>false</EnableMsixTooling>
     <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>

@@ -396,12 +396,23 @@ Remove-Item -Path $packagePath -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $publishDir, $layoutDir | Out-Null
 
 Write-Host '==> Publishing self-contained provider (win-x64)' -ForegroundColor Cyan
-& dotnet publish $projectPath `
-    --configuration $Configuration `
-    --runtime win-x64 `
-    --self-contained true `
-    -p:WindowsAppSDKSelfContained=true `
-    --output $publishDir
+$publishArguments = @(
+    $projectPath,
+    '--configuration', $Configuration,
+    '--runtime', 'win-x64',
+    '--self-contained', 'true',
+    '-p:WindowsAppSDKSelfContained=true'
+)
+
+# Store packages must not contain the self-updater; the STORE_BUILD constant
+# replaces it with a stub. Verify-Appx.ps1 checks that the endpoint is gone.
+if ($Store) {
+    $publishArguments += '-p:StoreBuild=true'
+}
+
+$publishArguments += @('--output', $publishDir)
+
+& dotnet publish @publishArguments
 
 if ($LASTEXITCODE -ne 0) {
     throw 'dotnet publish failed.'

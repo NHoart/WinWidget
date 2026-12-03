@@ -194,14 +194,7 @@ Die Fassung außerhalb des Microsoft Store aktualisiert sich selbst; die Store-F
    gh release create v1.3.0 .\artifacts\CustomWidgets.msix --title "1.3.0" --notes "Siehe .github/windows-release-notes.md"
    ```
 
-   Ein `.msix`-Asset genügt, der Dateiname ist frei. Das Store-Paket (`.appx`) gehört nicht an dieses Release.
-
-### Update wird nicht angeboten
-
-- Gibt es ein **veröffentlichtes** Release (kein Draft, kein Pre-Release) mit einem `.msix`-Asset und einem höheren Tag als die installierte Version?
-- Ist das Repository öffentlich erreichbar? Ein privates Repository beantwortet die API mit 404; die Prüfung wertet das als „kein Release“.
-- `%LOCALAPPDATA%\CustomWidgets\logs\provider.log` prüfen; `%LOCALAPPDATA%\CustomWidgets\update-state.json` löschen erzwingt beim nächsten Start eine Prüfung.
-- Für lokale Tests lässt sich die Quelle über die Umgebungsvariable `CUSTOMWIDGETS_UPDATE_SOURCE` auf eine HTTPS-Adresse mit derselben JSON-Struktur wie die GitHub-API zeigen; Loopback-HTTP ist dafür ebenfalls erlaubt.
+   Das Release muss genau ein `.msix`-Asset enthalten; der Dateiname ist frei, mehrere MSIX-Pakete lehnt der Updater ab. Das Store-Paket (`.appx`) gehört nicht an dieses Release.
 
 ---
 
@@ -435,9 +428,11 @@ Meldungen wie „widget may be disabled“ sind erwartbar, wenn das Widget gerad
 
 ### Update wird nicht angeboten
 
-- Release veröffentlicht, Tag höher als die installierte Version und ein `.msix`-Asset vorhanden? Ein Draft oder Pre-Release wird nicht gefunden.
-- Log unter `%LOCALAPPDATA%\CustomWidgets\logs\provider.log` prüfen. `Update checks are disabled` bedeutet: Store-Installation oder keine Paketidentität.
+- Release veröffentlicht, Tag höher als die installierte Version und **genau ein** `.msix`-Asset vorhanden? Ein Draft oder Pre-Release wird nicht gefunden.
+- Ist das Repository öffentlich erreichbar? Ein privates Repository beantwortet die API mit 404; die Prüfung wertet das als „kein Release“.
+- Log unter `%LOCALAPPDATA%\CustomWidgets\logs\provider.log` prüfen. `Update checks are disabled` bedeutet: Store-Installation oder keine Paketidentität. Nach einem fehlgeschlagenen Installationsversuch erscheint nach dem Neustart ein Banner mit der Meldung; Details stehen in `%LOCALAPPDATA%\CustomWidgets\updates\install.log`.
 - `%LOCALAPPDATA%\CustomWidgets\update-state.json` löschen, dann den Host neu starten; die nächste Prüfung läuft nach zehn Sekunden. Die Details stehen im Abschnitt [Updates (Sideloading)](#updates-sideloading).
+- Für lokale Tests lässt sich die Quelle über die Umgebungsvariable `CUSTOMWIDGETS_UPDATE_SOURCE` auf eine HTTPS-Adresse mit derselben JSON-Struktur wie die GitHub-API zeigen; Loopback-HTTP ist dafür ebenfalls erlaubt.
 
 ### Zertifikat abgelaufen oder ungültig
 

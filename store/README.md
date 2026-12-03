@@ -28,9 +28,10 @@ Eintrag im Store.
 | Logs | `%LOCALAPPDATA%\CustomWidgets\logs` | gleicher Pfad, im paketierten LocalCache |
 | Startmenü | Eintrag vorhanden | Eintrag vorhanden |
 
-Die Store-Fassung hat keinen Selbstupdater und keine Updates-Oberfläche; der
-Store aktualisiert sie. Der Sideloading-Updater erkennt Store-Installationen an
-`Package.SignatureKind` und bleibt dort abgeschaltet. `globalMediaControl` ist
+Die Store-Fassung hat keinen Selbstupdater und keine sichtbare Updates-Oberfläche:
+Der Store-Build kompiliert Update-Prüfung und Installer aus (`STORE_BUILD`,
+gesetzt von `Build.ps1 -Store`) und blendet das Banner aus; `Verify-Appx.ps1`
+prüft, dass das Paket kein `api.github.com` enthält. `globalMediaControl` ist
 eine eingeschränkte Capability und wird bei der Einreichung begründet.
 
 ## Angaben für Partner Center

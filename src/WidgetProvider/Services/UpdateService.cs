@@ -115,6 +115,44 @@ internal static class UpdateVersions
             : $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}";
 }
 
+#if STORE_BUILD
+/// <summary>
+/// Store builds never check for updates or install packages themselves: the
+/// Store updates the app. This stub keeps the updates UI code compiling while
+/// the endpoint, download and installer code are compiled out.
+/// </summary>
+internal sealed class UpdateService : IDisposable
+{
+    private UpdateService(UpdateContext context) => Context = context;
+
+    public UpdateContext Context { get; }
+
+    public static bool TryCreateForCurrentPackage(
+        [NotNullWhen(true)] out UpdateService? service,
+        out string reason)
+    {
+        service = null;
+        reason = "Store builds do not check for updates; the Store updates the app.";
+        return false;
+    }
+
+    public Task<UpdateCheckResult> CheckAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(UpdateCheckResult.Failed("Store builds do not check for updates."));
+
+    public Task<string> DownloadAsync(
+        UpdateOffer offer,
+        IProgress<double?>? progress,
+        CancellationToken cancellationToken) =>
+        Task.FromException<string>(new UpdateException("Store builds do not download updates."));
+
+    public void StartInstaller(string packagePath) =>
+        throw new UpdateException("Store builds do not install updates.");
+
+    public void Dispose()
+    {
+    }
+}
+#else
 /// <summary>
 /// Checks the GitHub releases of WinWidget for a newer package, downloads the
 /// MSIX, verifies that it belongs to this app, and hands the installation to a
@@ -158,6 +196,8 @@ internal sealed class UpdateService : IDisposable
     }
 
     public UpdateContext Context { get; }
+
+    public string InstallResultPath => Path.Combine(_updatesDirectory, "install-result.txt");
 
     /// <summary>
     /// Creates the updater for the running package. Store installations are
@@ -263,6 +303,7 @@ internal sealed class UpdateService : IDisposable
                 return UpdateCheckResult.Failed("Das Release enthält keine Dateien.");
             }
 
+            var candidates = new List<(string Name, Uri Uri)>();
             foreach (JsonElement asset in assets.EnumerateArray())
             {
                 if (asset.ValueKind != JsonValueKind.Object ||
@@ -277,15 +318,28 @@ internal sealed class UpdateService : IDisposable
                     continue;
                 }
 
-                Log.Info(
-                    $"Update available: {UpdateVersions.Format(releaseVersion)} " +
-                    $"({assetName}).");
-                return UpdateCheckResult.Found(
-                    new UpdateOffer(releaseVersion, downloadUri, assetName));
+                candidates.Add((assetName, downloadUri));
             }
 
-            return UpdateCheckResult.Failed(
-                $"Das Release {UpdateVersions.Format(releaseVersion)} enthält kein MSIX-Paket.");
+            if (candidates.Count == 0)
+            {
+                return UpdateCheckResult.Failed(
+                    $"Das Release {UpdateVersions.Format(releaseVersion)} enthält kein MSIX-Paket.");
+            }
+
+            if (candidates.Count > 1)
+            {
+                return UpdateCheckResult.Failed(
+                    $"Das Release {UpdateVersions.Format(releaseVersion)} enthält mehrere " +
+                    "MSIX-Pakete; erwartet wird genau eines.");
+            }
+
+            (string selectedName, Uri selectedUri) = candidates[0];
+            Log.Info(
+                $"Update available: {UpdateVersions.Format(releaseVersion)} " +
+                $"({selectedName}).");
+            return UpdateCheckResult.Found(
+                new UpdateOffer(releaseVersion, selectedUri, selectedName));
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
@@ -293,7 +347,9 @@ internal sealed class UpdateService : IDisposable
         }
         catch (OperationCanceledException)
         {
-            return UpdateCheckResult.Failed("Die Update-Prüfung wurde abgebrochen.");
+            // Closing the app cancels the request; the caller must not record
+            // this as a failed check.
+            throw;
         }
         catch (HttpRequestException ex)
         {
@@ -417,9 +473,11 @@ internal sealed class UpdateService : IDisposable
         Directory.CreateDirectory(_updatesDirectory);
         string scriptPath = Path.Combine(_updatesDirectory, "install-update.ps1");
         string logPath = Path.Combine(_updatesDirectory, "install.log");
+        TryDeleteFile(InstallResultPath);
         string script = BuildInstallerScript(
             packagePath,
             logPath,
+            InstallResultPath,
             Environment.ProcessId,
             Context.AppUserModelId);
 
@@ -472,11 +530,13 @@ internal sealed class UpdateService : IDisposable
     internal static string BuildInstallerScript(
         string packagePath,
         string logPath,
+        string resultPath,
         int processId,
         string appUserModelId)
     {
         string escapedPackage = EscapeSingleQuotes(packagePath);
         string escapedLog = EscapeSingleQuotes(logPath);
+        string escapedResult = EscapeSingleQuotes(resultPath);
         string escapedApp = EscapeSingleQuotes(appUserModelId);
         string escapedProcessId = processId.ToString(CultureInfo.InvariantCulture);
 
@@ -484,6 +544,7 @@ internal sealed class UpdateService : IDisposable
             $ErrorActionPreference = 'Stop'
             $msix = '{{escapedPackage}}'
             $log = '{{escapedLog}}'
+            $result = '{{escapedResult}}'
             $app = '{{escapedApp}}'
             $processId = {{escapedProcessId}}
 
@@ -500,14 +561,29 @@ internal sealed class UpdateService : IDisposable
                 }
 
                 Write-UpdateLog "Installing $msix."
+                Remove-Item -LiteralPath $result -Force -ErrorAction SilentlyContinue
                 Add-AppxPackage -Path $msix -ForceUpdateFromAnyVersion -ForceApplicationShutdown
                 Write-UpdateLog 'The update was installed.'
+                try {
+                    Set-Content -LiteralPath $result -Value 'ok' -Encoding UTF8
+                }
+                catch {
+                    Write-UpdateLog ('Could not write the install result: ' + $_.Exception.Message)
+                }
+
                 Start-Sleep -Seconds 2
                 Remove-Item -LiteralPath $msix -Force -ErrorAction SilentlyContinue
                 Write-UpdateLog 'The downloaded package was removed.'
             }
             catch {
-                Write-UpdateLog ('Update failed: ' + $_.Exception.Message)
+                $message = $_.Exception.Message
+                Write-UpdateLog ('Update failed: ' + $message)
+                try {
+                    Set-Content -LiteralPath $result -Value ('failed ' + $message) -Encoding UTF8
+                }
+                catch {
+                    Write-UpdateLog ('Could not write the install result: ' + $_.Exception.Message)
+                }
             }
             finally {
                 try {
@@ -520,6 +596,43 @@ internal sealed class UpdateService : IDisposable
             }
             """;
     }
+
+    /// <summary>
+    /// Reads the result the installer writes after the app has exited. The
+    /// marker is removed by <see cref="ClearInstallResult"/> only after the
+    /// message has been shown, so a crash while starting does not lose it.
+    /// </summary>
+    public string? ReadInstallFailure()
+    {
+        try
+        {
+            if (!File.Exists(InstallResultPath))
+            {
+                return null;
+            }
+
+            string text = File.ReadAllText(InstallResultPath, Encoding.UTF8).Trim();
+
+            const string prefix = "failed";
+            if (!text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            string message = text[prefix.Length..].TrimStart(' ', '\t', ':');
+            return message.Length == 0
+                ? "Das Update konnte nicht installiert werden."
+                : message;
+        }
+        catch (Exception ex)
+        {
+            Log.Warn(
+                $"Update install result could not be read: {ex.GetType().Name}: {ex.Message}");
+            return null;
+        }
+    }
+
+    public void ClearInstallResult() => TryDeleteFile(InstallResultPath);
 
     public void Dispose() => _http.Dispose();
 
@@ -660,3 +773,4 @@ internal static class UpdatePackageInspector
         }
     }
 }
+#endif

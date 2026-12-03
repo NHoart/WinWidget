@@ -28,6 +28,58 @@ if (-not (Test-Path $packagePath)) {
     throw "Package not found at '$packagePath'."
 }
 
+function Read-PackageEntryBytes {
+    param([string]$Package, [string]$Name)
+
+    $archive = [System.IO.Compression.ZipFile]::OpenRead($Package)
+    try {
+        $entry = $archive.Entries | Where-Object { $_.FullName -eq $Name } | Select-Object -First 1
+        if (-not $entry) {
+            return $null
+        }
+
+        $stream = $entry.Open()
+        try {
+            $memory = New-Object System.IO.MemoryStream
+            $stream.CopyTo($memory)
+            return $memory.ToArray()
+        }
+        finally {
+            $stream.Dispose()
+        }
+    }
+    finally {
+        $archive.Dispose()
+    }
+}
+
+function Test-BytesContain {
+    param([byte[]]$Haystack, [byte[]]$Needle)
+
+    for ($index = 0; $index -le $Haystack.Length - $Needle.Length; $index++) {
+        $found = $true
+        for ($needleIndex = 0; $needleIndex -lt $Needle.Length; $needleIndex++) {
+            if ($Haystack[$index + $needleIndex] -ne $Needle[$needleIndex]) {
+                $found = $false
+                break
+            }
+        }
+
+        if ($found) {
+            return $true
+        }
+    }
+
+    return $false
+}
+
+function Test-TextInEntry {
+    param([byte[]]$Bytes, [string]$Text)
+
+    return (Test-BytesContain -Haystack $Bytes -Needle ([System.Text.Encoding]::UTF8.GetBytes($Text))) -or
+        (Test-BytesContain -Haystack $Bytes -Needle ([System.Text.Encoding]::Unicode.GetBytes($Text)))
+}
+
 function Read-ManifestFromPackage {
     param([string]$Package)
 
@@ -123,6 +175,16 @@ else {
 $signature = Get-AuthenticodeSignature -FilePath $packagePath
 if ($signature.Status -ne 'NotSigned') {
     $problems += "The package is '$($signature.Status)'; Store submissions stay unsigned because the Store signs them."
+}
+
+# Store packages never carry the self-updater endpoint (Build.ps1 builds them
+# with -p:StoreBuild=true, and the updater code is compiled out).
+$dllBytes = Read-PackageEntryBytes -Package $packagePath -Name 'CustomWidgets.WidgetProvider.dll'
+if (-not $dllBytes) {
+    $problems += 'The package has no CustomWidgets.WidgetProvider.dll.'
+}
+elseif (Test-TextInEntry -Bytes $dllBytes -Text 'api.github.com') {
+    $problems += 'The package still contains the self-updater endpoint; Store builds must compile it out.'
 }
 
 if ($problems.Count -gt 0) {

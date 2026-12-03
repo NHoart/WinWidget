@@ -10,9 +10,32 @@ namespace CustomWidgets.WidgetProvider.Desktop;
 /// installations never get here because <see cref="UpdateService"/> disables
 /// itself for them.
 /// </summary>
+#if STORE_BUILD
 public partial class DesktopHostWindow
 {
-    private const double BaseWindowHeight = 300;
+    private void InitializeUpdates()
+    {
+    }
+
+    private void DisposeUpdates()
+    {
+    }
+
+    // The full window XAML references these handlers even when the updater is
+    // compiled out; the banner stays collapsed, so they never run.
+    private void OnUpdateInstallClick(object sender, RoutedEventArgs e)
+    {
+    }
+
+    private void OnUpdateLaterClick(object sender, RoutedEventArgs e)
+    {
+    }
+}
+#else
+
+public partial class DesktopHostWindow
+{
+    private double _baseWindowHeight = 300;
     private static readonly TimeSpan FirstCheckDelay = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan CheckTimerInterval = TimeSpan.FromMinutes(30);
 
@@ -28,6 +51,7 @@ public partial class DesktopHostWindow
     private bool _updatesInitialized;
     private bool _updateCheckInProgress;
     private bool _updateInstallInProgress;
+    private bool _updateFailureVisible;
 
     private void InitializeUpdates()
     {
@@ -37,6 +61,8 @@ public partial class DesktopHostWindow
         }
 
         _updatesInitialized = true;
+        _baseWindowHeight = Height;
+
         _updateLifetime = new CancellationTokenSource();
 
         if (!UpdateService.TryCreateForCurrentPackage(out UpdateService? service, out string reason))
@@ -46,6 +72,17 @@ public partial class DesktopHostWindow
         }
 
         _updates = service;
+
+        string? installFailure = _updates.ReadInstallFailure();
+        if (installFailure is not null)
+        {
+            ShowUpdateFailure(installFailure);
+        }
+
+        // The marker has been consumed either way; a failure banner is now
+        // visible and survives a due check without an offer.
+        _updates.ClearInstallResult();
+
         _updateTimer.Tick += OnUpdateTimerTick;
         _updateTimer.Start();
         Log.Info(
@@ -104,7 +141,7 @@ public partial class DesktopHostWindow
 
             if (result.Offer is null)
             {
-                if (_pendingUpdate is null)
+                if (_pendingUpdate is null && !_updateFailureVisible)
                 {
                     SetUpdateBannerVisible(false);
                 }
@@ -141,21 +178,32 @@ public partial class DesktopHostWindow
         UpdateLaterButton.Content = "Später";
         UpdateLaterButton.IsEnabled = true;
         UpdateLaterButton.Visibility = Visibility.Visible;
+        _updateFailureVisible = false;
 
         SetUpdateBannerVisible(true);
+        ResizeForUpdateBanner();
         Log.Info($"Update offer shown: {offer.DisplayVersion}.");
     }
 
     private void OnUpdateLaterClick(object sender, RoutedEventArgs e)
     {
+        _updateFailureVisible = false;
         SetUpdateBannerVisible(false);
         Log.Info("Update offer postponed by the user.");
     }
 
     private async void OnUpdateInstallClick(object sender, RoutedEventArgs e)
     {
-        if (_updates is null || _pendingUpdate is null || _updateInstallInProgress)
+        if (_updates is null || _updateInstallInProgress)
         {
+            return;
+        }
+
+        if (_pendingUpdate is null)
+        {
+            // A previous installation failed before an offer existed again;
+            // the retry button starts a fresh check.
+            await ForceUpdateCheckAsync();
             return;
         }
 
@@ -205,8 +253,57 @@ public partial class DesktopHostWindow
         }
     }
 
-    private void ShowUpdateFailure(string message)
+    private async Task ForceUpdateCheckAsync()
     {
+        if (_updates is null || _updateCheckInProgress || _updateInstallInProgress)
+        {
+            return;
+        }
+
+        _updateCheckInProgress = true;
+        UpdateInstallButton.IsEnabled = false;
+        UpdateLaterButton.IsEnabled = false;
+        UpdateDetailText.Text = "Update wird gesucht …";
+
+        try
+        {
+            CancellationToken token = _updateLifetime?.Token ?? CancellationToken.None;
+            UpdateCheckResult result = await _updates.CheckAsync(token);
+            _updateSchedule.Record(DateTimeOffset.UtcNow, result.Succeeded);
+
+            if (result.Offer is not null)
+            {
+                _pendingUpdate = result.Offer;
+                ShowUpdateOffer(result.Offer);
+                return;
+            }
+
+            ShowUpdateFailure(
+                result.Succeeded
+                    ? "Für diese Version ist kein Update verfügbar."
+                    : "Die Update-Prüfung ist fehlgeschlagen.",
+                result.Succeeded ? "Kein Update verfügbar" : "Update-Prüfung fehlgeschlagen");
+        }
+        catch (OperationCanceledException)
+        {
+            // The window closed while the check was running.
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Update check failed unexpectedly.", ex);
+            ShowUpdateFailure(
+                "Die Update-Prüfung ist fehlgeschlagen.",
+                "Update-Prüfung fehlgeschlagen");
+        }
+        finally
+        {
+            _updateCheckInProgress = false;
+        }
+    }
+
+    private void ShowUpdateFailure(string message, string title = "Update nicht installiert")
+    {
+        UpdateTitleText.Text = title;
         UpdateDetailText.Text = message;
         UpdateInstallButton.Content = "Erneut versuchen";
         UpdateInstallButton.IsEnabled = true;
@@ -214,6 +311,11 @@ public partial class DesktopHostWindow
         UpdateLaterButton.IsEnabled = true;
         UpdateLaterButton.Visibility = Visibility.Visible;
         _updateInstallInProgress = false;
+        _updateFailureVisible = true;
+
+        // A failure can be the first thing shown after startup, so make the
+        // banner visible before measuring it.
+        SetUpdateBannerVisible(true);
         ResizeForUpdateBanner();
     }
 
@@ -232,7 +334,7 @@ public partial class DesktopHostWindow
         else
         {
             UpdateBanner.Visibility = Visibility.Collapsed;
-            Height = BaseWindowHeight;
+            Height = _baseWindowHeight;
             EnsureVisible();
         }
     }
@@ -251,11 +353,19 @@ public partial class DesktopHostWindow
         UpdateBanner.Measure(new Size(
             ActualWidth > 0 ? ActualWidth - 32 : Width - 32,
             double.PositiveInfinity));
-        double bannerHeight = Math.Max(
-            UpdateBanner.DesiredSize.Height,
-            UpdateBanner.ActualHeight);
-        Height = BaseWindowHeight + bannerHeight + UpdateBanner.Margin.Bottom;
-        EnsureVisible();
+        double bannerHeight = UpdateBanner.DesiredSize.Height;
+        if (bannerHeight <= 0)
+        {
+            return;
+        }
+
+        double targetHeight =
+            _baseWindowHeight + bannerHeight + UpdateBanner.Margin.Bottom;
+        if (Math.Abs(Height - targetHeight) > 0.5)
+        {
+            Height = targetHeight;
+            EnsureVisible();
+        }
     }
 
     private void DisposeUpdates()
@@ -269,3 +379,5 @@ public partial class DesktopHostWindow
         _updates = null;
     }
 }
+
+#endif
