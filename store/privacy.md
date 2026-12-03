@@ -13,18 +13,22 @@ App hat keine Konten, keine Anmeldung, keine Cloud und keine Telemetrie.
   diese Angaben, um sie anzuzeigen, und sendet Wiedergabebefehle (Zurück,
   Play/Pause, Weiter) an dieselbe Sitzung.
 - **Systemwerte** (Widget „System“ und Desktop-Host): CPU-Auslastung,
-  Arbeitsspeicher und Akkustand über die Windows-Systemabfragen.
+  Arbeitsspeicher, GPU-Auslastung und Akkustand über die Windows-Systemabfragen.
 - **Audioausgabe** (Desktop-Host): Master-Lautstärke, Stummschaltung und Name
   des aktiven Ausgabegeräts über die Windows-Core-Audio-Schnittstelle.
 
 ## Was gespeichert wird
 
-- Die zuletzt gewählte Position des Desktop-Hosts in
+- Die zuletzt gewählte Position und die angezeigten Werte des Desktop-Hosts in
   `%LOCALAPPDATA%\CustomWidgets\desktop-host.json`.
+- Die Auswahl der im Widgets-Board angezeigten Systemwerte in
+  `%LOCALAPPDATA%\CustomWidgets\system-widget.json`.
+- Der Zeitpunkt der letzten Update-Prüfung in
+  `%LOCALAPPDATA%\CustomWidgets\update-state.json` (nur Sideloading-Fassung).
 - Technische Protokolldateien in `%LOCALAPPDATA%\CustomWidgets\logs` bzw. im
   paketierten LocalCache-Verzeichnis der App, damit Fehler nachvollziehbar sind.
 
-Beides verlässt das Gerät nicht und kann jederzeit gelöscht werden.
+Diese lokalen Angaben verlassen das Gerät nicht und können jederzeit gelöscht werden.
 
 ## Update-Prüfung (nur Sideloading-Fassung)
 
@@ -51,8 +55,9 @@ Fragen zum Datenschutz: <Support-Adresse eintragen>
 ## English summary
 
 Eigene Widgets runs entirely on the device. It reads media metadata, system
-metrics and the master volume to display them, and it stores only the desktop
-host position and local log files. The sideloaded build checks the project's
+metrics (CPU, RAM, GPU and battery) and the master volume to display them, and
+it stores the desktop host position and selected values, the board's value
+selection, the last update-check timestamp and local log files. The sideloaded build checks the project's
 GitHub releases at most once a day for a newer MSIX (a request with its own user
 agent, retried four hours after a failure); the Store build checks nothing, the
 Store updates it. Nothing else is uploaded, and there is no telemetry or

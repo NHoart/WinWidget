@@ -105,7 +105,10 @@ internal sealed class GpuUsageSampler : IDisposable
 
                 foreach ((string adapter, Dictionary<string, double> byEngine) in engines)
                 {
-                    double percent = Math.Clamp(byEngine.Values.Sum(), 0.0, 100.0);
+                    // Engines run in parallel: summing the engine types would
+                    // exceed 100 %. The busiest engine of the adapter is the
+                    // utilization Task Manager shows for it.
+                    double percent = Math.Clamp(byEngine.Values.Max(), 0.0, 100.0);
                     ulong used = memory.TryGetValue(adapter, out ulong value) ? value : 0;
 
                     // The busiest adapter wins. Memory breaks ties so an idle

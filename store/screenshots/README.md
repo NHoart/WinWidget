@@ -14,7 +14,7 @@ Store-Listing und zählen nicht.
 | --- | --- |
 | `de-01-board.png` | Widgets-Board mit „Jetzt läuft“ und „System“ |
 | `de-02-jetzt-laeuft.png` | „Jetzt läuft“ mittel mit Cover, Titel, Interpret |
-| `de-03-system.png` | „System“ mittel mit CPU, RAM und Akku |
+| `de-03-system.png` | „System“ mittel mit CPU, RAM, GPU und Akku |
 | `de-04-sperrbildschirm.png` | Sperrbildschirm-Einstellungen mit hinzugefügtem Widget |
 | `de-05-desktop-host.png` | Desktop-Host mit Wiedergabe- und Systemkarte |
 | `de-06-lautstaerke.png` | Lautstärkeregler mit Prozentwert, Gerätenamen, Stumm |
