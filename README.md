@@ -256,7 +256,7 @@ Die Store-Fassung ist vorbereitet, aber noch nicht eingereicht. Sie unterscheide
 - **Eintrag:** Die App erscheint im Startmenü, weil der Store reine Headless-Apps ohne Sonderfreigabe ablehnt.
 - **Updates:** kein Selbstupdater; die Store-Fassung enthält weder Update-Prüfung noch Updates-Banner, der Store aktualisiert sie.
 
-Der Store-Build läuft auf GitHub in [`.github/workflows/windows-store.yml`](.github/workflows/windows-store.yml): ein Tag `v<Version>` baut das echte Paket als Artefakt `CustomWidgets-appx`, alle anderen Läufe ein Testpaket `CustomWidgets-appx-test` (30 Tage Aufbewahrung). Solange `store\store.config.json` keine Partner-Center-Identität enthält, überspringt der Workflow den Store-Build bei einem Tag; ein Sideloading-Release ist davon nicht betroffen. Store-Pakete werden nie an ein GitHub-Release gehängt; das Release enthält nur das signierte Sideloading-MSIX für den Updater.
+Der Store-Build läuft auf GitHub in [`.github/workflows/windows-store.yml`](.github/workflows/windows-store.yml): ein Tag `v<Version>` baut das echte Paket als Artefakt `CustomWidgets-appx`, alle anderen Läufe ein Testpaket `CustomWidgets-appx-test` (30 Tage Aufbewahrung). Enthält `store\store.config.json` keine Partner-Center-Identität, überspringt der Workflow den Store-Build bei einem Tag; ein Sideloading-Release ist davon nicht betroffen. Store-Pakete werden nie an ein GitHub-Release gehängt; das Release enthält nur das signierte Sideloading-MSIX für den Updater.
 
 ```powershell
 # Konfiguration, Manifest und Identität prüfen (ohne Build)
@@ -518,7 +518,7 @@ Get-ChildItem Cert:\LocalMachine\TrustedPeople |
 
 ## Grenzen dieses Projekts
 
-- **Store-Fassung vorbereitet, nicht eingereicht:** Build, Identität, Unterlagen und Listing-Texte liegen in [`store/`](store/README.md). Offen sind die Partner-Center-Werte (Identität, Store-ID) und die Store-Screenshots; Datenschutz-URL, Support und die Freigabetexte stehen fest. `runFullTrust` wird bei der Einreichung begründet, `globalMediaControl` ist eine allgemeine Capability.
+- **Store-Fassung vorbereitet, nicht eingereicht:** Produktname und Identität sind im Partner Center reserviert (Store-ID `9MXZ7T3CXJ60`) und stehen in `store/store.config.json`; der Store-Build-Check ist grün, und das Store-Paket 1.3.0.0 ist gebaut und verifiziert. Offen sind die Store-Screenshots und die Einreichung. Datenschutz-URL, Support und die Freigabetexte stehen fest. `runFullTrust` wird bei der Einreichung begründet, `globalMediaControl` ist eine allgemeine Capability.
 - **Updates nur mit Release:** Der Selbstupdater der Sideloading-Fassung braucht ein veröffentlichtes GitHub-Release mit einem `.msix`-Asset und Internet. Ohne beides bleibt die installierte Version bestehen.
 - **Sperrbildschirm-Widgets sind OS-abhängig.** Die App liefert die technische Voraussetzung (kleine Größe), aber Windows entscheidet, ob und wo Sperrbildschirm-Widgets angeboten werden.
 - **Nur x64.** Das Widgets-Board unterstützt keine x86-Anbieter.

@@ -1,14 +1,19 @@
 # Microsoft Store
 
-Status: **weitgehend einreichungsfertig.** Build, Identitäts-Injektion, Listing,
-Datenschutz, Support und Prüfskripte sind fertig, die Datenschutzseite ist
-gepusht; es fehlen die Partner-Center-Identität, die Store-Screenshots und die
-Einreichung selbst. Es gibt noch keine Store-ID und keinen Eintrag im Store.
+Status: **Produkt reserviert, Einreichung noch nicht gestartet.** Identität und
+Store-ID stehen lokal in `store/store.config.json`, der Store-Build-Check ist
+grün; die Änderungen sind noch nicht committet. Das Produkt ist angelegt, aber
+noch nicht eingereicht; es fehlen die Store-Screenshots und die Einreichung
+selbst. Das Store-Paket 1.3.0.0 ist gebaut und geprüft (114,9 MB, SHA256
+`d5d585b1…`, unsigniert). Die Namensreservierung verfällt am **4. März 2027**,
+wenn das Produkt bis dahin nicht eingereicht ist.
 
 | | |
 | --- | --- |
 | Paketversion | 1.3.0.0 |
+| Store-ID | `9MXZ7T3CXJ60` |
 | Store-Paket | `artifacts\store\CustomWidgets-<Version>.appx` (unsigniert) |
+| Gebautes Paket | `artifacts\store\CustomWidgets-1.3.0.0.appx` (114,9 MB, SHA256 `d5d585b1…`) |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
 | Sprachen | `de-DE` (Paket und Listing) |
@@ -68,8 +73,9 @@ ein.
 
 ## Einreichung im Partner Center
 
-Die Reihenfolge entspricht dem Assistenten. Konto, Identität und Zertifizierung
-sind an die Person gebunden und lassen sich nicht automatisieren.
+Die Reihenfolge entspricht dem Assistenten. Konto und Zertifizierung sind an die
+Person gebunden und lassen sich nicht automatisieren; die Identität ist bereits
+reserviert und lokal eingetragen (Schritte 1 und 2, Stand 2026-12-04).
 
 1. **Konto und Name.** Entwicklerkonto abschließen und „Eigene Widgets“
    reservieren. Für ein Hobbyprojekt ohne gewerbliche Absicht ist das
@@ -230,12 +236,20 @@ Die Store-Fassung lässt sich ohne lokale Testsigatur nicht installieren, weil
 sie unsigniert ist. Geprüft sind Manifest, Identität, Sprachen und das Fehlen
 von Updater und Banner; die Oberfläche entspricht der Sideload-Fassung.
 
+Das Store-Paket 1.3.0.0 wurde am 4. Dezember 2026 aus Commit `40f4a51` gebaut
+und mit `Verify-Appx.ps1` ohne `-TestIdentity` geprüft: 114,9 MB, SHA256
+`d5d585b14d1c7e23afdfd9f9e940750ad2240ef3e7f4947009224e1f387ab7e4`,
+Identität `NhoartApps.EigeneWidgets`, Signatur `NotSigned`. Es liegt in
+`artifacts\store`. Die Identität aus `store.config.json` ist noch nicht
+committet; der Tag-Workflow sieht sie erst nach dem Push.
+
 ## Store-Einreichungen
 
 | Version | Einreichung | Paket | Datum | Status |
 | --- | --- | --- | --- | --- |
 | — | — | — | — | noch keine Einreichung |
 | 1.2.9.0 | — | Testpaket 1.2.9.0 (114,9 MB, SHA256 2266c72b…), verifiziert und gelöscht, nicht eingereicht | 2026-12-04 | nur Test |
+| 1.3.0.0 | — | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), gebaut aus `40f4a51`, verifiziert, nicht eingereicht | 2026-12-04 | gebaut |
 
 ## Historie
 
@@ -247,6 +261,8 @@ von Updater und Banner; die Oberfläche entspricht der Sideload-Fassung.
 | 2026-12-04 | Datenschutz- und Support-URLs festgelegt, Einreichungs-, Altersfreigabe-, Deklarations- und Preisangaben ergänzt; Capability-Aussagen korrigiert (`globalMediaControl` allgemein, `runFullTrust` eingeschränkt) und die Screenshot-Hinweise für die nicht installierbare Store-Fassung präzisiert. |
 | 2026-12-04 | Store-Unterlagen committet und gepusht: Datenschutzseite live, Kurzbegründung für `runFullTrust` ergänzt, Skriptliste vervollständigt. |
 | 2026-12-04 | Release 1.3.0 mit GPU-Auslastung und Update-Fehlerfällen veröffentlicht; Einreichungsversion ist 1.3.0.0. |
+| 2026-12-04 | Produkt „Eigene Widgets“ im Partner Center reserviert (Store-ID `9MXZ7T3CXJ60`), Identität in `store.config.json` eingetragen; `Build.ps1 -Store -Check` grün. |
+| 2026-12-04 | Store-Paket 1.3.0.0 aus `40f4a51` gebaut (114,9 MB, SHA256 `d5d585b1…`) und mit `Verify-Appx.ps1` ohne `-TestIdentity` geprüft; liegt in `artifacts\store`. |
 
 ## Was ist neu
 
@@ -426,13 +442,13 @@ Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
 
 | Punkt | Blockiert die Einreichung | Erledigt von |
 | --- | --- | --- |
-| Partner-Center-Konto und Produktname | ja | du (Browser) |
-| `store.config.json` mit Identität, Anzeigename, Store-ID | ja | du / ich nach Eingabe |
+| Partner-Center-Konto und Produktname | nein | erledigt (reserviert 2026-12-04; Einreichung bis 2027-03-04, sonst verfällt der Name) |
+| `store.config.json` mit Identität, Anzeigename, Store-ID | nein | lokal eingetragen (Store-ID `9MXZ7T3CXJ60`); Commit/Push ausstehend |
 | Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | ja | du (installierte App) |
 | Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
 | Freigabe `runFullTrust` | ja (Zertifizierung) | du (Submission options) |
 | Freigabe `globalMediaControl` | nein (allgemeine Capability) | — |
-| Store-Paket bauen | nein | `Build.ps1 -Store` |
+| Store-Paket bauen | nein | erledigt (Commit `40f4a51`, `Verify-Appx.ps1` grün) |
 | Windows App Certification Kit | empfohlen, nicht blockierend | du (Windows SDK) |
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | du |
 | Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | fertig |
@@ -440,10 +456,10 @@ Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
 ## Checkliste
 
 - [x] Datenschutz- und Support-URL gepusht und ohne Anmeldung erreichbar.
-- [ ] Partner-Center-Identität in `store.config.json`, `-Store -Check` ohne
+- [x] Partner-Center-Identität in `store.config.json`, `-Store -Check` ohne
       Platzhalter läuft durch.
-- [ ] Store-Paket gebaut und `Verify-Appx.ps1` ohne `-TestIdentity` geprüft.
-- [ ] `Bump-Version.ps1 -Check` und `Check-ReleaseNotes.ps1` laufen durch.
+- [x] Store-Paket gebaut und `Verify-Appx.ps1` ohne `-TestIdentity` geprüft.
+- [x] `Bump-Version.ps1 -Check` und `Check-ReleaseNotes.ps1` laufen durch.
 - [ ] `CheckStoreScreenshots.ps1` läuft durch (ggf. mit `-SkipLockScreen`).
 - [ ] Altes Paket in der Einreichung entfernen, dann das neue hochladen.
 - [ ] Unter „Sprachen, die in Paketen unterstützt werden“ steht `de-DE`.
