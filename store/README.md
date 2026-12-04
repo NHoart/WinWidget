@@ -241,6 +241,7 @@ von Updater und Banner; die Oberfläche entspricht der Sideload-Fassung.
 | 2026-12-03 | Release-Workflow für das signierte Sideloading-MSIX angelegt; `Verify-Msix.ps1` und `New-SigningCertificate.ps1` ergänzt. |
 | 2026-12-03 | Release 1.2.9: Sideloading-Updater nur im Sideload-Build, Store-Paket ohne Updater und ohne Updates-Banner, Startmenü-Klick zeigt den Host acht Sekunden. |
 | 2026-12-04 | Datenschutz- und Support-URLs festgelegt, Einreichungs-, Altersfreigabe-, Deklarations- und Preisangaben ergänzt; Capability-Aussagen korrigiert (`globalMediaControl` allgemein, `runFullTrust` eingeschränkt) und die Screenshot-Hinweise für die nicht installierbare Store-Fassung präzisiert. |
+| 2026-12-04 | Store-Unterlagen committet und gepusht (`fff2a97`, `31413d6`): Datenschutzseite live, Kurzbegründung für `runFullTrust` ergänzt, Skriptliste vervollständigt. |
 
 ## Was ist neu
 
@@ -290,38 +291,7 @@ der Store.
 allgemeine Capability und braucht keine Freigabe; der Text steht hier, weil er
 die Zertifizierungsnotizen ergänzt.
 
-### runFullTrust (englisch)
-
-> Eigene Widgets is a packaged WPF/.NET desktop app
-> (Windows.FullTrustApplication) with two Windows 11 widgets and an optional
-> desktop host. It needs runFullTrust because the widget provider is an
-> out-of-process COM server and because the app uses desktop APIs that are not
-> available in an app container: the system media transport controls
-> (GlobalSystemMediaTransportControlsSessionManager) for the current playback,
-> PDH performance counters for CPU/GPU, GlobalMemoryStatusEx and
-> GetSystemPowerStatus for memory and battery, and Core Audio
-> (IAudioEndpointVolume) for the master volume. The app runs as the signed-in
-> user, requests no administrator rights, installs no drivers or services, and
-> changes no system settings except the master volume when the user moves the
-> slider. It ships its own .NET runtime; the Store build has no network access.
-
-### runFullTrust (deutsch)
-
-> Eigene Widgets ist eine paketierte WPF-/.NET-Desktop-App
-> (Windows.FullTrustApplication) mit zwei Windows-11-Widgets und einem optionalen
-> Desktop-Host. runFullTrust wird benötigt, weil der Widget-Anbieter als
-> Out-of-Process-COM-Server läuft und die App Desktop-APIs verwendet, die im
-> App-Container nicht verfügbar sind: die System-Mediensteuerung
-> (GlobalSystemMediaTransportControlsSessionManager) für die laufende Wiedergabe,
-> PDH-Leistungsindikatoren für CPU/GPU, GlobalMemoryStatusEx und
-> GetSystemPowerStatus für Arbeitsspeicher und Akku sowie Core Audio
-> (IAudioEndpointVolume) für die Master-Lautstärke. Die App läuft als
-> angemeldeter Benutzer, fordert keine Administratorrechte an, installiert keine
-> Treiber oder Dienste und ändert keine Systemeinstellungen außer der
-> Master-Lautstärke, wenn der Nutzer den Regler bewegt. Sie bringt ihre eigene
-> .NET-Laufzeit mit; die Store-Fassung hat keinen Netzwerkzugriff.
-
-#### runFullTrust (kurz, unter 500 Zeichen)
+### runFullTrust (kurz, unter 500 Zeichen)
 
 Das Feld für die Begründung zeigt keinen Zähler und keine Fehlermeldung.
 Berichte zum Einreichungsformular nennen ein Limit von rund 500 Zeichen, bei dem
@@ -348,6 +318,37 @@ Deutsch (480 Zeichen):
 > fordert keine Administratorrechte an, installiert keine Treiber oder Dienste
 > und ändert nur die Lautstärke, die der Nutzer regelt. Die Store-Fassung hat
 > keinen Netzwerkzugriff.
+
+### runFullTrust (lang, englisch)
+
+> Eigene Widgets is a packaged WPF/.NET desktop app
+> (Windows.FullTrustApplication) with two Windows 11 widgets and an optional
+> desktop host. It needs runFullTrust because the widget provider is an
+> out-of-process COM server and because the app uses desktop APIs that are not
+> available in an app container: the system media transport controls
+> (GlobalSystemMediaTransportControlsSessionManager) for the current playback,
+> PDH performance counters for CPU/GPU, GlobalMemoryStatusEx and
+> GetSystemPowerStatus for memory and battery, and Core Audio
+> (IAudioEndpointVolume) for the master volume. The app runs as the signed-in
+> user, requests no administrator rights, installs no drivers or services, and
+> changes no system settings except the master volume when the user moves the
+> slider. It ships its own .NET runtime; the Store build has no network access.
+
+### runFullTrust (lang, deutsch)
+
+> Eigene Widgets ist eine paketierte WPF-/.NET-Desktop-App
+> (Windows.FullTrustApplication) mit zwei Windows-11-Widgets und einem optionalen
+> Desktop-Host. runFullTrust wird benötigt, weil der Widget-Anbieter als
+> Out-of-Process-COM-Server läuft und die App Desktop-APIs verwendet, die im
+> App-Container nicht verfügbar sind: die System-Mediensteuerung
+> (GlobalSystemMediaTransportControlsSessionManager) für die laufende Wiedergabe,
+> PDH-Leistungsindikatoren für CPU/GPU, GlobalMemoryStatusEx und
+> GetSystemPowerStatus für Arbeitsspeicher und Akku sowie Core Audio
+> (IAudioEndpointVolume) für die Master-Lautstärke. Die App läuft als
+> angemeldeter Benutzer, fordert keine Administratorrechte an, installiert keine
+> Treiber oder Dienste und ändert keine Systemeinstellungen außer der
+> Master-Lautstärke, wenn der Nutzer den Regler bewegt. Sie bringt ihre eigene
+> .NET-Laufzeit mit; die Store-Fassung hat keinen Netzwerkzugriff.
 
 ### globalMediaControl (allgemein, keine Freigabe)
 
@@ -423,7 +424,7 @@ Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
 | --- | --- | --- |
 | Partner-Center-Konto und Produktname | ja | du (Browser) |
 | `store.config.json` mit Identität, Anzeigename, Store-ID | ja | du / ich nach Eingabe |
-| Store-Screenshots (≥ 1366 × 768) | ja | du (installierte App) |
+| Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | ja | du (installierte App) |
 | Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
 | Freigabe `runFullTrust` | ja (Zertifizierung) | du (Submission options) |
 | Freigabe `globalMediaControl` | nein (allgemeine Capability) | — |

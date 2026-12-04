@@ -62,7 +62,7 @@ src/WidgetProvider/
   Assets/                      Logos, Widget-Icons, helle/dunkle Picker-Screenshots
 scripts/
   GenerateAssets.ps1           erzeugt alle PNG-Assets neu
-  Build.ps1                    publish + MSIX packen + signieren
+  Build.ps1                    publish + MSIX packen + signieren (-Store: unsigniertes Store-Paket)
   Install.ps1                  Dev-Zertifikat vertrauen + MSIX sideloaden
   Verify-Msix.ps1              prüft das signierte Sideloading-MSIX
   New-SigningCertificate.ps1   erzeugt den Release-Signaturschlüssel
