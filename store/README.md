@@ -1,35 +1,37 @@
 # Microsoft Store
 
 Status: **Produkt reserviert, Entwurf angelegt, nicht eingereicht.** Identität und
-Store-ID stehen in `store/store.config.json`, der Store-Build-Check ist grün
-(Commit `2713d70`). Submission 1 (`1152921505702597734`) enthält noch das
-hochgeladene, validierte Store-Paket aus `40f4a51` (SHA256 `d5d585b1…`);
-der neue lokale Build aus `2713d70` (SHA256 `1af08248…`) ist mit
-`Verify-Appx.ps1` und WACK geprüft (Overall `PASS`), aber **noch nicht
-hochgeladen**. Die sechs Store-Screenshots liegen lokal vor und sind geprüft;
-der Upload in Partner Center ist nicht lokal verifiziert. Die deutsche
-Beschreibung ist im Entwurf hinterlegt. Preise und Verfügbarkeit, Eigenschaften,
-Altersfreigabe und Submission Options sind im Entwurf vollständig ausgefüllt;
-„Zur Zertifizierung übermitteln“ wurde nicht ausgelöst. Die Namensreservierung
-verfällt am **4. März 2027**, wenn das Produkt bis dahin nicht eingereicht ist.
+Store-ID stehen in `store/store.config.json`, der Store-Build-Check ist grün.
+Submission 1 (`1152921505702597734`) enthält jetzt das hochgeladene, validierte
+Store-Paket 1.3.1.0 (SHA256 `6848d9b5…`); es hat beim Speichern das Paket
+1.3.0.0 aus `40f4a51` (SHA256 `d5d585b1…`) ersetzt. `Verify-Appx.ps1` und WACK
+(Overall `PASS`, DPI `PASS`) sind für 1.3.1.0 gelaufen. Die sechs Store-Screenshots
+liegen lokal vor, sind geprüft und zeigen noch die Oberfläche vor der
+Temperatur-Kachel (Systemmotiv ohne Temperatur) und vor dem Zahnrad-Menü
+(Stift und separater Design-Button); ihr Upload in Partner Center ist nicht
+lokal verifiziert. Die deutsche Beschreibung ist im Entwurf
+hinterlegt. Preise und Verfügbarkeit, Eigenschaften, Altersfreigabe und
+Submission Options sind im Entwurf vollständig ausgefüllt; „Zur Zertifizierung
+übermitteln“ wurde nicht ausgelöst. Die Namensreservierung verfällt am
+**4. März 2027**, wenn das Produkt bis dahin nicht eingereicht ist.
 
-Die Partner-Center-Angaben in diesem Dokument (Upload, `Validated`, Screenshots,
-Listing-Felder) sind der dokumentierte Entwurfsstand; sie wurden in diesem Lauf
-nicht gegen Partner Center geprüft.
+Der Partner-Center-Stand in diesem Dokument (Submission 1 mit 1.3.1.0,
+`Validated`, im Entwurf) wurde am 4. Dezember 2026 gelesen. Listing-Felder und
+Screenshots wurden in diesem Lauf nicht erneut geprüft.
 
 | | |
 | --- | --- |
-| Paketversion | 1.3.0.0 |
+| Paketversion | 1.3.1.0 |
 | Store-ID | `9MXZ7T3CXJ60` |
 | Store-Paket | `artifacts\store\CustomWidgets-<Version>.appx` (unsigniert) |
-| Gebautes Paket | `artifacts\store\CustomWidgets-1.3.0.0.appx` (114,9 MB, SHA256 `1af08248…`, Code `2713d70`) |
-| Einreichung | Submission 1 (`1152921505702597734`), Entwurf; enthält Paket aus `40f4a51` (SHA256 `d5d585b1…`), nicht übermittelt |
-| WACK | `artifacts\wack\WACK-1.3.0.0-store-2713d70.xml`: Overall `PASS`, DPI `PASS`; optionale FAILs #58/#88; XML-SHA256 `08543414…` |
-| Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive, Checker grün; Upload in Partner Center nicht lokal verifiziert |
+| Gebautes Paket | `artifacts\store\CustomWidgets-1.3.1.0.appx` (114,9 MB, SHA256 `6848d9b5…`, gebaut 2026-12-04 21:43 aus uncommittetem Arbeitsbaum; aus keinem Commit reproduzierbar) |
+| Einreichung | Submission 1 (`1152921505702597734`), Entwurf; enthält Paket 1.3.1.0 (SHA256 `6848d9b5…`), `Validated` und gespeichert, nicht übermittelt; 1.3.0.0 wurde beim Speichern ersetzt |
+| WACK | `artifacts\wack\WACK-1.3.1.0-store.xml`: Overall `PASS`, DPI `PASS`; optionale FAILs #58/#88; XML-SHA256 `11036302…` |
+| Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive, Checker grün; zeigen noch den Stand vor der Temperatur-Kachel und vor dem Zahnrad-Menü (noch Stift); Upload in Partner Center nicht lokal verifiziert |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
 | Sprachen | `de-DE` (Paket und Listing) |
-| Architektur | x64 (bewusst; kein ARM64-Paket in 1.3.0), Windows 11 ab Build 22621 |
+| Architektur | x64 (bewusst; kein ARM64-Paket in 1.3.1), Windows 11 ab Build 22621 |
 | Signatur | keine lokale Signatur, der Store signiert das Paket |
 | Startmenü | Eintrag vorhanden (kein `AppListEntry="none"`) |
 | Workflow | [`.github/workflows/windows-store.yml`](../.github/workflows/windows-store.yml) |
@@ -37,10 +39,14 @@ nicht gegen Partner Center geprüft.
 
 ## Architektur: x64-only in 1.3.0
 
+Die Entscheidung wurde für 1.3.0 getroffen; sie gilt unverändert für den
+1.3.1.0-Build. Die aktuelle Paketversion ist 1.3.1.0.
+
 **Entscheidung (2026-12-04):** Version 1.3.0 wird ausschließlich als
 x64-Paket ausgeliefert. Ein zusätzliches ARM64-Paket wird für diese Version
 nicht gebaut. **x64-only wird damit für 1.3.0 bewusst akzeptiert; ARM64 ist
-nicht zugesagt.** Für die x64-Freigabe ist kein ARM64-Paket nötig. Ein
+nicht zugesagt. Dieselbe Entscheidung gilt für den 1.3.1.0-Build.** Für die
+x64-Freigabe ist kein ARM64-Paket nötig. Ein
 ARM64-Paket wäre für native ARM64-Unterstützung und eine belastbare
 ARM64-Store-Zusage nötig, nicht für die x64-Freigabe.
 
@@ -50,11 +56,10 @@ ARM64-Store-Zusage nötig, nicht für die x64-Freigabe.
   Architekturen statt AnyCPU und nennt x64 und ARM64 als Beispiele
   ([Widget-Provider-Leitfaden](https://learn.microsoft.com/windows/apps/develop/widgets/create-widget-with-copilot)).
   x64 ist damit eine gültige, dokumentierte Provider-Architektur.
-- Das im Store-Entwurf liegende 1.3.0-Paket ist als x64 gebaut, mit
-  `Verify-Appx.ps1` geprüft und im Entwurf validiert. Der neue lokale Build aus
-  `2713d70` ist ebenfalls x64 und geprüft, aber noch nicht hochgeladen. Eine
-  zusätzliche Architektur wäre eine neue Paket- und Zertifizierungsrunde,
-  keine bloße Änderung am vorhandenen Paket.
+- Das im Store-Entwurf liegende 1.3.1.0-Paket ist als x64 gebaut, mit
+  `Verify-Appx.ps1` und WACK geprüft und im Entwurf validiert. Eine zusätzliche
+  Architektur wäre eine neue Paket- und Zertifizierungsrunde, keine bloße
+  Änderung am vorhandenen Paket.
 - Für mehrere Architekturen braucht der Store ein Paket je Architektur oder
   ein `.msixbundle`; ein einzelnes Paket deckt genau eine Architektur ab
   ([Paketanforderungen](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/app-package-requirements)).
@@ -74,13 +79,13 @@ ARM64-Store-Zusage nötig, nicht für die x64-Freigabe.
 **Folgen:**
 
 - Unterstützt und getestet ist **Windows 11 x64, Build 22621 oder neuer**.
-- ARM64 ist in 1.3.0 **nicht zugesagt**: Es gibt kein ARM64-Paket und keine
+- ARM64 ist in 1.3 **nicht zugesagt**: Es gibt kein ARM64-Paket und keine
   garantierte ARM64-Store-Auslieferung. Damit wird bewusst in Kauf genommen,
-  dass ARM64-Nutzer die Store-Fassung von 1.3.0 möglicherweise nicht erhalten.
+  dass ARM64-Nutzer die Store-Fassung von 1.3 möglicherweise nicht erhalten.
   Auf ARM64 kann die x64-Fassung per Sideload unter Emulation laufen; für
   diese Version ist das weder getestet noch unterstützt.
 - Das Store-Listing nennt entsprechend einen x64-Prozessor; an der
-  Einreichung oder am Paket 1.3.0.0 ändert diese Entscheidung nichts.
+  Einreichung oder am Paket 1.3.1.0 ändert diese Entscheidung nichts.
 
 **Wann neu bewerten:** Für 1.4 oder später, sobald ein ARM64-Testgerät oder
 eine belastbare ARM64-Testumgebung verfügbar ist oder Store-Daten bzw.
@@ -166,7 +171,8 @@ reserviert und mit `6872d42` committet (Schritte 1 und 2, Stand 2026-12-04).
    `artifacts\store\CustomWidgets-<Version>.appx` und `SHA256SUMS.txt`;
    `Verify-Appx.ps1` prüft das Paket. Es bleibt unsigniert.
 4. **Einreichung anlegen.** **Start submission**, dann **Packages**: das `.appx`
-   hochladen und ein altes Paket vorher entfernen. Unter „Sprachen, die in
+   hochladen. Ein Paket mit niedrigerer Version entfernt Partner Center beim
+   Speichern selbst („higher-versioned package“). Unter „Sprachen, die in
    Paketen unterstützt werden“ steht `de-DE`.
 5. **Pricing and availability.** Kostenlos, alle Märkte, öffentliche Zielgruppe,
    verfügbar und auffindbar, Veröffentlichung so bald wie möglich.
@@ -213,7 +219,7 @@ Stufe (USK 0, PEGI 3, 3+); die Note vergibt IARC.
 | Installation auf anderen Laufwerken | an (Standard) | die App läuft von jedem Laufwerk |
 | OneDrive-Sicherung der App-Daten | aus | Die Datenschutzerklärung sagt, dass die gespeicherten Angaben das Gerät nicht verlassen; eine OneDrive-Sicherung würde das widerlegen |
 | Game-Clips | aus | kein Spiel |
-| Stift-/Ink-Eingabe | aus | der Stift im Widget ist ein Symbol, keine Freihandeingabe |
+| Stift-/Ink-Eingabe | aus | das Zahnrad im Widget ist ein Symbol, keine Freihandeingabe |
 | Generative KI | aus | keine KI-Funktionen |
 
 ## Preis und Verfügbarkeit
@@ -275,15 +281,15 @@ Nur zum Testen der Verpackung gibt es `-AllowPlaceholderIdentity` (oder
 - Die Version steht im Manifest und in der Tabelle oben („Paketversion“); die
   README-Tabelle „App-Paket“ und `src\WidgetProvider\app.manifest` nennen
   dieselbe Version.
-- `scripts\Bump-Version.ps1 1.3.0` hebt `Package.appxmanifest`, `app.manifest`,
+- `scripts\Bump-Version.ps1 1.3.1` hebt `Package.appxmanifest`, `app.manifest`,
   `README.md` und `store/README.md` an. `-Check` prüft diese vier und zusätzlich
   die Versionsangaben in `store/listing.md`, `store/screenshots/README.md` samt
   Release-Link, der Ersteinreichungs-Zeile und den Zertifizierungsnotizen; eine
-  Abweichung oder ein doppelter Treffer endet mit Exit 1. `-Check -Tag v1.3.0`
+  Abweichung oder ein doppelter Treffer endet mit Exit 1. `-Check -Tag v1.3.1`
   prüft zusätzlich den Release-Tag.
 - Regeln: vier Teile, der vierte ist `0`, und jede neue Einreichung muss höher
   sein als die im Store aktive Version. Für die erste Einreichung ist
-  `1.3.0.0` gültig.
+  `1.3.1.0` gültig.
 - Jede Version braucht in `.github\windows-release-notes.md` einen Abschnitt
   `### Neu in <major>.<minor>.<build>` mit mindestens einem Punkt;
   `scripts\Check-ReleaseNotes.ps1` prüft das, der Store-Build und der Workflow
@@ -320,35 +326,42 @@ Die Store-Fassung lässt sich ohne lokale Testsigatur nicht installieren, weil
 sie unsigniert ist. Geprüft sind Manifest, Identität, Sprachen und das Fehlen
 von Updater und Banner; die Oberfläche entspricht der Sideload-Fassung.
 
-Der aktuelle lokale Store-Build 1.3.0.0 wurde am 4. Dezember 2026 aus dem Code
-von `2713d70` und der Identität aus `6872d42` gebaut und mit
-`Verify-Appx.ps1` ohne `-TestIdentity` geprüft: 114,9 MB, SHA256
-`1af0824890314b83269bc336e05f00d527271a3da0dd68244da89ff75efc1605`,
+Der aktuelle Store-Build 1.3.1.0 wurde am 4. Dezember 2026 um 21:43 aus einem
+uncommitteten Arbeitsbaum und der Identität aus `6872d42` gebaut und mit
+`Verify-Appx.ps1` ohne `-TestIdentity` geprüft: 114,9 MB (120.532.931 Bytes),
+SHA256 `6848d9b5546655950e6bdc7dc64d3ea2e512f4a616b0af99393e6e2c6ab157b2`,
 Identität `NhoartApps.EigeneWidgets`, Signatur `NotSigned`. Der WACK-Lauf
-`artifacts\wack\WACK-1.3.0.0-store-2713d70.xml` ist Overall `PASS` (22 PASS,
+`artifacts\wack\WACK-1.3.1.0-store.xml` ist Overall `PASS` (22 PASS,
 DPI `PASS`; die zwei optionalen FAILs #58/#88 bleiben bestehen; Report-SHA256
-`0854341468c91f4b4086783e27eccefe4bca51aa96d19ceaa2821eacf8df08b1`). Der Lauf
+`110363021f29b7ba9ca3e4bff2aef788c265241bd9f1debb68cf5c9cc3007f53`). Der Lauf
 ist mit `appcert.exe reset` und
 `appcert.exe test -appxpackagepath <Paket> -reportoutputpath <Report>` in einer
 erhöhten Sitzung reproduzierbar. WACK ist eine statische
 Zertifizierungsprüfung, kein Installations- oder Laufzeittest; der Test auf
 einem sauberen Gerät/VM bleibt offen. Das Paket liegt lokal in
-`artifacts\store` (gitignoriert, nicht im Repository).
-Der in Submission 1 hochgeladene und validierte Stand ist noch der ältere Build
-aus `40f4a51` (SHA256 `d5d585b1…`); er wurde nicht ersetzt. Die Identität aus
-`store.config.json` ist mit `6872d42` committet und für den Tag-Workflow
-wirksam.
+`artifacts\store` (gitignoriert, nicht im Repository). Der Commit `b964907`
+entstand erst um 21:50, also nach dem Build; `ThemePalette.cs` und
+`WidgetTheme.cs` sind bis heute uncommittet. Das Paket ist damit aus keinem
+Commit reproduzierbar.
+Die Version ist 1.3.1.0 und nicht 1.3.0.1, weil der Store die vierte
+Versionsstelle reserviert und sie 0 sein muss; `Bump-Version.ps1` erzwingt das.
+1.3.1.0 ist damit der kleinste gültige Sprung über 1.3.0.0.
+
+Das Paket wurde in Submission 1 hochgeladen, validiert und gespeichert und hat
+dort das Paket 1.3.0.0 aus `40f4a51` (SHA256 `d5d585b1…`) ersetzt. Nichts wurde
+zur Zertifizierung übermittelt. Die Identität aus `store.config.json` ist mit `6872d42` committet
+und für den Tag-Workflow wirksam.
 
 ## Store-Einreichungen
 
 | Version | Einreichung | Paket | Datum | Status |
 | --- | --- | --- | --- | --- |
 | 1.2.9.0 | — | Testpaket 1.2.9.0 (114,9 MB, SHA256 2266c72b…), verifiziert und gelöscht, nicht eingereicht | 2026-12-04 | nur Test |
-| 1.3.0.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, hochgeladen und `Validated`; sechs Screenshots lokal geprüft, Partner-Center-Upload nicht lokal verifiziert; Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright und vier Mindest-Systemanforderungen gespeichert | 2026-12-04 | Entwurf, nicht übermittelt |
+| 1.3.0.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, hochgeladen und `Validated`; sechs Screenshots lokal geprüft, Partner-Center-Upload nicht lokal verifiziert; Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright und vier Mindest-Systemanforderungen gespeichert | 2026-12-04 | Entwurf, nicht übermittelt (von 1.3.1.0 ersetzt) |
+| 1.3.1.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.1.0 (114,9 MB, SHA256 6848d9b5…), gebaut 21:43 aus uncommittetem Arbeitsbaum (Commit `b964907` erst 21:50; `ThemePalette.cs`/`WidgetTheme.cs` uncommittet), Identität `6872d42`, hochgeladen und `Validated`; ersetzt 1.3.0.0 | 2026-12-04 | Entwurf, nicht übermittelt |
 
-Der lokale Build aus `2713d70` (SHA256 `1af08248…`) ist noch nicht in
-Submission 1 hochgeladen; die Zeile oben beschreibt weiterhin den eingereichten
-Stand `40f4a51`.
+Die Einreichung enthält nach dem Speichern nur noch das Paket 1.3.1.0; 1.3.0.0
+wurde von Partner Center als „higher-versioned package“ ersetzt und entfernt.
 
 ## Deutsch: gespeicherte Listing-Felder
 
@@ -390,14 +403,15 @@ Die vier gespeicherten Mindest-Systemanforderungen:
 | 2026-12-03 | Release 1.2.9: Sideloading-Updater nur im Sideload-Build, Store-Paket ohne Updater und ohne Updates-Banner, Startmenü-Klick zeigt den Host acht Sekunden. |
 | 2026-12-04 | Datenschutz- und Support-URLs festgelegt, Einreichungs-, Altersfreigabe-, Deklarations- und Preisangaben ergänzt; Capability-Aussagen korrigiert (`globalMediaControl` allgemein, `runFullTrust` eingeschränkt) und die Screenshot-Hinweise für die nicht installierbare Store-Fassung präzisiert. |
 | 2026-12-04 | Store-Unterlagen committet und gepusht: Datenschutzseite live, Kurzbegründung für `runFullTrust` ergänzt, Skriptliste vervollständigt. |
-| 2026-12-04 | Release 1.3.0 mit GPU-Auslastung und Update-Fehlerfällen veröffentlicht; Einreichungsversion ist 1.3.0.0. |
+| 2026-12-04 | GitHub-Sideloading-Release 1.3.0 mit GPU-Auslastung und Update-Fehlerfällen veröffentlicht; damaliger Store-Entwurf: 1.3.0.0. |
 | 2026-12-04 | Produkt „Eigene Widgets“ im Partner Center reserviert (Store-ID `9MXZ7T3CXJ60`), Identität in `store.config.json` eingetragen; `Build.ps1 -Store -Check` grün. |
 | 2026-12-04 | Store-Paket 1.3.0.0 aus `40f4a51` und der Identität aus `6872d42` gebaut (114,9 MB, SHA256 `d5d585b1…`) und mit `Verify-Appx.ps1` ohne `-TestIdentity` geprüft; liegt in `artifacts\store`. |
 | 2026-12-04 | Identität und Store-ID mit `6872d42` committet und gepusht; die Dokumentation wurde anschließend nachgezogen. Der Tag-Workflow sieht die Identität jetzt. |
 | 2026-12-04 | Submission 1 im Partner Center angelegt: Paket 1.3.0.0 hochgeladen und validiert, sechs Screenshots und die deutsche Beschreibung gespeichert (Partner-Center-Stand, nicht lokal verifiziert); Entwurf, nicht übermittelt. |
 | 2026-12-04 | Optionale Listing-Felder im Entwurf gespeichert: Kurzbeschreibung, 20 Produktfeatures, 7 Keywords, Copyright und vier Mindest-Systemanforderungen; übrige optionale Felder bewusst leer; nichts eingereicht. |
 | 2026-12-04 | Architektur für 1.3.0 bewusst auf x64 festgelegt: kein zusätzliches ARM64-Paket, ARM64 nicht zugesagt; Kriterien und Umsetzung für eine spätere ARM64-Version dokumentiert. Nichts eingereicht. |
-| 2026-12-04 | Store-Paket 1.3.0.0 aus `2713d70` neu gebaut, mit `Verify-Appx.ps1` geprüft und WACK Overall `PASS`; neuer lokaler Build noch nicht hochgeladen. |
+| 2026-12-04 | Store-Paket 1.3.0.0 aus `2713d70` neu gebaut, mit `Verify-Appx.ps1` geprüft und WACK Overall `PASS`; damals nicht hochgeladen. |
+| 2026-12-04 | Paketversion auf 1.3.1.0 erhöht: 1.3.0.1 ist nicht zulässig, weil der Store die vierte Versionsstelle reserviert; 1.3.1.0 ist der kleinste gültige Sprung. Paket neu gebaut (SHA256 `6848d9b5…`), `Verify-Appx.ps1` grün, WACK Overall `PASS`; in Submission 1 hochgeladen, `Validated` und gespeichert, ersetzt dort 1.3.0.0; nichts übermittelt. |
 
 ## Was ist neu
 
@@ -405,7 +419,7 @@ Die Texte stehen in `store\listing.md` und werden aus
 `.github\windows-release-notes.md` abgeleitet. Bei der **ersten** Einreichung
 bleibt das Feld „Was ist neu in dieser Version“ in Partner Center leer; ab dem
 ersten Update steht dort der Abschnitt `### Neu in <version>`, höchstens 1.500
-Zeichen. Für die erste Einreichung (1.3.0) gibt es keinen Text.
+Zeichen. Für die erste Einreichung (1.3.1) gibt es keinen Text.
 
 ## Screenshots
 
@@ -534,7 +548,7 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 
 > Eigene Widgets is a Windows 11 widget provider with an optional desktop host.
 > It has no main window and no sign-in. The Store build has no network access
-> and no updater. The UI and this listing are in German. Version 1.3.0.0.
+> and no updater. The UI and this listing are in German. Version 1.3.1.0.
 >
 > 1. Install the app. It appears in the Start menu as "Eigene Widgets";
 >    launching it shows the desktop host for eight seconds, the quickest way to
@@ -547,8 +561,11 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 >    Windows Media Player or Edge). "Jetzt läuft" shows title, artist, album and
 >    cover, and its buttons control playback.
 > 4. "System" shows CPU, RAM and battery in both sizes; the medium size also
->    shows GPU utilization. The battery tile is hidden on devices without a
->    battery and the GPU tile when no GPU counters are available.
+>    shows GPU utilization and the temperature of the hottest ACPI thermal zone
+>    (the small size shows it only when there is no battery tile). The battery
+>    tile is hidden on devices without a battery, the GPU tile when no GPU
+>    counters are available, and the temperature tile when the device reports no
+>    usable thermal zone.
 > 5. The desktop host starts at sign-in. It is visible only while the desktop is
 >    in the foreground and hides behind normal windows by design; press Win+D or
 >    click the desktop to see it. The Start menu entry also shows it for eight
@@ -579,14 +596,15 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 | --- | --- | --- |
 | Partner-Center-Konto und Produktname | nein | erledigt (reserviert 2026-12-04; Einreichung bis 2027-03-04, sonst verfällt der Name) |
 | `store.config.json` mit Identität, Anzeigename, Store-ID | nein | erledigt (Store-ID `9MXZ7T3CXJ60`; mit `6872d42` committet) |
-| Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | nein | lokal erledigt (sechs Motive, Checker grün); Upload in Partner Center nicht lokal verifiziert |
+| Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | ja (vor der Übermittlung) | sechs Motive vorhanden, Checker grün, Upload in Partner Center nicht lokal verifiziert; die Motive zeigen aber die Oberfläche vor der Temperatur-Kachel (Systemmotiv ohne Temperatur) und vor dem Zahnrad-Menü (noch Stift) und müssen vor der Übermittlung neu aufgenommen werden |
 | Preise/Verfügbarkeit, Eigenschaften, Altersfreigabe, Submission Options | ja (vor Übermittlung) | erledigt (Entwurf vollständig, nicht übermittelt; kostenlos für alle 240 Märkte, IARC 3+/USK 0, Begründung und Zertifizierungsnotizen gespeichert) |
 | Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
-| Freigabe `runFullTrust` | ja (Zertifizierung) | erledigt (Begründung im Entwurf; Freigabe erfolgt mit der Zertifizierung) |
+| Freigabe `runFullTrust` | ja (Zertifizierung) | Begründung vorbereitet; Freigabe offen bis zur Zertifizierung |
 | Freigabe `globalMediaControl` | nein (allgemeine Capability) | — |
-| Store-Paket bauen | nein | erledigt (Code `2713d70`, Identität `6872d42`, `Verify-Appx.ps1` grün) |
-| Neuen Store-Build in Partner Center hochladen und validieren | ja (für den aktuellen Stand) | offen; Submission 1 enthält noch den Build aus `40f4a51` |
-| Windows App Certification Kit | empfohlen, nicht blockierend | erledigt für den lokalen Build `2713d70`: Overall `PASS`, DPI `PASS`; optionale FAILs #58/#88 (siehe `artifacts\wack\WACK-1.3.0.0-store-2713d70.xml`) |
+| Store-Paket bauen | nein | erledigt (1.3.1.0, Identität `6872d42`, `Verify-Appx.ps1` grün); aus keinem Commit reproduzierbar (Build 21:43 vor `b964907`, Theme-Dateien uncommittet) |
+| Neuen Store-Build in Partner Center hochladen und validieren | nein | erledigt (1.3.1.0 in Submission 1 hochgeladen, `Validated` und gespeichert; ersetzt 1.3.0.0) |
+| Windows App Certification Kit | empfohlen, nicht blockierend | erledigt für 1.3.1.0: Overall `PASS`, DPI `PASS`; optionale FAILs #58/#88 (siehe `artifacts\wack\WACK-1.3.1.0-store.xml`) |
+| Beschreibung um die Temperatur ergänzen | nein (vor Übermittlung empfohlen) | offen; `store/listing.md` nennt die Temperatur nicht; der gespeicherte Entwurfstext wurde in diesem Lauf nicht geprüft |
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | du |
 | Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung, Kurzbeschreibung, sechs Screenshots lokal geprüft (Upload in Partner Center nicht lokal verifiziert), Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen gespeichert; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
 
@@ -595,19 +613,22 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 - [x] Datenschutz- und Support-URL gepusht und ohne Anmeldung erreichbar.
 - [x] Partner-Center-Identität in `store.config.json`, `-Store -Check` ohne
       Platzhalter läuft durch.
-- [x] Store-Paket aus `2713d70` gebaut und `Verify-Appx.ps1` ohne `-TestIdentity`
-      geprüft.
-- [x] WACK für den lokalen Build `2713d70` ausgeführt: Overall `PASS`, DPI `PASS`;
-      optionale FAILs #58/#88.
+- [x] Store-Paket 1.3.1.0 gebaut (uncommitteter Arbeitsbaum, 21:43) und
+      `Verify-Appx.ps1` ohne `-TestIdentity` geprüft.
+- [x] WACK für 1.3.1.0 ausgeführt: Overall `PASS`, DPI `PASS`; optionale
+      FAILs #58/#88.
 - [x] `Bump-Version.ps1 -Check` und `Check-ReleaseNotes.ps1` laufen durch.
 - [x] `CheckStoreScreenshots.ps1` läuft durch (ggf. mit `-SkipLockScreen`).
 - [x] Bisheriges Paket 1.3.0.0 aus `40f4a51` hochgeladen und `Validated`.
-- [ ] Neuen Build aus `2713d70` (SHA256 `1af08248…`) in Partner Center hochladen
-      und validieren. Partner Center lehnt ein Paket mit gleicher Version und
-      anderem Inhalt ab; der Upload braucht deshalb eine höhere Version mit
-      neuem Build.
+- [x] Paket 1.3.1.0 (SHA256 `6848d9b5…`) in Partner Center hochgeladen,
+      `Validated` und gespeichert; es ersetzt dort 1.3.0.0. Partner Center lehnt
+      ein Paket mit gleicher Version und anderem Inhalt ab, deshalb der
+      Versionssprung; nichts übermittelt.
 - [x] Unter „Sprachen, die in Paketen unterstützt werden“ steht `de-DE`.
-- [x] Beschreibung und sechs Screenshots lokal geprüft; Partner-Center-Upload nicht lokal verifiziert.
+- [x] Beschreibung und sechs Screenshots lokal geprüft.
+- [ ] Partner-Center-Upload der sechs Screenshots verifiziert.
+- [ ] Store-Screenshots nach der Temperatur-Kachel und dem Zahnrad-Menü neu
+      aufnehmen (Systemmotiv und Desktop-Host), bevor übermittelt wird.
 - [x] Preise/Verfügbarkeit (kostenlos, alle 240 Märkte), Eigenschaften
       (Personalisierung, Datenschutz, Website, Support), Altersfreigabe
       (IARC 3+, USK 0/„Freigegeben ohne Altersbeschränkung“) und Submission

@@ -81,7 +81,7 @@ Ereignisgesteuerte Medienaktualisierung statt Sekunden-Polling
 Systemwerte nur bei sichtbarem Desktop, sonst pausiert der Timer
 Keine Konten, keine Cloud, keine Telemetrie, keine Werbung
 GPU-Auslastung (mittlere Größe) mit belegtem Grafikspeicher
-Stiftsymbol: CPU, RAM, GPU und Akku einzeln ein- und ausblenden; Board und Desktop-Host merken sich ihre Auswahl getrennt
+Einstellungssymbol: CPU, RAM, GPU und Akku einzeln ein- und ausblenden, im Desktop-Host zusätzlich das Design wählen; beide merken sich ihre Auswahl getrennt
 Randlos ohne Taskleisten- und Alt-Tab-Eintrag; Klicks bedienen die Widgets ohne Fokuswechsel
 Sauberer Leerzustand „Keine Wiedergabe“, wenn kein Player läuft
 
@@ -102,7 +102,7 @@ Lautstärke
 > Bei der ersten Einreichung bleibt dieses Feld in Partner Center leer. Ab dem
 > ersten Update steht hier der Text aus `.github\windows-release-notes.md`
 > (Abschnitt `### Neu in <version>`), höchstens 1.500 Zeichen. Für die erste
-> Einreichung (1.3.0) gibt es deshalb keinen Text.
+> Einreichung (1.3.1) gibt es deshalb keinen Text.
 
 ## Zusätzliche Systemanforderungen
 

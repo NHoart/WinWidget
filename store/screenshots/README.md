@@ -10,6 +10,10 @@ Icons oder Werbetexte im Bild, und nur die aktuelle Version zeigen. Empfohlen
 sind vier bis sechs; dieser Plan liefert sechs. `CheckStoreScreenshots.ps1`
 verlangt standardmäßig alle sechs Motive.
 
+Die vorhandenen Aufnahmen zeigen noch die Oberfläche vor der Temperatur-Kachel
+und vor dem Zahnrad-Menü (Stift und separater Design-Button); für 1.3.1 sind
+sie neu aufzunehmen.
+
 Die Bilder aus `Assets\*Screenshot*.png` (Widget-Picker, 300 × 304) sind zu
 klein für das Store-Listing und zählen nicht.
 
@@ -70,11 +74,12 @@ Bilder hochladen. Der Store verlangt nur eines.
 
 ## Aufnehmen
 
-1. **Auf die Einreichungsversion aktualisieren.** Eingereicht wird 1.3.0.0;
+1. **Auf die Einreichungsversion aktualisieren.** Eingereicht wird 1.3.1.0;
    die installierte Version muss dazu passen. Ist eine ältere Version
    installiert, am schnellsten `CustomWidgets.msix` aus der
-   [Release v1.3.0](https://github.com/NHoart/WinWidget/releases/tag/v1.3.0)
-   herunterladen und installieren:
+   [Release v1.3.1](https://github.com/NHoart/WinWidget/releases/tag/v1.3.1)
+   herunterladen und installieren (das Release entsteht erst mit dem Tag
+   `v1.3.1`; bis dahin das lokal gebaute `CustomWidgets.msix` verwenden):
 
    ```powershell
    Add-AppxPackage -Path "$env:USERPROFILE\Downloads\CustomWidgets.msix" -ForceApplicationShutdown
@@ -89,7 +94,7 @@ Bilder hochladen. Der Store verlangt nur eines.
    Get-AppxPackage CustomWidgets.WidgetProvider | Select-Object Name, Version, Status
    ```
 
-   Erwartet: `1.3.0.0`, `Ok`. Der Update-Banner muss danach verschwunden sein;
+   Erwartet: `1.3.1.0`, `Ok`. Der Update-Banner muss danach verschwunden sein;
    erscheint er weiterhin, ist die Installation nicht durchgelaufen und die
    Bilder wären veraltet. Danach den Desktop-Host über das Startmenü neu starten
    und das Widgets-Board einmal schließen und wieder öffnen, damit die Widgets

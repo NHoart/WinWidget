@@ -5,6 +5,22 @@ braucht hier einen Abschnitt `### Neu in <major>.<minor>.<build>` mit mindestens
 einem Punkt. `scripts\Check-ReleaseNotes.ps1` prüft das; der Store-Build und der
 Workflow brechen ab, wenn der Abschnitt fehlt oder leer ist.
 
+### Neu in 1.3.1
+
+- Das Zahnrad ersetzt den Stift und bündelt die Einstellungen: Im System-Widget
+  und im Desktop-Host lassen sich die angezeigten Werte ein- und ausblenden,
+  im Desktop-Host zusätzlich das Design wählen.
+- Das System-Widget zeigt zusätzlich die Temperatur der heißesten
+  ACPI-Thermalzone, sofern das Gerät eine meldet; im Zahnrad-Menü lässt sie
+  sich wie die übrigen Werte ein- und ausschalten, und ohne verwertbare Zone
+  entfällt die Kachel.
+- Der Desktop-Host ist neu gestaltet: klarere Karten, überarbeitete
+  Wiedergabesteuerung und ein kompakteres Fenster.
+- Für den Desktop-Host gibt es mehrere Farbdesigns; die Auswahl wird gespeichert
+  und bleibt nach einem Neustart erhalten.
+- Das Fenster skaliert auf Monitoren mit unterschiedlicher Skalierung korrekt
+  und bleibt es auch nach dem Verschieben zwischen Bildschirmen.
+
 ### Neu in 1.3.0
 
 - Das System-Widget zeigt in der mittleren Größe die GPU-Auslastung; gemessen
