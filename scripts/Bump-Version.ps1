@@ -37,20 +37,26 @@ $appManifestPattern = '(?i)(<assemblyIdentity\b[^>]*?\bversion=")(\d+\.\d+\.\d+\
 $readmePattern = '(\|\s*App-Paket\s*\|\s*)(\d+\.\d+\.\d+\.\d+)(\s*\|)'
 $storeReadmePattern = '(\|\s*Paketversion\s*\|\s*)(\d+\.\d+\.\d+\.\d+)(\s*\|)'
 
-# Every file that repeats the package version. The check and the bump share
-# this list, so adding a source is a one-line change.
+# Every place that repeats the package version. The bump rewrites the primary
+# sources; the prose references for the person doing the upload are maintained
+# by hand and only checked. Patterns stay ASCII: Windows PowerShell reads
+# BOM-less scripts as ANSI and would otherwise compare a mangled umlaut against
+# the UTF-8 documentation. The first-submission sentences become obsolete once
+# that submission is live; remove them and their rows together.
 $versionSources = @(
-    @{ Path = $manifestPath; Pattern = $manifestPattern; Label = 'Package.appxmanifest'; Hint = 'the Identity version' },
-    @{ Path = $appManifestPath; Pattern = $appManifestPattern; Label = 'app.manifest'; Hint = 'the assemblyIdentity version' },
-    @{ Path = $readmePath; Pattern = $readmePattern; Label = 'README.md'; Hint = 'the App-Paket row' },
-    @{ Path = $storeReadmePath; Pattern = $storeReadmePattern; Label = 'store/README.md'; Hint = 'the Paketversion row' }
+    @{ Path = $manifestPath; Pattern = $manifestPattern; Label = 'Package.appxmanifest'; Hint = 'the Identity version'; Primary = $true; Short = $false },
+    @{ Path = $appManifestPath; Pattern = $appManifestPattern; Label = 'app.manifest'; Hint = 'the assemblyIdentity version'; Primary = $true; Short = $false },
+    @{ Path = $readmePath; Pattern = $readmePattern; Label = 'README.md'; Hint = 'the App-Paket row'; Primary = $true; Short = $false },
+    @{ Path = $storeReadmePath; Pattern = $storeReadmePattern; Label = 'store/README.md'; Hint = 'the Paketversion row'; Primary = $true; Short = $false },
+    @{ Path = $screenshotGuidePath; Pattern = '(Eingereicht wird\s+)(\d+\.\d+\.\d+\.\d+)(\s*;)'; Label = 'store/screenshots/README.md: the submission version'; Primary = $false; Short = $false },
+    @{ Path = $screenshotGuidePath; Pattern = '(Erwartet:\s*`)(\d+\.\d+\.\d+\.\d+)(`)'; Label = 'store/screenshots/README.md: the expected installed version'; Primary = $false; Short = $false },
+    @{ Path = $screenshotGuidePath; Pattern = '(\[Release v)(\d+\.\d+\.\d+)(\])'; Label = 'store/screenshots/README.md: the release link text'; Primary = $false; Short = $true },
+    @{ Path = $screenshotGuidePath; Pattern = '(releases/tag/v)(\d+\.\d+\.\d+)(\))'; Label = 'store/screenshots/README.md: the release link URL'; Primary = $false; Short = $true },
+    @{ Path = $storeReadmePath; Pattern = '(die erste Einreichung ist\s+`)(\d+\.\d+\.\d+\.\d+)(`)'; Label = 'store/README.md: the first-submission version'; Primary = $false; Short = $false },
+    @{ Path = $storeReadmePath; Pattern = '(Einreichung \()(\d+\.\d+\.\d+)(\) gibt es)'; Label = 'store/README.md: the first submission in "Was ist neu"'; Primary = $false; Short = $true },
+    @{ Path = $storeReadmePath; Pattern = '(listing are in German\. Version\s+)(\d+\.\d+\.\d+\.\d+)(\.)'; Label = 'store/README.md: the certification notes'; Primary = $false; Short = $false },
+    @{ Path = $storeListingPath; Pattern = '(Einreichung \()(\d+\.\d+\.\d+)(\) gibt es)'; Label = 'store/listing.md: the first submission in "Was ist neu"'; Primary = $false; Short = $true }
 )
-
-# The version references for the person doing the upload live in one table
-# inside the -Check block. Patterns stay ASCII: Windows PowerShell reads
-# BOM-less scripts as ANSI and would otherwise compare a mangled umlaut
-# against the UTF-8 documentation. The first-submission sentences become
-# obsolete once that submission is live; remove them and their rows together.
 
 function Find-VersionValue {
     param([string]$Path, [string]$Pattern)
@@ -81,29 +87,6 @@ function Read-VersionSource {
     }
 
     return $found.Value
-}
-
-function Test-VersionReference {
-    param([string]$Path, [string]$Pattern, [string]$Expected, [string]$Label)
-
-    $found = Find-VersionValue -Path $Path -Pattern $Pattern
-    if (-not $found.FileExists) {
-        return "${Label}: file not found at '$Path'."
-    }
-
-    if ($null -eq $found.Value) {
-        return "${Label}: the sentence with the version was not found."
-    }
-
-    if ($found.Count -gt 1) {
-        return "${Label}: $($found.Count) matches; expected exactly one."
-    }
-
-    if ($found.Value -ne $Expected) {
-        return "$Label says $($found.Value), the manifest has $Expected."
-    }
-
-    return $null
 }
 
 function Write-VersionSource {
@@ -149,45 +132,41 @@ if ($Check) {
         $problems += "Package.appxmanifest: version '$manifestVersion' must be <major>.<minor>.<build>.0."
     }
 
+    $shortVersion = Get-ShortVersion -PackageVersion $manifestVersion
+
     foreach ($source in $versionSources) {
         $found = Find-VersionValue -Path $source.Path -Pattern $source.Pattern
 
+        if ($source.Primary) {
+            if (-not $found.FileExists) {
+                $problems += "$($source.Label): file not found."
+            }
+            elseif ($found.Count -eq 0) {
+                $problems += "$($source.Label): $($source.Hint) was not found."
+            }
+            elseif ($found.Count -gt 1) {
+                $problems += "$($source.Label): $($found.Count) matches for $($source.Hint); expected exactly one."
+            }
+            elseif ($found.Value -ne $manifestVersion) {
+                $problems += "$($source.Label): $($source.Hint) is $($found.Value), the manifest has $manifestVersion."
+            }
+
+            continue
+        }
+
+        $expected = if ($source.Short) { $shortVersion } else { $manifestVersion }
+
         if (-not $found.FileExists) {
-            $problems += "$($source.Label): file not found."
-            continue
+            $problems += "$($source.Label): file not found at '$($source.Path)'."
         }
-
-        if ($found.Count -eq 0) {
-            $problems += "$($source.Label): $($source.Hint) was not found."
-            continue
+        elseif ($found.Count -eq 0) {
+            $problems += "$($source.Label): the sentence with the version was not found."
         }
-
-        if ($found.Count -gt 1) {
-            $problems += "$($source.Label): $($found.Count) matches for $($source.Hint); expected exactly one."
-            continue
+        elseif ($found.Count -gt 1) {
+            $problems += "$($source.Label): $($found.Count) matches; expected exactly one."
         }
-
-        if ($found.Value -ne $manifestVersion) {
-            $problems += "$($source.Label): $($source.Hint) is $($found.Value), the manifest has $manifestVersion."
-        }
-    }
-
-    $shortVersion = Get-ShortVersion -PackageVersion $manifestVersion
-    $versionReferences = @(
-        @{ Path = $screenshotGuidePath; Pattern = '(Eingereicht wird\s+)(\d+\.\d+\.\d+\.\d+)(\s*;)'; Expected = $manifestVersion; Label = 'store/screenshots/README.md: the submission version' },
-        @{ Path = $screenshotGuidePath; Pattern = '(Erwartet:\s*`)(\d+\.\d+\.\d+\.\d+)(`)'; Expected = $manifestVersion; Label = 'store/screenshots/README.md: the expected installed version' },
-        @{ Path = $screenshotGuidePath; Pattern = '(\[Release v)(\d+\.\d+\.\d+)(\])'; Expected = $shortVersion; Label = 'store/screenshots/README.md: the release link text' },
-        @{ Path = $screenshotGuidePath; Pattern = '(releases/tag/v)(\d+\.\d+\.\d+)(\))'; Expected = $shortVersion; Label = 'store/screenshots/README.md: the release link URL' },
-        @{ Path = $storeReadmePath; Pattern = '(die erste Einreichung ist\s+`)(\d+\.\d+\.\d+\.\d+)(`)'; Expected = $manifestVersion; Label = 'store/README.md: the first-submission version' },
-        @{ Path = $storeReadmePath; Pattern = '(Einreichung \()(\d+\.\d+\.\d+)(\) gibt es)'; Expected = $shortVersion; Label = 'store/README.md: the first submission in "Was ist neu"' },
-        @{ Path = $storeReadmePath; Pattern = '(listing are in German\. Version\s+)(\d+\.\d+\.\d+\.\d+)(\.)'; Expected = $manifestVersion; Label = 'store/README.md: the certification notes' },
-        @{ Path = $storeListingPath; Pattern = '(Einreichung \()(\d+\.\d+\.\d+)(\) gibt es)'; Expected = $shortVersion; Label = 'store/listing.md: the first submission in "Was ist neu"' }
-    )
-
-    foreach ($reference in $versionReferences) {
-        $problem = Test-VersionReference -Path $reference.Path -Pattern $reference.Pattern -Expected $reference.Expected -Label $reference.Label
-        if ($problem) {
-            $problems += $problem
+        elseif ($found.Value -ne $expected) {
+            $problems += "$($source.Label) says $($found.Value), the manifest has $expected."
         }
     }
 
@@ -215,7 +194,7 @@ if ($Check) {
     }
 
     $tagNote = if ([string]::IsNullOrWhiteSpace($Tag)) { '' } else { ", tag $Tag" }
-    $checkedSources = ($versionSources | ForEach-Object { $_.Label }) -join ', '
+    $checkedSources = (($versionSources | Where-Object { $_.Primary } | ForEach-Object { $_.Label }) -join ', ')
     Write-Host "Version check passed: $manifestVersion ($checkedSources, store/listing.md, store/screenshots/README.md$tagNote)." -ForegroundColor Green
     exit 0
 }
@@ -235,30 +214,29 @@ $previousVersion = $manifestVersion
 # Validate every write target before touching any of them: a pattern that no
 # longer matches must fail the bump instead of reporting a success that leaves a
 # file at the old version.
-$writeTargets = $versionSources
+$primarySources = @($versionSources | Where-Object { $_.Primary })
 
-foreach ($target in $writeTargets) {
-    if (-not (Test-Path -LiteralPath $target.Path)) {
-        throw "'$($target.Path)' not found. Nothing was changed."
+foreach ($source in $primarySources) {
+    $found = Find-VersionValue -Path $source.Path -Pattern $source.Pattern
+    if (-not $found.FileExists) {
+        throw "'$($source.Path)' not found. Nothing was changed."
     }
 
-    $count = [regex]::Matches([System.IO.File]::ReadAllText($target.Path, $utf8), $target.Pattern).Count
-    if ($count -ne 1) {
-        throw "The version pattern matches $count times in '$($target.Path)'; expected exactly one. Nothing was changed."
+    if ($found.Count -ne 1) {
+        throw "The version pattern matches $($found.Count) times in '$($source.Path)'; expected exactly one. Nothing was changed."
     }
 }
 
 Write-Host "==> Bumping $previousVersion -> $targetVersion" -ForegroundColor Cyan
-foreach ($target in $writeTargets) {
-    Write-VersionSource -Path $target.Path -Pattern $target.Pattern -TargetVersion $targetVersion
+foreach ($source in $primarySources) {
+    Write-VersionSource -Path $source.Path -Pattern $source.Pattern -TargetVersion $targetVersion
 }
 
 if (-not (Select-String -Path $releaseNotesPath -Pattern "^### Neu in $([regex]::Escape($targetShortVersion))\s*$" -Quiet)) {
     Write-Host "Warning: add '### Neu in $targetShortVersion' with at least one bullet to '$releaseNotesPath'." -ForegroundColor Yellow
 }
 
-$listingPath = Join-Path $repoRoot 'store\listing.md'
-if ((Test-Path $listingPath) -and (Select-String -Path $listingPath -Pattern ([regex]::Escape($previousVersion)) -Quiet)) {
+if ((Test-Path $storeListingPath) -and (Select-String -Path $storeListingPath -Pattern ([regex]::Escape($previousVersion)) -Quiet)) {
     Write-Host "Warning: store\listing.md still mentions $previousVersion; update 'Was ist neu' from the release notes." -ForegroundColor Yellow
 }
 
