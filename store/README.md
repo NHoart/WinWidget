@@ -100,9 +100,11 @@ reserviert und mit `6872d42` committet (Schritte 1 und 2, Stand 2026-12-04).
    verfügbar und auffindbar, Veröffentlichung so bald wie möglich.
 6. **Properties.** Kategorie, Datenschutz-URL, Website und Support-Kontakt aus
    der Tabelle oben; Produktdeklarationen wie unten. Die Frage, ob die App
-   personenbezogene Daten verarbeitet, mit **Ja** beantworten: Sie liest
-   Medienmetadaten, Systemwerte und die Lautstärke und verarbeitet sie nur
-   lokal; sie überträgt sie nicht.
+   personenbezogene Daten verarbeitet, mit **Ja** beantworten: Die Frage
+   schließt den lokalen Zugriff ein. Die App liest Medienmetadaten,
+   Systemwerte und die Lautstärke; lokale Logs können zudem die App-Kennung
+   (AUMID) der wiedergegebenen App sowie Name und ID des Ausgabegeräts
+   enthalten. Cloud und Telemetrie gibt es nicht.
 7. **Age ratings.** Fragebogen wie unten ausfüllen und Bewertung erzeugen.
 8. **Store listing (Deutsch (Deutschland)).** Texte aus `store\listing.md`,
    Screenshots nach `store\screenshots\README.md`, „Was ist neu“ bei der ersten
