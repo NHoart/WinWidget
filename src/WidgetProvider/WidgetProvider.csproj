@@ -25,6 +25,7 @@
     <UseWinUI>false</UseWinUI>
     <UseWPF>true</UseWPF>
     <StartupObject>CustomWidgets.WidgetProvider.Program</StartupObject>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
     <WindowsPackageType>None</WindowsPackageType>
     <EnableDefaultPageItems>false</EnableDefaultPageItems>
