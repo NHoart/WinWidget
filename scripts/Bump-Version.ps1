@@ -34,49 +34,53 @@ $manifestPattern = '(<Identity\b[^>]*?\bVersion=")(\d+\.\d+\.\d+\.\d+)(")'
 $readmePattern = '(\|\s*App-Paket\s*\|\s*)(\d+\.\d+\.\d+\.\d+)(\s*\|)'
 $storeReadmePattern = '(\|\s*Paketversion\s*\|\s*)(\d+\.\d+\.\d+\.\d+)(\s*\|)'
 
-# Sentences that name the submission version for the person doing the upload.
-$screenshotSubmissionPattern = '(Eingereicht wird\s+)(\d+\.\d+\.\d+\.\d+)(\s*;)'
-$screenshotExpectedPattern = '(Erwartet:\s*`)(\d+\.\d+\.\d+\.\d+)(`)'
-# Patterns stay ASCII: Windows PowerShell reads BOM-less scripts as ANSI and
-# would otherwise compare a mangled umlaut against the UTF-8 documentation.
-# The first-submission sentences become obsolete once that submission is live;
-# remove them and the matching checks together.
-$storeFirstSubmissionPattern = '(die erste Einreichung ist\s+`)(\d+\.\d+\.\d+\.\d+)(`)'
-$firstSubmissionShortPattern = '(Einreichung \()(\d+\.\d+\.\d+)(\) gibt es)'
-$certificationNotesPattern = '(listing are in German\. Version\s+)(\d+\.\d+\.\d+\.\d+)(\.)'
-$screenshotReleaseTextPattern = '(\[Release v)(\d+\.\d+\.\d+)(\])'
-$screenshotReleaseUrlPattern = '(releases/tag/v)(\d+\.\d+\.\d+)(\))'
+# The version references for the person doing the upload live in one table
+# inside the -Check block. Patterns stay ASCII: Windows PowerShell reads
+# BOM-less scripts as ANSI and would otherwise compare a mangled umlaut
+# against the UTF-8 documentation. The first-submission sentences become
+# obsolete once that submission is live; remove them and their rows together.
+
+function Find-VersionValue {
+    param([string]$Path, [string]$Pattern)
+
+    if (-not (Test-Path $Path)) {
+        return [pscustomobject]@{ FileExists = $false; Value = $null }
+    }
+
+    $match = [regex]::Match([System.IO.File]::ReadAllText($Path, $utf8), $Pattern)
+    $value = if ($match.Success) { $match.Groups[2].Value } else { $null }
+    return [pscustomobject]@{ FileExists = $true; Value = $value }
+}
 
 function Read-VersionSource {
     param([string]$Path, [string]$Pattern, [string]$Label)
 
-    if (-not (Test-Path $Path)) {
+    $found = Find-VersionValue -Path $Path -Pattern $Pattern
+    if (-not $found.FileExists) {
         throw "$Label not found at '$Path'."
     }
 
-    $match = [regex]::Match([System.IO.File]::ReadAllText($Path, $utf8), $Pattern)
-    if (-not $match.Success) {
+    if ($null -eq $found.Value) {
         throw "$Label has no version field."
     }
 
-    return $match.Groups[2].Value
+    return $found.Value
 }
 
 function Test-VersionReference {
     param([string]$Path, [string]$Pattern, [string]$Expected, [string]$Label)
 
-    if (-not (Test-Path $Path)) {
+    $found = Find-VersionValue -Path $Path -Pattern $Pattern
+    if (-not $found.FileExists) {
         return "${Label}: file not found at '$Path'."
     }
 
-    $match = [regex]::Match([System.IO.File]::ReadAllText($Path, $utf8), $Pattern)
-    if (-not $match.Success) {
+    if ($null -eq $found.Value) {
         return "${Label}: the sentence with the version was not found."
     }
 
-    $value = $match.Groups[2].Value
-    if ($value -ne $Expected) {
-        return "$Label says $value, the manifest has $Expected."
+    if ($found.Value -ne $Expected) {
+        return "$Label says $($found.Value), the manifest has $Expected."
     }
 
     return $null
@@ -137,18 +141,18 @@ if ($Check) {
 
     $shortVersion = Get-ShortVersion -PackageVersion $manifestVersion
     $versionReferences = @(
-        @{ Path = $screenshotGuidePath; Pattern = $screenshotSubmissionPattern; Expected = $manifestVersion; Label = 'store/screenshots/README.md: the submission version' },
-        @{ Path = $screenshotGuidePath; Pattern = $screenshotExpectedPattern; Expected = $manifestVersion; Label = 'store/screenshots/README.md: the expected installed version' },
-        @{ Path = $screenshotGuidePath; Pattern = $screenshotReleaseTextPattern; Expected = $shortVersion; Label = 'store/screenshots/README.md: the release link text' },
-        @{ Path = $screenshotGuidePath; Pattern = $screenshotReleaseUrlPattern; Expected = $shortVersion; Label = 'store/screenshots/README.md: the release link URL' },
-        @{ Path = $storeReadmePath; Pattern = $storeFirstSubmissionPattern; Expected = $manifestVersion; Label = 'store/README.md: the first-submission version' },
-        @{ Path = $storeReadmePath; Pattern = $firstSubmissionShortPattern; Expected = $shortVersion; Label = 'store/README.md: the first submission in "Was ist neu"' },
-        @{ Path = $storeReadmePath; Pattern = $certificationNotesPattern; Expected = $manifestVersion; Label = 'store/README.md: the certification notes' },
-        @{ Path = $storeListingPath; Pattern = $firstSubmissionShortPattern; Expected = $shortVersion; Label = 'store/listing.md: the first submission in "Was ist neu"' }
+        @{ Path = $screenshotGuidePath; Pattern = '(Eingereicht wird\s+)(\d+\.\d+\.\d+\.\d+)(\s*;)'; Expected = $manifestVersion; Label = 'store/screenshots/README.md: the submission version' },
+        @{ Path = $screenshotGuidePath; Pattern = '(Erwartet:\s*`)(\d+\.\d+\.\d+\.\d+)(`)'; Expected = $manifestVersion; Label = 'store/screenshots/README.md: the expected installed version' },
+        @{ Path = $screenshotGuidePath; Pattern = '(\[Release v)(\d+\.\d+\.\d+)(\])'; Expected = $shortVersion; Label = 'store/screenshots/README.md: the release link text' },
+        @{ Path = $screenshotGuidePath; Pattern = '(releases/tag/v)(\d+\.\d+\.\d+)(\))'; Expected = $shortVersion; Label = 'store/screenshots/README.md: the release link URL' },
+        @{ Path = $storeReadmePath; Pattern = '(die erste Einreichung ist\s+`)(\d+\.\d+\.\d+\.\d+)(`)'; Expected = $manifestVersion; Label = 'store/README.md: the first-submission version' },
+        @{ Path = $storeReadmePath; Pattern = '(Einreichung \()(\d+\.\d+\.\d+)(\) gibt es)'; Expected = $shortVersion; Label = 'store/README.md: the first submission in "Was ist neu"' },
+        @{ Path = $storeReadmePath; Pattern = '(listing are in German\. Version\s+)(\d+\.\d+\.\d+\.\d+)(\.)'; Expected = $manifestVersion; Label = 'store/README.md: the certification notes' },
+        @{ Path = $storeListingPath; Pattern = '(Einreichung \()(\d+\.\d+\.\d+)(\) gibt es)'; Expected = $shortVersion; Label = 'store/listing.md: the first submission in "Was ist neu"' }
     )
 
     foreach ($reference in $versionReferences) {
-        $problem = Test-VersionReference @reference
+        $problem = Test-VersionReference -Path $reference.Path -Pattern $reference.Pattern -Expected $reference.Expected -Label $reference.Label
         if ($problem) {
             $problems += $problem
         }
