@@ -441,7 +441,7 @@ Deutsch:
 
 ## Hinweise für die Zertifizierung
 
-Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
+Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 
 > Eigene Widgets is a Windows 11 widget provider with an optional desktop host.
 > It has no main window and no sign-in. The Store build has no network access
