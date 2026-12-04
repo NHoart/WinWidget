@@ -1,8 +1,8 @@
 # Microsoft Store
 
 Status: **Produkt reserviert, Einreichung noch nicht gestartet.** Identität und
-Store-ID stehen lokal in `store/store.config.json`, der Store-Build-Check ist
-grün; die Änderungen sind noch nicht committet. Das Produkt ist angelegt, aber
+Store-ID stehen in `store/store.config.json`, der Store-Build-Check ist grün
+(Commit `6872d42`). Das Produkt ist angelegt, aber
 noch nicht eingereicht; es fehlen die Store-Screenshots und die Einreichung
 selbst. Das Store-Paket 1.3.0.0 ist gebaut und geprüft (114,9 MB, SHA256
 `d5d585b1…`, unsigniert). Die Namensreservierung verfällt am **4. März 2027**,
@@ -239,9 +239,10 @@ von Updater und Banner; die Oberfläche entspricht der Sideload-Fassung.
 Das Store-Paket 1.3.0.0 wurde am 4. Dezember 2026 aus Commit `40f4a51` gebaut
 und mit `Verify-Appx.ps1` ohne `-TestIdentity` geprüft: 114,9 MB, SHA256
 `d5d585b14d1c7e23afdfd9f9e940750ad2240ef3e7f4947009224e1f387ab7e4`,
-Identität `NhoartApps.EigeneWidgets`, Signatur `NotSigned`. Es liegt in
-`artifacts\store`. Die Identität aus `store.config.json` ist noch nicht
-committet; der Tag-Workflow sieht sie erst nach dem Push.
+Identität `NhoartApps.EigeneWidgets`, Signatur `NotSigned`. Es liegt lokal in
+`artifacts\store` (gitignoriert, nicht im Repository). Die Identität aus
+`store.config.json` ist mit `6872d42` committet und für den Tag-Workflow
+wirksam.
 
 ## Store-Einreichungen
 
@@ -263,6 +264,7 @@ committet; der Tag-Workflow sieht sie erst nach dem Push.
 | 2026-12-04 | Release 1.3.0 mit GPU-Auslastung und Update-Fehlerfällen veröffentlicht; Einreichungsversion ist 1.3.0.0. |
 | 2026-12-04 | Produkt „Eigene Widgets“ im Partner Center reserviert (Store-ID `9MXZ7T3CXJ60`), Identität in `store.config.json` eingetragen; `Build.ps1 -Store -Check` grün. |
 | 2026-12-04 | Store-Paket 1.3.0.0 aus `40f4a51` gebaut (114,9 MB, SHA256 `d5d585b1…`) und mit `Verify-Appx.ps1` ohne `-TestIdentity` geprüft; liegt in `artifacts\store`. |
+| 2026-12-04 | Identität, Store-ID und aktualisierte Store-Dokumentation mit `6872d42` committet und gepusht; der Tag-Workflow sieht die Identität jetzt. |
 
 ## Was ist neu
 
@@ -443,7 +445,7 @@ Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
 | Punkt | Blockiert die Einreichung | Erledigt von |
 | --- | --- | --- |
 | Partner-Center-Konto und Produktname | nein | erledigt (reserviert 2026-12-04; Einreichung bis 2027-03-04, sonst verfällt der Name) |
-| `store.config.json` mit Identität, Anzeigename, Store-ID | nein | lokal eingetragen (Store-ID `9MXZ7T3CXJ60`); Commit/Push ausstehend |
+| `store.config.json` mit Identität, Anzeigename, Store-ID | nein | erledigt (Store-ID `9MXZ7T3CXJ60`; mit `6872d42` committet) |
 | Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | ja | du (installierte App) |
 | Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
 | Freigabe `runFullTrust` | ja (Zertifizierung) | du (Submission options) |
