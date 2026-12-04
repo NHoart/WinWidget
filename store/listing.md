@@ -81,6 +81,9 @@ Ereignisgesteuerte Medienaktualisierung statt Sekunden-Polling
 Systemwerte nur bei sichtbarem Desktop, sonst pausiert der Timer
 Keine Konten, keine Cloud, keine Telemetrie, keine Werbung
 GPU-Auslastung (mittlere Größe) mit belegtem Grafikspeicher
+Stiftsymbol: CPU, RAM, GPU und Akku einzeln ein- und ausblenden; Board und Desktop-Host merken sich ihre Auswahl getrennt
+Randlos ohne Taskleisten- und Alt-Tab-Eintrag; Klicks bedienen die Widgets ohne Fokuswechsel
+Sauberer Leerzustand „Keine Wiedergabe“, wenn kein Player läuft
 
 ## Keywords (max. 7, je max. 30 Zeichen)
 
