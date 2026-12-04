@@ -2,31 +2,102 @@
 
 Status: **Produkt reserviert, Entwurf angelegt, nicht eingereicht.** Identität und
 Store-ID stehen in `store/store.config.json`, der Store-Build-Check ist grün
-(Commit `6872d42`). Submission 1 (`1152921505702597734`) enthält das
-hochgeladene, validierte Store-Paket 1.3.0.0; die sechs Store-Screenshots
-liegen lokal vor und sind geprüft, der Upload in Partner Center ist nicht lokal
-verifiziert; die deutsche Beschreibung. Preise und Verfügbarkeit, Eigenschaften,
+(Commit `2713d70`). Submission 1 (`1152921505702597734`) enthält noch das
+hochgeladene, validierte Store-Paket aus `40f4a51` (SHA256 `d5d585b1…`);
+der neue lokale Build aus `2713d70` (SHA256 `1af08248…`) ist mit
+`Verify-Appx.ps1` und WACK geprüft (Overall `PASS`), aber **noch nicht
+hochgeladen**. Die sechs Store-Screenshots liegen lokal vor und sind geprüft;
+der Upload in Partner Center ist nicht lokal verifiziert. Die deutsche
+Beschreibung ist im Entwurf hinterlegt. Preise und Verfügbarkeit, Eigenschaften,
 Altersfreigabe und Submission Options sind im Entwurf vollständig ausgefüllt;
-„Zur Zertifizierung übermitteln“ wurde nicht ausgelöst. Die
-Namensreservierung verfällt am
-**4. März 2027**, wenn das Produkt bis dahin nicht eingereicht ist.
+„Zur Zertifizierung übermitteln“ wurde nicht ausgelöst. Die Namensreservierung
+verfällt am **4. März 2027**, wenn das Produkt bis dahin nicht eingereicht ist.
+
+Die Partner-Center-Angaben in diesem Dokument (Upload, `Validated`, Screenshots,
+Listing-Felder) sind der dokumentierte Entwurfsstand; sie wurden in diesem Lauf
+nicht gegen Partner Center geprüft.
 
 | | |
 | --- | --- |
 | Paketversion | 1.3.0.0 |
 | Store-ID | `9MXZ7T3CXJ60` |
 | Store-Paket | `artifacts\store\CustomWidgets-<Version>.appx` (unsigniert) |
-| Gebautes Paket | `artifacts\store\CustomWidgets-1.3.0.0.appx` (114,9 MB, SHA256 `d5d585b1…`) |
-| Einreichung | Submission 1 (`1152921505702597734`), Entwurf, nicht übermittelt |
+| Gebautes Paket | `artifacts\store\CustomWidgets-1.3.0.0.appx` (114,9 MB, SHA256 `1af08248…`, Code `2713d70`) |
+| Einreichung | Submission 1 (`1152921505702597734`), Entwurf; enthält Paket aus `40f4a51` (SHA256 `d5d585b1…`), nicht übermittelt |
+| WACK | `artifacts\wack\WACK-1.3.0.0-store-2713d70.xml`: Overall `PASS`, DPI `PASS`; optionale FAILs #58/#88; XML-SHA256 `08543414…` |
 | Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive, Checker grün; Upload in Partner Center nicht lokal verifiziert |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
 | Sprachen | `de-DE` (Paket und Listing) |
-| Architektur | x64, Windows 11 ab Build 22621 |
+| Architektur | x64 (bewusst; kein ARM64-Paket in 1.3.0), Windows 11 ab Build 22621 |
 | Signatur | keine lokale Signatur, der Store signiert das Paket |
 | Startmenü | Eintrag vorhanden (kein `AppListEntry="none"`) |
 | Workflow | [`.github/workflows/windows-store.yml`](../.github/workflows/windows-store.yml) |
 | Release Notes | [`.github/windows-release-notes.md`](../.github/windows-release-notes.md) |
+
+## Architektur: x64-only in 1.3.0
+
+**Entscheidung (2026-12-04):** Version 1.3.0 wird ausschließlich als
+x64-Paket ausgeliefert. Ein zusätzliches ARM64-Paket wird für diese Version
+nicht gebaut. **x64-only wird damit für 1.3.0 bewusst akzeptiert; ARM64 ist
+nicht zugesagt.** Für die x64-Freigabe ist kein ARM64-Paket nötig. Ein
+ARM64-Paket wäre für native ARM64-Unterstützung und eine belastbare
+ARM64-Store-Zusage nötig, nicht für die x64-Freigabe.
+
+**Warum:**
+
+- Microsoft empfiehlt für Widget-Provider ausdrücklich explizite
+  Architekturen statt AnyCPU und nennt x64 und ARM64 als Beispiele
+  ([Widget-Provider-Leitfaden](https://learn.microsoft.com/windows/apps/develop/widgets/create-widget-with-copilot)).
+  x64 ist damit eine gültige, dokumentierte Provider-Architektur.
+- Das im Store-Entwurf liegende 1.3.0-Paket ist als x64 gebaut, mit
+  `Verify-Appx.ps1` geprüft und im Entwurf validiert. Der neue lokale Build aus
+  `2713d70` ist ebenfalls x64 und geprüft, aber noch nicht hochgeladen. Eine
+  zusätzliche Architektur wäre eine neue Paket- und Zertifizierungsrunde,
+  keine bloße Änderung am vorhandenen Paket.
+- Für mehrere Architekturen braucht der Store ein Paket je Architektur oder
+  ein `.msixbundle`; ein einzelnes Paket deckt genau eine Architektur ab
+  ([Paketanforderungen](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/app-package-requirements)).
+- Es gibt derzeit keinen ARM64-Build- und Testpfad und kein ARM64-Testgerät.
+  Windows 11 ARM64 kann x64-Apps zwar über Prism emulieren
+  ([Windows App SDK Deployment](https://learn.microsoft.com/windows/apps/package-and-deploy/deploy-overview)),
+  aber die COM-Aktivierung dieses Widget-Providers und der x64-Sideload auf
+  ARM64 sind nicht verifiziert. Ein ungetestetes ARM64-Paket wäre kein
+  besserer Zustand als eine klar dokumentierte x64-Grenze.
+- Der Store ist laut Microsoft auf die zur Gerätearchitektur passende
+  Paketarchitektur ausgelegt („delivers only the matching architecture“).
+  Ohne ARM64-Paket gibt es keine ARM64-Store-Zusage; ob der Store das
+  x64-only-Paket auf ARM64 ausliefert, ist **nicht verifiziert**. Eine
+  belastbare Zusage gäbe es nur mit einem ARM64-Paket oder einem
+  `.msixbundle`.
+
+**Folgen:**
+
+- Unterstützt und getestet ist **Windows 11 x64, Build 22621 oder neuer**.
+- ARM64 ist in 1.3.0 **nicht zugesagt**: Es gibt kein ARM64-Paket und keine
+  garantierte ARM64-Store-Auslieferung. Damit wird bewusst in Kauf genommen,
+  dass ARM64-Nutzer die Store-Fassung von 1.3.0 möglicherweise nicht erhalten.
+  Auf ARM64 kann die x64-Fassung per Sideload unter Emulation laufen; für
+  diese Version ist das weder getestet noch unterstützt.
+- Das Store-Listing nennt entsprechend einen x64-Prozessor; an der
+  Einreichung oder am Paket 1.3.0.0 ändert diese Entscheidung nichts.
+
+**Wann neu bewerten:** Für 1.4 oder später, sobald ein ARM64-Testgerät oder
+eine belastbare ARM64-Testumgebung verfügbar ist oder Store-Daten bzw.
+Nutzeranfragen ARM64-Nachfrage belegen. Die Umsetzung wäre mehr als ein
+weiterer `dotnet publish`:
+
+1. `Platforms` und `RuntimeIdentifiers` um `ARM64`/`win-arm64` erweitern und
+   `Build.ps1` architekturparametrisieren; `Package.appxmanifest` bekommt
+   `ProcessorArchitecture="arm64"` bzw. wird für ein Bundle erzeugt.
+2. Ein x64- und ein ARM64-Paket bauen und als `.msixbundle` bündeln oder
+   getrennt einreichen; `Verify-Appx.ps1` und `Verify-Msix.ps1` auf beide
+   Architekturen erweitern.
+3. CI, Store-Anforderungen und den Sideloading-Updater anpassen: Der Updater
+   akzeptiert derzeit nur `x64`/`neutral` und muss die passende Architektur
+   wählen.
+4. Widget-Aktivierung, Desktop-Host und Update-Pfad auf einem echten
+   ARM64-Gerät testen; erst danach ARM64 im Listing als unterstützt ausweisen.
 
 ## So unterscheidet sich die Store-Fassung
 
@@ -249,12 +320,22 @@ Die Store-Fassung lässt sich ohne lokale Testsigatur nicht installieren, weil
 sie unsigniert ist. Geprüft sind Manifest, Identität, Sprachen und das Fehlen
 von Updater und Banner; die Oberfläche entspricht der Sideload-Fassung.
 
-Das Store-Paket 1.3.0.0 wurde am 4. Dezember 2026 aus dem Code von `40f4a51`
-und der Identität aus `6872d42` gebaut
-und mit `Verify-Appx.ps1` ohne `-TestIdentity` geprüft: 114,9 MB, SHA256
-`d5d585b14d1c7e23afdfd9f9e940750ad2240ef3e7f4947009224e1f387ab7e4`,
-Identität `NhoartApps.EigeneWidgets`, Signatur `NotSigned`. Es liegt lokal in
-`artifacts\store` (gitignoriert, nicht im Repository). Die Identität aus
+Der aktuelle lokale Store-Build 1.3.0.0 wurde am 4. Dezember 2026 aus dem Code
+von `2713d70` und der Identität aus `6872d42` gebaut und mit
+`Verify-Appx.ps1` ohne `-TestIdentity` geprüft: 114,9 MB, SHA256
+`1af0824890314b83269bc336e05f00d527271a3da0dd68244da89ff75efc1605`,
+Identität `NhoartApps.EigeneWidgets`, Signatur `NotSigned`. Der WACK-Lauf
+`artifacts\wack\WACK-1.3.0.0-store-2713d70.xml` ist Overall `PASS` (22 PASS,
+DPI `PASS`; die zwei optionalen FAILs #58/#88 bleiben bestehen; Report-SHA256
+`0854341468c91f4b4086783e27eccefe4bca51aa96d19ceaa2821eacf8df08b1`). Der Lauf
+ist mit `appcert.exe reset` und
+`appcert.exe test -appxpackagepath <Paket> -reportoutputpath <Report>` in einer
+erhöhten Sitzung reproduzierbar. WACK ist eine statische
+Zertifizierungsprüfung, kein Installations- oder Laufzeittest; der Test auf
+einem sauberen Gerät/VM bleibt offen. Das Paket liegt lokal in
+`artifacts\store` (gitignoriert, nicht im Repository).
+Der in Submission 1 hochgeladene und validierte Stand ist noch der ältere Build
+aus `40f4a51` (SHA256 `d5d585b1…`); er wurde nicht ersetzt. Die Identität aus
 `store.config.json` ist mit `6872d42` committet und für den Tag-Workflow
 wirksam.
 
@@ -265,6 +346,10 @@ wirksam.
 | 1.2.9.0 | — | Testpaket 1.2.9.0 (114,9 MB, SHA256 2266c72b…), verifiziert und gelöscht, nicht eingereicht | 2026-12-04 | nur Test |
 | 1.3.0.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, hochgeladen und `Validated`; sechs Screenshots lokal geprüft, Partner-Center-Upload nicht lokal verifiziert; Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright und vier Mindest-Systemanforderungen gespeichert | 2026-12-04 | Entwurf, nicht übermittelt |
 
+Der lokale Build aus `2713d70` (SHA256 `1af08248…`) ist noch nicht in
+Submission 1 hochgeladen; die Zeile oben beschreibt weiterhin den eingereichten
+Stand `40f4a51`.
+
 ## Deutsch: gespeicherte Listing-Felder
 
 Stand: Submission 1 (`1152921505702597734`), 4. Dezember 2026, **Entwurf**
@@ -272,7 +357,7 @@ Stand: Submission 1 (`1152921505702597734`), 4. Dezember 2026, **Entwurf**
 
 | Feld | Stand |
 | --- | --- |
-| Kurzbeschreibung | gespeichert (244 Zeichen) |
+| Kurzbeschreibung | im Entwurf gespeichert (244 Zeichen); `store/listing.md` hat aktuell dieselbe Länge (244 Zeichen) – Text vor Übermittlung abgleichen |
 | Produktfeatures | alle 20 gespeichert |
 | Keywords | alle 7 gespeichert |
 | Copyright | gespeichert |
@@ -311,6 +396,8 @@ Die vier gespeicherten Mindest-Systemanforderungen:
 | 2026-12-04 | Identität und Store-ID mit `6872d42` committet und gepusht; die Dokumentation wurde anschließend nachgezogen. Der Tag-Workflow sieht die Identität jetzt. |
 | 2026-12-04 | Submission 1 im Partner Center angelegt: Paket 1.3.0.0 hochgeladen und validiert, sechs Screenshots und die deutsche Beschreibung gespeichert (Partner-Center-Stand, nicht lokal verifiziert); Entwurf, nicht übermittelt. |
 | 2026-12-04 | Optionale Listing-Felder im Entwurf gespeichert: Kurzbeschreibung, 20 Produktfeatures, 7 Keywords, Copyright und vier Mindest-Systemanforderungen; übrige optionale Felder bewusst leer; nichts eingereicht. |
+| 2026-12-04 | Architektur für 1.3.0 bewusst auf x64 festgelegt: kein zusätzliches ARM64-Paket, ARM64 nicht zugesagt; Kriterien und Umsetzung für eine spätere ARM64-Version dokumentiert. Nichts eingereicht. |
+| 2026-12-04 | Store-Paket 1.3.0.0 aus `2713d70` neu gebaut, mit `Verify-Appx.ps1` geprüft und WACK Overall `PASS`; neuer lokaler Build noch nicht hochgeladen. |
 
 ## Was ist neu
 
@@ -497,8 +584,9 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 | Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
 | Freigabe `runFullTrust` | ja (Zertifizierung) | erledigt (Begründung im Entwurf; Freigabe erfolgt mit der Zertifizierung) |
 | Freigabe `globalMediaControl` | nein (allgemeine Capability) | — |
-| Store-Paket bauen | nein | erledigt (Code `40f4a51`, Identität `6872d42`, `Verify-Appx.ps1` grün) |
-| Windows App Certification Kit | empfohlen, nicht blockierend | du (Windows SDK) |
+| Store-Paket bauen | nein | erledigt (Code `2713d70`, Identität `6872d42`, `Verify-Appx.ps1` grün) |
+| Neuen Store-Build in Partner Center hochladen und validieren | ja (für den aktuellen Stand) | offen; Submission 1 enthält noch den Build aus `40f4a51` |
+| Windows App Certification Kit | empfohlen, nicht blockierend | erledigt für den lokalen Build `2713d70`: Overall `PASS`, DPI `PASS`; optionale FAILs #58/#88 (siehe `artifacts\wack\WACK-1.3.0.0-store-2713d70.xml`) |
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | du |
 | Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung, Kurzbeschreibung, sechs Screenshots lokal geprüft (Upload in Partner Center nicht lokal verifiziert), Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen gespeichert; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
 
@@ -507,10 +595,17 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 - [x] Datenschutz- und Support-URL gepusht und ohne Anmeldung erreichbar.
 - [x] Partner-Center-Identität in `store.config.json`, `-Store -Check` ohne
       Platzhalter läuft durch.
-- [x] Store-Paket gebaut und `Verify-Appx.ps1` ohne `-TestIdentity` geprüft.
+- [x] Store-Paket aus `2713d70` gebaut und `Verify-Appx.ps1` ohne `-TestIdentity`
+      geprüft.
+- [x] WACK für den lokalen Build `2713d70` ausgeführt: Overall `PASS`, DPI `PASS`;
+      optionale FAILs #58/#88.
 - [x] `Bump-Version.ps1 -Check` und `Check-ReleaseNotes.ps1` laufen durch.
 - [x] `CheckStoreScreenshots.ps1` läuft durch (ggf. mit `-SkipLockScreen`).
-- [x] Paket 1.3.0.0 hochgeladen und `Validated`; kein altes Paket vorhanden.
+- [x] Bisheriges Paket 1.3.0.0 aus `40f4a51` hochgeladen und `Validated`.
+- [ ] Neuen Build aus `2713d70` (SHA256 `1af08248…`) in Partner Center hochladen
+      und validieren. Partner Center lehnt ein Paket mit gleicher Version und
+      anderem Inhalt ab; der Upload braucht deshalb eine höhere Version mit
+      neuem Build.
 - [x] Unter „Sprachen, die in Paketen unterstützt werden“ steht `de-DE`.
 - [x] Beschreibung und sechs Screenshots lokal geprüft; Partner-Center-Upload nicht lokal verifiziert.
 - [x] Preise/Verfügbarkeit (kostenlos, alle 240 Märkte), Eigenschaften
