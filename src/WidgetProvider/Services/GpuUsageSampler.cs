@@ -24,7 +24,6 @@ internal readonly record struct GpuSample(
 /// </summary>
 internal sealed class GpuUsageSampler : IDisposable
 {
-    private const uint ErrorSuccess = 0;
     private const string EngineTypeMarker = "_engtype_";
 
     // English counter paths: PdhAddEnglishCounter maps them on localized
@@ -33,12 +32,10 @@ internal sealed class GpuUsageSampler : IDisposable
     private const string AdapterMemoryCounterPath = @"\GPU Adapter Memory(*)\Dedicated Usage";
 
     private readonly object _gate = new();
-    private readonly PdhQuery _pdh = new();
+    private readonly PdhCounterSession _session = new("GPU utilization counter");
 
     private IntPtr _engineCounter;
     private IntPtr _memoryCounter;
-    private DateTime _nextInitializationAttemptUtc = DateTime.MinValue;
-    private bool _initializationFailureLogged;
     private bool _disposed;
 
     /// <summary>First collect: primes the rate counters before the sample window.</summary>
@@ -54,7 +51,7 @@ internal sealed class GpuUsageSampler : IDisposable
             try
             {
                 EnsureInitialized();
-                _pdh.Collect();
+                _session.Collect();
             }
             catch (Exception ex)
             {
@@ -76,12 +73,12 @@ internal sealed class GpuUsageSampler : IDisposable
             try
             {
                 EnsureInitialized();
-                if (!_pdh.IsOpen)
+                if (!_session.IsOpen)
                 {
                     return GpuSample.Unavailable;
                 }
 
-                if (!_pdh.Collect())
+                if (!_session.Collect())
                 {
                     // The counters exist, so the tile stays visible with a dash;
                     // the next sample usually recovers.
@@ -129,7 +126,7 @@ internal sealed class GpuUsageSampler : IDisposable
             catch (Exception ex)
             {
                 Log.Warn($"GPU sampling failed: {ex.GetType().Name}: {ex.Message}");
-                return new GpuSample(_pdh.IsOpen, null, null);
+                return new GpuSample(_session.IsOpen, null, null);
             }
         }
     }
@@ -144,7 +141,7 @@ internal sealed class GpuUsageSampler : IDisposable
             }
 
             _disposed = true;
-            _pdh.Dispose();
+            _session.Dispose();
             _engineCounter = IntPtr.Zero;
             _memoryCounter = IntPtr.Zero;
         }
@@ -157,58 +154,32 @@ internal sealed class GpuUsageSampler : IDisposable
     /// </summary>
     private void EnsureInitialized()
     {
-        if (_disposed || _pdh.IsOpen || DateTime.UtcNow < _nextInitializationAttemptUtc)
+        _session.TryInitialize(query =>
         {
-            return;
-        }
+            uint status = query.AddEnglishCounter(EngineCounterPath, out IntPtr engine);
+            if (status != PdhQuery.Success)
+            {
+                return status;
+            }
 
-        uint status = _pdh.Open();
-        if (status != ErrorSuccess)
-        {
-            LogInitializationFailure($"PdhOpenQuery 0x{status:X8}");
-            return;
-        }
+            _engineCounter = engine;
 
-        status = _pdh.AddEnglishCounter(EngineCounterPath, out IntPtr engineCounter);
-        if (status != ErrorSuccess)
-        {
-            LogInitializationFailure($"PdhAddEnglishCounter 0x{status:X8}");
-            _pdh.Close();
-            return;
-        }
+            // The memory counter is optional: without it the tile still shows
+            // the load, only the VRAM detail line is missing.
+            status = query.AddEnglishCounter(AdapterMemoryCounterPath, out IntPtr memory);
+            if (status == PdhQuery.Success)
+            {
+                _memoryCounter = memory;
+            }
+            else
+            {
+                Log.Info(
+                    "GPU memory counter is unavailable " +
+                    $"(0x{status:X8}); the GPU tile shows the load without memory.");
+            }
 
-        _engineCounter = engineCounter;
-        _nextInitializationAttemptUtc = DateTime.MinValue;
-        _initializationFailureLogged = false;
-
-        status = _pdh.AddEnglishCounter(AdapterMemoryCounterPath, out IntPtr memoryCounter);
-        if (status == ErrorSuccess)
-        {
-            _memoryCounter = memoryCounter;
-        }
-        else
-        {
-            Log.Info(
-                "GPU memory counter is unavailable " +
-                $"(0x{status:X8}); the GPU tile shows the load without memory.");
-        }
-    }
-
-    /// <summary>
-    /// Keeps a failed open from flooding the log while still retrying later; the
-    /// first failure is the one that explains the missing tile.
-    /// </summary>
-    private void LogInitializationFailure(string detail)
-    {
-        _nextInitializationAttemptUtc = DateTime.UtcNow.AddMinutes(5);
-
-        if (_initializationFailureLogged)
-        {
-            return;
-        }
-
-        _initializationFailureLogged = true;
-        Log.Warn($"GPU utilization counter is unavailable ({detail}); retrying in five minutes.");
+            return PdhQuery.Success;
+        });
     }
 
     /// <summary>
@@ -219,7 +190,7 @@ internal sealed class GpuUsageSampler : IDisposable
     {
         var adapters = new Dictionary<string, Dictionary<string, double>>(StringComparer.OrdinalIgnoreCase);
 
-        foreach ((string instance, double value) in _pdh.Read(_engineCounter))
+        foreach ((string instance, double value) in _session.Read(_engineCounter))
         {
             string? adapter = AdapterKey(instance);
             if (adapter is null)
@@ -245,7 +216,7 @@ internal sealed class GpuUsageSampler : IDisposable
     {
         var memory = new Dictionary<string, ulong>(StringComparer.OrdinalIgnoreCase);
 
-        foreach ((string instance, double value) in _pdh.Read(_memoryCounter))
+        foreach ((string instance, double value) in _session.Read(_memoryCounter))
         {
             string? adapter = AdapterKey(instance);
             if (adapter is null || value <= 0)

@@ -22,8 +22,6 @@ internal readonly record struct TemperatureSample(bool Available, double? Celsiu
 /// </summary>
 internal sealed class TemperatureSampler : IDisposable
 {
-    private const uint ErrorSuccess = 0;
-
     // English counter paths: PdhAddEnglishCounter maps them on localized
     // Windows versions, where the counter set and counter names are translated.
     private const string HighPrecisionCounterPath =
@@ -35,13 +33,11 @@ internal sealed class TemperatureSampler : IDisposable
     private const double MaxPlausibleCelsius = 125.0;
 
     private readonly object _gate = new();
-    private readonly PdhQuery _pdh = new();
+    private readonly PdhCounterSession _session = new("Thermal zone counter");
 
     private IntPtr _highPrecisionCounter;
     private IntPtr _plainCounter;
     private bool _hasReading;
-    private DateTime _nextInitializationAttemptUtc = DateTime.MinValue;
-    private bool _initializationFailureLogged;
     private bool _disposed;
 
     public TemperatureSample Sample()
@@ -56,24 +52,24 @@ internal sealed class TemperatureSampler : IDisposable
             try
             {
                 EnsureInitialized();
-                if (!_pdh.IsOpen)
+                if (!_session.IsOpen)
                 {
                     return new TemperatureSample(_hasReading, null);
                 }
 
-                if (!_pdh.Collect())
+                if (!_session.Collect())
                 {
                     // Keep a tile that has shown a value before, with a dash;
                     // the next sample usually recovers.
                     return new TemperatureSample(_hasReading, null);
                 }
 
-                List<(string Instance, double Value)> values = _pdh.Read(_highPrecisionCounter);
+                List<(string Instance, double Value)> values = _session.Read(_highPrecisionCounter);
                 if (values.Count == 0)
                 {
                     // Older builds only expose the plain counter; it has the
                     // same unit and one decimal less.
-                    values = _pdh.Read(_plainCounter);
+                    values = _session.Read(_plainCounter);
                 }
 
                 if (values.Count == 0)
@@ -123,7 +119,7 @@ internal sealed class TemperatureSampler : IDisposable
             }
 
             _disposed = true;
-            _pdh.Dispose();
+            _session.Dispose();
             _highPrecisionCounter = IntPtr.Zero;
             _plainCounter = IntPtr.Zero;
         }
@@ -136,57 +132,32 @@ internal sealed class TemperatureSampler : IDisposable
     /// </summary>
     private void EnsureInitialized()
     {
-        if (_disposed || _pdh.IsOpen || DateTime.UtcNow < _nextInitializationAttemptUtc)
+        PdhInitialization result = _session.TryInitialize(
+            query =>
+            {
+                uint status = query.AddEnglishCounter(HighPrecisionCounterPath, out IntPtr highPrecision);
+                if (status == PdhQuery.Success)
+                {
+                    _highPrecisionCounter = highPrecision;
+                }
+
+                status = query.AddEnglishCounter(CounterPath, out IntPtr plain);
+                if (status == PdhQuery.Success)
+                {
+                    _plainCounter = plain;
+                }
+
+                // Either counter is enough; the plain one only has one decimal
+                // less. Both failing closes the query for a later retry.
+                return _highPrecisionCounter == IntPtr.Zero && _plainCounter == IntPtr.Zero
+                    ? status
+                    : PdhQuery.Success;
+            });
+
+        if (result == PdhInitialization.Opened)
         {
-            return;
+            Log.Info("Thermal zone counters opened.");
         }
-
-        uint status = _pdh.Open();
-        if (status != ErrorSuccess)
-        {
-            LogInitializationFailure($"PdhOpenQuery 0x{status:X8}");
-            return;
-        }
-
-        status = _pdh.AddEnglishCounter(HighPrecisionCounterPath, out IntPtr highPrecision);
-        if (status == ErrorSuccess)
-        {
-            _highPrecisionCounter = highPrecision;
-        }
-
-        status = _pdh.AddEnglishCounter(CounterPath, out IntPtr plain);
-        if (status == ErrorSuccess)
-        {
-            _plainCounter = plain;
-        }
-
-        if (_highPrecisionCounter == IntPtr.Zero && _plainCounter == IntPtr.Zero)
-        {
-            LogInitializationFailure($"PdhAddEnglishCounter 0x{status:X8}");
-            _pdh.Close();
-            return;
-        }
-
-        _nextInitializationAttemptUtc = DateTime.MinValue;
-        _initializationFailureLogged = false;
-        Log.Info("Thermal zone counters opened.");
-    }
-
-    /// <summary>
-    /// Keeps a failed open from flooding the log while still retrying later;
-    /// the first failure is the one that explains the missing tile.
-    /// </summary>
-    private void LogInitializationFailure(string detail)
-    {
-        _nextInitializationAttemptUtc = DateTime.UtcNow.AddMinutes(5);
-
-        if (_initializationFailureLogged)
-        {
-            return;
-        }
-
-        _initializationFailureLogged = true;
-        Log.Warn($"Thermal zone counter is unavailable ({detail}); retrying in five minutes.");
     }
 
     /// <summary>

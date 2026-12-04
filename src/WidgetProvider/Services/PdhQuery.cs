@@ -4,14 +4,14 @@ namespace CustomWidgets.WidgetProvider.Services;
 
 /// <summary>
 /// One PDH query with wildcard counters, shared by the GPU and temperature
-/// samplers. It owns the native handles; a sampler keeps its counter handle and
-/// decides when an open attempt is retried. Counter handles belong to the
-/// query, so they become invalid after <see cref="Close"/> and
+/// samplers. It owns the native handles; <see cref="PdhCounterSession"/> adds
+/// the five-minute retry policy both samplers use. Counter handles belong to
+/// the query, so they become invalid after <see cref="Close"/> and
 /// <see cref="Dispose"/>.
 /// </summary>
 internal sealed class PdhQuery : IDisposable
 {
-    private const uint ErrorSuccess = 0;
+    internal const uint Success = 0;
     private const uint PdhMoreData = 0x800007D2;
     private const uint PdhInvalidHandle = 0xC0000BBC;
     private const uint PdhFormatDouble = 0x00000200;
@@ -32,11 +32,11 @@ internal sealed class PdhQuery : IDisposable
 
         if (_query != IntPtr.Zero)
         {
-            return ErrorSuccess;
+            return Success;
         }
 
         uint status = PdhOpenQuery(null, UIntPtr.Zero, out IntPtr query);
-        if (status != ErrorSuccess)
+        if (status != Success)
         {
             return status;
         }
@@ -47,7 +47,7 @@ internal sealed class PdhQuery : IDisposable
         }
 
         _query = query;
-        return ErrorSuccess;
+        return Success;
     }
 
     /// <summary>
@@ -64,7 +64,7 @@ internal sealed class PdhQuery : IDisposable
         }
 
         uint status = PdhAddEnglishCounter(_query, path, UIntPtr.Zero, out IntPtr handle);
-        if (status != ErrorSuccess)
+        if (status != Success)
         {
             return status;
         }
@@ -75,12 +75,12 @@ internal sealed class PdhQuery : IDisposable
         }
 
         counter = handle;
-        return ErrorSuccess;
+        return Success;
     }
 
     /// <summary>Collects a new sample; rate counters need two collects for a value.</summary>
     public bool Collect() =>
-        !_disposed && _query != IntPtr.Zero && PdhCollectQueryData(_query) == ErrorSuccess;
+        !_disposed && _query != IntPtr.Zero && PdhCollectQueryData(_query) == Success;
 
     /// <summary>
     /// Reads every instance of a wildcard counter. The first call only reports
@@ -128,7 +128,7 @@ internal sealed class PdhQuery : IDisposable
                 }
             }
 
-            if (status != ErrorSuccess)
+            if (status != Success)
             {
                 return values;
             }
@@ -222,4 +222,113 @@ internal sealed class PdhQuery : IDisposable
 
     [DllImport("pdh.dll")]
     private static extern uint PdhCloseQuery(IntPtr query);
+}
+
+/// <summary>Outcome of an initialization attempt on a <see cref="PdhCounterSession"/>.</summary>
+internal enum PdhInitialization
+{
+    /// <summary>The query is not open: a retry is scheduled, or the session is disposed.</summary>
+    Unavailable,
+
+    /// <summary>The query was already open; no attempt was made.</summary>
+    AlreadyOpen,
+
+    /// <summary>This call opened the query and added the counters.</summary>
+    Opened
+}
+
+/// <summary>
+/// A <see cref="PdhQuery"/> plus the retry policy the samplers share: a failed
+/// open is retried after five minutes, the first failure is logged once, and a
+/// failed collect leaves the query open for the next sample. The caller keeps
+/// its counters and adds them through <see cref="TryInitialize"/>; they stay
+/// valid until the query is closed. Not thread-safe: the samplers call it under
+/// their own lock.
+/// </summary>
+internal sealed class PdhCounterSession : IDisposable
+{
+    private static readonly TimeSpan RetryDelay = TimeSpan.FromMinutes(5);
+
+    private readonly PdhQuery _query = new();
+    private readonly string _label;
+    private DateTime _nextAttemptUtc = DateTime.MinValue;
+    private bool _failureLogged;
+    private bool _disposed;
+
+    /// <param name="label">
+    /// Names the counter in the failure log, for example "GPU utilization
+    /// counter"; the message appends the PDH status and the retry delay.
+    /// </param>
+    public PdhCounterSession(string label) => _label = label;
+
+    public bool IsOpen => _query.IsOpen;
+
+    /// <summary>
+    /// Opens the query once and adds the counters through
+    /// <paramref name="addCounters"/>, which returns the PDH status of the step
+    /// that failed or <see cref="PdhQuery.Success"/>. A failed attempt is
+    /// retried after five minutes.
+    /// </summary>
+    public PdhInitialization TryInitialize(Func<PdhQuery, uint> addCounters)
+    {
+        if (_disposed || _query.IsOpen || DateTime.UtcNow < _nextAttemptUtc)
+        {
+            return _query.IsOpen
+                ? PdhInitialization.AlreadyOpen
+                : PdhInitialization.Unavailable;
+        }
+
+        uint status = _query.Open();
+        if (status != PdhQuery.Success)
+        {
+            LogFailure($"PdhOpenQuery 0x{status:X8}");
+            return PdhInitialization.Unavailable;
+        }
+
+        status = addCounters(_query);
+        if (status != PdhQuery.Success)
+        {
+            LogFailure($"PdhAddEnglishCounter 0x{status:X8}");
+            _query.Close();
+            return PdhInitialization.Unavailable;
+        }
+
+        _nextAttemptUtc = DateTime.MinValue;
+        _failureLogged = false;
+        return PdhInitialization.Opened;
+    }
+
+    /// <summary>Collects a new sample; rate counters need two collects for a value.</summary>
+    public bool Collect() => _query.Collect();
+
+    /// <summary>Reads every instance of a wildcard counter added to the query.</summary>
+    public List<(string Instance, double Value)> Read(IntPtr counter) => _query.Read(counter);
+
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        _query.Dispose();
+    }
+
+    /// <summary>
+    /// Keeps a failed open from flooding the log while still retrying later; the
+    /// first failure is the one that explains the missing tile.
+    /// </summary>
+    private void LogFailure(string detail)
+    {
+        _nextAttemptUtc = DateTime.UtcNow.Add(RetryDelay);
+
+        if (_failureLogged)
+        {
+            return;
+        }
+
+        _failureLogged = true;
+        Log.Warn($"{_label} is unavailable ({detail}); retrying in five minutes.");
+    }
 }
