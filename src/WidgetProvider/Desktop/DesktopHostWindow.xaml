@@ -238,6 +238,12 @@
             <Setter Property="Margin" Value="0,0,0,7" />
         </Style>
 
+        <!-- Fünf Wertspalten lassen rund 74 px je Wert; "100 %" und "100 °C"
+             bleiben nur in der kleineren Schrift einzeilig. -->
+        <Style x:Key="StatValueDense" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource StatValue}">
+            <Setter Property="FontSize" Value="21" />
+        </Style>
+
         <Style x:Key="StatDetail" TargetType="{x:Type TextBlock}">
             <Setter Property="FontSize" Value="9.5" />
             <Setter Property="Foreground" Value="{StaticResource TertiaryTextBrush}" />
@@ -752,6 +758,12 @@
                             <ProgressBar x:Name="GpuBar" Style="{StaticResource MetricBar}" Value="0" />
                             <TextBlock x:Name="GpuDetail" Style="{StaticResource StatDetail}" />
                         </StackPanel>
+                        <StackPanel x:Name="TemperatureStat" Margin="0,0,10,0">
+                            <TextBlock Text="TEMP" Style="{StaticResource StatLabel}" />
+                            <TextBlock x:Name="TemperatureValue" Text="–" Style="{StaticResource StatValue}" />
+                            <ProgressBar x:Name="TemperatureBar" Style="{StaticResource MetricBar}" Value="0" />
+                            <TextBlock x:Name="TemperatureDetail" Style="{StaticResource StatDetail}" />
+                        </StackPanel>
                         <StackPanel x:Name="BatteryStat">
                             <TextBlock Text="AKKU" Style="{StaticResource StatLabel}" />
                             <TextBlock x:Name="BatteryValue" Text="–" Style="{StaticResource StatValue}" />
@@ -764,7 +776,7 @@
                             Grid.Row="1"
                             Panel.ZIndex="2"
                             Margin="0,8,0,0"
-                            Padding="14,12"
+                            Padding="14,10"
                             Background="{StaticResource EditorBrush}"
                             BorderBrush="{StaticResource CardBorderBrush}"
                             BorderThickness="1"
@@ -779,12 +791,8 @@
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
-                            <TextBlock Text="ANGEZEIGTE WERTE"
-                                       Style="{StaticResource SectionLabel}"
-                                       Margin="0,0,0,8" />
-
                             <StackPanel Grid.Row="1" VerticalAlignment="Center">
-                                <Grid Margin="0,0,0,8"
+                                <Grid Margin="0,0,0,6"
                                       Background="Transparent"
                                       Cursor="Hand"
                                       Tag="Cpu"
@@ -815,7 +823,7 @@
                                                   ToolTip="CPU-Auslastung anzeigen" />
                                 </Grid>
 
-                                <Grid Margin="0,0,0,8"
+                                <Grid Margin="0,0,0,6"
                                       Background="Transparent"
                                       Cursor="Hand"
                                       Tag="Ram"
@@ -847,7 +855,7 @@
                                 </Grid>
 
                                 <Grid x:Name="GpuRow"
-                                      Margin="0,0,0,8"
+                                      Margin="0,0,0,6"
                                       Background="Transparent"
                                       Cursor="Hand"
                                       Tag="Gpu"
@@ -878,6 +886,40 @@
                                                   Unchecked="OnMetricToggleChanged"
                                                   AutomationProperties.Name="GPU-Auslastung anzeigen"
                                                   ToolTip="GPU-Auslastung anzeigen" />
+                                </Grid>
+
+                                <Grid x:Name="TemperatureRow"
+                                      Margin="0,0,0,6"
+                                      Background="Transparent"
+                                      Cursor="Hand"
+                                      Tag="Temperature"
+                                      MouseLeftButtonDown="OnMetricRowMouseDown">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock x:Name="TemperatureEditorLabel"
+                                                   Text="Temperatur"
+                                                   Style="{StaticResource EditorRowLabel}" />
+                                        <TextBlock x:Name="TemperatureEditorDetail"
+                                                   Text="ACPI-Thermalzone"
+                                                   Style="{StaticResource EditorRowDetail}" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="TemperatureToggleValue"
+                                               Grid.Column="1"
+                                               Text="–"
+                                               Style="{StaticResource EditorRowValue}" />
+                                    <ToggleButton x:Name="TemperatureToggle"
+                                                  Grid.Column="2"
+                                                  Style="{StaticResource SwitchToggle}"
+                                                  Margin="8,0,0,0"
+                                                  VerticalAlignment="Center"
+                                                  Checked="OnMetricToggleChanged"
+                                                  Unchecked="OnMetricToggleChanged"
+                                                  AutomationProperties.Name="Temperatur anzeigen"
+                                                  ToolTip="Temperatur anzeigen" />
                                 </Grid>
 
                                 <Grid x:Name="BatteryRow"
@@ -914,7 +956,7 @@
                                 </Grid>
                             </StackPanel>
 
-                            <Grid Grid.Row="2" Margin="0,10,0,0">
+                            <Grid Grid.Row="2" Margin="0,8,0,0">
                                 <Button x:Name="ShowAllButton"
                                         Style="{StaticResource TextLinkButton}"
                                         Content="Alle wieder einblenden"

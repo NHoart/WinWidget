@@ -19,6 +19,8 @@ internal sealed record SystemSnapshot(
     double? GpuPercent,
     ulong? GpuMemoryUsedBytes,
     bool HasGpu,
+    double? TemperatureCelsius,
+    bool HasTemperature,
     int? BatteryPercent,
     BatteryState Battery,
     int LogicalProcessors,
@@ -29,8 +31,9 @@ internal sealed record SystemSnapshot(
 }
 
 /// <summary>
-/// Samples CPU, RAM, GPU and battery only when a widget asks for new content. CPU
-/// and GPU need a short delta between two measurements; there is no background
+/// Samples CPU, RAM, GPU, temperature and battery only when a widget asks for new
+/// content. CPU and GPU need a short delta between two measurements; the thermal
+/// reading is a raw counter and needs a single collect. There is no background
 /// timer and no polling while the provider is idle.
 /// </summary>
 internal sealed class SystemMetricsService : IDisposable
@@ -41,6 +44,7 @@ internal sealed class SystemMetricsService : IDisposable
 
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly GpuUsageSampler _gpu = new();
+    private readonly TemperatureSampler _temperature = new();
 
     /// <summary>
     /// Reads only the power status, without the 500 ms CPU sample, so the desktop
@@ -89,6 +93,7 @@ internal sealed class SystemMetricsService : IDisposable
             }
 
             GpuSample gpu = _gpu.EndSample();
+            TemperatureSample temperature = _temperature.Sample();
             ReadMemory(out ulong usedBytes, out ulong totalBytes, out double? memoryPercent);
             ReadBattery(out int? batteryPercent, out BatteryState batteryState);
 
@@ -100,6 +105,8 @@ internal sealed class SystemMetricsService : IDisposable
                 gpu.UtilizationPercent,
                 gpu.DedicatedMemoryUsedBytes,
                 gpu.Available,
+                temperature.Celsius,
+                temperature.Available,
                 batteryPercent,
                 batteryState,
                 Environment.ProcessorCount,
@@ -111,7 +118,11 @@ internal sealed class SystemMetricsService : IDisposable
         }
     }
 
-    public void Dispose() => _gpu.Dispose();
+    public void Dispose()
+    {
+        _gpu.Dispose();
+        _temperature.Dispose();
+    }
 
     private static bool TryReadCpuTimes(out ulong idle, out ulong kernel, out ulong user)
     {

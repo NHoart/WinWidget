@@ -1,5 +1,3 @@
-using System.Runtime.InteropServices;
-
 namespace CustomWidgets.WidgetProvider.Services;
 
 /// <summary>
@@ -27,9 +25,6 @@ internal readonly record struct GpuSample(
 internal sealed class GpuUsageSampler : IDisposable
 {
     private const uint ErrorSuccess = 0;
-    private const uint PdhMoreData = 0x800007D2;
-    private const uint PdhFormatDouble = 0x00000200;
-    private const int MaxBufferAttempts = 4;
     private const string EngineTypeMarker = "_engtype_";
 
     // English counter paths: PdhAddEnglishCounter maps them on localized
@@ -38,8 +33,8 @@ internal sealed class GpuUsageSampler : IDisposable
     private const string AdapterMemoryCounterPath = @"\GPU Adapter Memory(*)\Dedicated Usage";
 
     private readonly object _gate = new();
+    private readonly PdhQuery _pdh = new();
 
-    private IntPtr _query;
     private IntPtr _engineCounter;
     private IntPtr _memoryCounter;
     private DateTime _nextInitializationAttemptUtc = DateTime.MinValue;
@@ -59,10 +54,7 @@ internal sealed class GpuUsageSampler : IDisposable
             try
             {
                 EnsureInitialized();
-                if (_query != IntPtr.Zero)
-                {
-                    PdhCollectQueryData(_query);
-                }
+                _pdh.Collect();
             }
             catch (Exception ex)
             {
@@ -84,12 +76,12 @@ internal sealed class GpuUsageSampler : IDisposable
             try
             {
                 EnsureInitialized();
-                if (_query == IntPtr.Zero)
+                if (!_pdh.IsOpen)
                 {
                     return GpuSample.Unavailable;
                 }
 
-                if (PdhCollectQueryData(_query) != ErrorSuccess)
+                if (!_pdh.Collect())
                 {
                     // The counters exist, so the tile stays visible with a dash;
                     // the next sample usually recovers.
@@ -137,7 +129,7 @@ internal sealed class GpuUsageSampler : IDisposable
             catch (Exception ex)
             {
                 Log.Warn($"GPU sampling failed: {ex.GetType().Name}: {ex.Message}");
-                return new GpuSample(_query != IntPtr.Zero, null, null);
+                return new GpuSample(_pdh.IsOpen, null, null);
             }
         }
     }
@@ -152,14 +144,9 @@ internal sealed class GpuUsageSampler : IDisposable
             }
 
             _disposed = true;
-
-            if (_query != IntPtr.Zero)
-            {
-                PdhCloseQuery(_query);
-                _query = IntPtr.Zero;
-                _engineCounter = IntPtr.Zero;
-                _memoryCounter = IntPtr.Zero;
-            }
+            _pdh.Dispose();
+            _engineCounter = IntPtr.Zero;
+            _memoryCounter = IntPtr.Zero;
         }
     }
 
@@ -170,26 +157,23 @@ internal sealed class GpuUsageSampler : IDisposable
     /// </summary>
     private void EnsureInitialized()
     {
-        if (_disposed || _query != IntPtr.Zero || DateTime.UtcNow < _nextInitializationAttemptUtc)
+        if (_disposed || _pdh.IsOpen || DateTime.UtcNow < _nextInitializationAttemptUtc)
         {
             return;
         }
 
-        uint status = PdhOpenQuery(null, UIntPtr.Zero, out IntPtr query);
-        if (status != ErrorSuccess || query == IntPtr.Zero)
+        uint status = _pdh.Open();
+        if (status != ErrorSuccess)
         {
             LogInitializationFailure($"PdhOpenQuery 0x{status:X8}");
             return;
         }
 
-        _query = query;
-
-        status = PdhAddEnglishCounter(query, EngineCounterPath, UIntPtr.Zero, out IntPtr engineCounter);
-        if (status != ErrorSuccess || engineCounter == IntPtr.Zero)
+        status = _pdh.AddEnglishCounter(EngineCounterPath, out IntPtr engineCounter);
+        if (status != ErrorSuccess)
         {
             LogInitializationFailure($"PdhAddEnglishCounter 0x{status:X8}");
-            PdhCloseQuery(query);
-            _query = IntPtr.Zero;
+            _pdh.Close();
             return;
         }
 
@@ -197,8 +181,8 @@ internal sealed class GpuUsageSampler : IDisposable
         _nextInitializationAttemptUtc = DateTime.MinValue;
         _initializationFailureLogged = false;
 
-        status = PdhAddEnglishCounter(query, AdapterMemoryCounterPath, UIntPtr.Zero, out IntPtr memoryCounter);
-        if (status == ErrorSuccess && memoryCounter != IntPtr.Zero)
+        status = _pdh.AddEnglishCounter(AdapterMemoryCounterPath, out IntPtr memoryCounter);
+        if (status == ErrorSuccess)
         {
             _memoryCounter = memoryCounter;
         }
@@ -235,7 +219,7 @@ internal sealed class GpuUsageSampler : IDisposable
     {
         var adapters = new Dictionary<string, Dictionary<string, double>>(StringComparer.OrdinalIgnoreCase);
 
-        foreach ((string instance, double value) in ReadCounter(_engineCounter))
+        foreach ((string instance, double value) in _pdh.Read(_engineCounter))
         {
             string? adapter = AdapterKey(instance);
             if (adapter is null)
@@ -261,7 +245,7 @@ internal sealed class GpuUsageSampler : IDisposable
     {
         var memory = new Dictionary<string, ulong>(StringComparer.OrdinalIgnoreCase);
 
-        foreach ((string instance, double value) in ReadCounter(_memoryCounter))
+        foreach ((string instance, double value) in _pdh.Read(_memoryCounter))
         {
             string? adapter = AdapterKey(instance);
             if (adapter is null || value <= 0)
@@ -274,86 +258,6 @@ internal sealed class GpuUsageSampler : IDisposable
         }
 
         return memory;
-    }
-
-    /// <summary>
-    /// Reads every instance of a wildcard counter. The first call only reports
-    /// the required buffer size; instances can appear between the two calls, so
-    /// the read is retried with the grown buffer.
-    /// </summary>
-    private static List<(string Instance, double Value)> ReadCounter(IntPtr counter)
-    {
-        var values = new List<(string Instance, double Value)>();
-        if (counter == IntPtr.Zero)
-        {
-            return values;
-        }
-
-        uint size = 0;
-        uint status = PdhGetFormattedCounterArray(
-            counter,
-            PdhFormatDouble,
-            ref size,
-            out uint count,
-            IntPtr.Zero);
-
-        if (status != PdhMoreData || size == 0)
-        {
-            return values;
-        }
-
-        IntPtr buffer = Marshal.AllocHGlobal((int)size);
-        try
-        {
-            status = PdhMoreData;
-            for (int attempt = 0; attempt < MaxBufferAttempts && status == PdhMoreData; attempt++)
-            {
-                status = PdhGetFormattedCounterArray(
-                    counter,
-                    PdhFormatDouble,
-                    ref size,
-                    out count,
-                    buffer);
-
-                if (status == PdhMoreData)
-                {
-                    Marshal.FreeHGlobal(buffer);
-                    buffer = Marshal.AllocHGlobal((int)size);
-                }
-            }
-
-            if (status != ErrorSuccess)
-            {
-                return values;
-            }
-
-            int itemSize = Marshal.SizeOf<PdhFormattedCounterItem>();
-            for (uint index = 0; index < count; index++)
-            {
-                var item = Marshal.PtrToStructure<PdhFormattedCounterItem>(
-                    IntPtr.Add(buffer, (int)index * itemSize));
-
-                // CStatus 0 and 1 are valid data; everything else (for example a
-                // process that just disappeared) is skipped. Zero is valid too:
-                // an idle GPU reports zero for every one of its engines.
-                if (item.Value.CStatus > 1 || item.Name == IntPtr.Zero)
-                {
-                    continue;
-                }
-
-                string? name = Marshal.PtrToStringUni(item.Name);
-                if (!string.IsNullOrEmpty(name))
-                {
-                    values.Add((name, item.Value.DoubleValue));
-                }
-            }
-        }
-        finally
-        {
-            Marshal.FreeHGlobal(buffer);
-        }
-
-        return values;
     }
 
     /// <summary>
@@ -400,41 +304,4 @@ internal sealed class GpuUsageSampler : IDisposable
         return value;
     }
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct PdhFormattedCounterValue
-    {
-        public uint CStatus;
-        public double DoubleValue;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct PdhFormattedCounterItem
-    {
-        public IntPtr Name;
-        public PdhFormattedCounterValue Value;
-    }
-
-    [DllImport("pdh.dll", CharSet = CharSet.Unicode)]
-    private static extern uint PdhOpenQuery(string? dataSource, UIntPtr userData, out IntPtr query);
-
-    [DllImport("pdh.dll", CharSet = CharSet.Unicode)]
-    private static extern uint PdhAddEnglishCounter(
-        IntPtr query,
-        string fullCounterPath,
-        UIntPtr userData,
-        out IntPtr counter);
-
-    [DllImport("pdh.dll")]
-    private static extern uint PdhCollectQueryData(IntPtr query);
-
-    [DllImport("pdh.dll", CharSet = CharSet.Unicode)]
-    private static extern uint PdhGetFormattedCounterArray(
-        IntPtr counter,
-        uint format,
-        ref uint bufferSize,
-        out uint itemCount,
-        IntPtr itemBuffer);
-
-    [DllImport("pdh.dll")]
-    private static extern uint PdhCloseQuery(IntPtr query);
 }

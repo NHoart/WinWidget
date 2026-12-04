@@ -5,7 +5,7 @@ Eine paketierte C#/.NET-10-App (WPF, Windows App SDK 2.6.4), die zwei eigene Wid
 | Widget | Größen | Inhalt |
 | --- | --- | --- |
 | **Jetzt läuft** | klein, mittel | Titel, Interpret, Album und Cover des systemweit laufenden Players über `GlobalSystemMediaTransportControlsSessionManager` |
-| **System** | klein, mittel | CPU-Auslastung, Arbeitsspeicher, Akku und in der mittleren Größe die GPU-Auslastung; Stift im Board und im Desktop-Host blendet die Werte ein/aus |
+| **System** | klein, mittel | CPU-Auslastung, Arbeitsspeicher, Akku, in der mittleren Größe die GPU-Auslastung und die Temperatur der ACPI-Thermalzone (in der kleinen Größe, wenn kein Akku vorhanden ist); Stift im Board und im Desktop-Host blendet die Werte ein/aus |
 
 Beide Widgets deklarieren ausdrücklich die **kleine** Größe. Damit sind sie für den Sperrbildschirm geeignet, sofern die installierte Windows-11-Version Sperrbildschirm-Widgets anbietet.
 
@@ -54,8 +54,10 @@ src/WidgetProvider/
     VolumeController.cs        Master-Lautstärke über Core Audio (WASAPI)
   Services/MediaAppLauncher.cs Öffnet die App der aktuellen Wiedergabe
   Services/MediaWatcher.cs     GSMTC-Ereignisse, Wiedergabebefehle, Cover
-  Services/SystemMetricsService.cs  CPU/RAM/GPU/Akku auf Anforderung
+  Services/SystemMetricsService.cs  CPU/RAM/GPU/Temperatur/Akku auf Anforderung
   Services/GpuUsageSampler.cs      GPU-Auslastung und Grafikspeicher über Leistungsindikatoren
+  Services/TemperatureSampler.cs   Temperatur der ACPI-Thermalzone über Leistungsindikatoren
+  Services/PdhQuery.cs             gemeinsame PDH-Abfrage für GPU und Temperatur
   Services/SystemWidgetPreferences.cs  Wertauswahl der Board-System-Karte (JSON)
   Services/UpdateService.cs    GitHub-Release-Prüfung, Download, MSIX-Prüfung, Installer
   Services/UpdateScheduleStore.cs  Zeitpunkt der letzten Update-Prüfung (JSON)
@@ -312,7 +314,7 @@ Die Package Family ID kann je nach Publisher abweichen; `Get-AppxPackage -Name C
 | Karte | Steuerung |
 | --- | --- |
 | **Jetzt läuft** | Zurück, Play/Pause, Weiter; Cover, Titel, Interpret, Album, Wiedergabestatus sowie Lautstärkeregler mit Prozentwert, aktivem Ausgabegerät und Stummschalten |
-| **System** | Stift: angezeigte Werte (CPU, Arbeitsspeicher, GPU, Akku) ein- und wieder ausblenden; Aktualisieren; CPU, RAM und GPU, dazu Akku nur bei Geräten mit Akku; aktualisiert beim Einblenden und danach alle 15 s |
+| **System** | Stift: angezeigte Werte (CPU, Arbeitsspeicher, GPU, Temperatur, Akku) ein- und wieder ausblenden; Aktualisieren; CPU, RAM und GPU, dazu Temperatur nur mit ACPI-Thermalzone und Akku nur bei Geräten mit Akku; aktualisiert beim Einblenden und danach alle 15 s |
 
 Der Lautstärkebalken liest und setzt den echten Windows-Master-Pegel über die Core-Audio-Schnittstelle `IAudioEndpointVolume`; das Lautsprecher-Symbol schaltet stumm. Die Medienbefehle laufen über die GSMTC-Sitzung. Beides funktioniert auch im paketierten Host. Zum Verschieben an einer freien Kartenfläche ziehen; die Buttons und der Regler bleiben bedienbar.
 
@@ -379,6 +381,7 @@ Der COM-Prozess bleibt am Leben, solange Widgets angeheftet sind, und beendet si
 - CPU: `GetSystemTimes` mit zwei Messpunkten im Abstand von 500 ms; die Differenz wird nur dann erhoben, wenn das Widget aktualisiert wird.
 - GPU: `GPU Engine(*)\Utilization Percentage` und `GPU Adapter Memory(*)\Dedicated Usage` über PDH (`PdhAddEnglishCounter`), ohne zusätzliche Abhängigkeit. Die Werte werden je Engine über alle Prozesse summiert, daraus die höchste Engine je Adapter und der ausgelastetste Adapter gewählt; die Detailzeile nennt dessen belegten Grafikspeicher. Die GPU-Messung liegt im selben 500-ms-Fenster wie die CPU-Messung. Im Widgets-Board erscheint die GPU-Auslastung nur in der mittleren Größe; die kleine Karte ist auf CPU, RAM und Akku ausgelegt.
 - RAM: `GlobalMemoryStatusEx`, Anzeige von belegtem und gesamtem Arbeitsspeicher.
+- Temperatur: `Thermal Zone Information(*)\High Precision Temperature` (Rückfall: `Temperature`) über PDH, ohne Kernel-Treiber oder Hersteller-SDK. Angezeigt wird die heißeste plausible ACPI-Thermalzone in ganzen Grad Celsius (z. B. `43 °C`); Werte unter 0 °C – die Sentinel-Werte `-40 °C`, `-18 °C` und `0 K` für fehlende Sensoren – gelten als ungültig. Der Wert braucht nur einen Abruf und liegt im selben Messfenster wie CPU und GPU. Meldet Windows keine nutzbare Thermalzone, verschwindet die Temperatur-Kachel samt Schalter; im Widgets-Board erscheint sie in der mittleren Größe und in der kleinen Karte, wenn das Gerät keinen Akku hat.
 - Akku: `GetSystemPowerStatus` inklusive Ladezustand und Netzbetrieb. Meldet Windows „Kein Akku“ (Desktop ohne Batterie), wird die Akku-Anzeige im Widget und im Desktop-Host vollständig ausgeblendet; CPU und RAM nutzen dann die freie Breite. Bei unbekanntem Akkustatus bleibt die Anzeige mit `–` sichtbar.
 - Aktualisierung beim Anheften, beim Öffnen/Aktivieren des Boards und bei einer Größenänderung. **Kein Dauer-Timer und kein Hintergrund-Polling.**
 - Die Wertauswahl im Board nutzt für das sofortige Umschalten die zuletzt gemessenen Werte; **Fertig** misst neu.
@@ -386,14 +389,16 @@ Der COM-Prozess bleibt am Leben, solange Widgets angeheftet sind, und beendet si
 
 ### Angezeigte Werte im Desktop-Host
 
-- Der Stift im Kopf der System-Karte des Desktop-Hosts öffnet die Auswahl der angezeigten Werte. Die Liste zeigt die aktuellen Werte; CPU, Arbeitsspeicher, GPU-Auslastung und Akkustand lassen sich dort einzeln aus- und wieder einblenden. „Fertig“ schließt die Auswahl, ein Klick auf eine Zeile schaltet den zugehörigen Wert ebenfalls um.
+- Der Stift im Kopf der System-Karte des Desktop-Hosts öffnet die Auswahl der angezeigten Werte. Die Liste zeigt die aktuellen Werte; CPU, Arbeitsspeicher, GPU-Auslastung, Temperatur und Akkustand lassen sich dort einzeln aus- und wieder einblenden. „Fertig“ schließt die Auswahl, ein Klick auf eine Zeile schaltet den zugehörigen Wert ebenfalls um.
 - Die Auswahl wirkt sofort: Ausgeblendete Werte geben ihre Breite an die verbleibenden ab. Sind alle Werte ausgeblendet, zeigt die Karte einen Hinweis mit „Alle wieder einblenden“.
 - Die Auswahl wird zusammen mit der Fensterposition in `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` gespeichert und beim Start wiederhergestellt. Ältere Einstellungsdateien ohne diese Angaben zeigen weiterhin alle Werte.
-- Ohne Akku ist der zugehörige Schalter deaktiviert; die gespeicherte Auswahl bleibt erhalten, falls später wieder ein Akku gemeldet wird. Ohne GPU oder ohne lesbare GPU-Leistungsindikatoren ist der GPU-Schalter deaktiviert und die GPU-Kachel verschwindet; liefern die Indikatoren vorübergehend keine Werte, zeigt die Kachel `–`.
+- Ohne Akku ist der zugehörige Schalter deaktiviert; die gespeicherte Auswahl bleibt erhalten, falls später wieder ein Akku gemeldet wird. Ohne GPU oder ohne lesbare GPU-Leistungsindikatoren ist der GPU-Schalter deaktiviert und die GPU-Kachel verschwindet; liefern die Indikatoren vorübergehend keine Werte, zeigt die Kachel `–`. Ohne ACPI-Thermalzone ist der Temperaturschalter deaktiviert und die Temperatur-Kachel verschwindet; meldet die Zone vorübergehend keinen plausiblen Wert, zeigt die Kachel `–`.
+- Sind fünf Werte sichtbar, rücken die Kacheln enger zusammen: Die Wertschrift wird etwas kleiner und die Arbeitsspeicher-Detailzeile wechselt auf die kurze Form `10,0 / 16,0 GB`, damit alle Zahlen einzeilig bleiben.
 
 ### Angezeigte Werte im Windows-Widgets-Board
 
-- Der Stift (in der mittleren Größe **„✎ Werte“** oben rechts, in der kleinen Größe **✎** rechts neben den Werten) öffnet die Wertauswahl direkt im Widget. **✓** vor CPU, RAM, GPU und Akku kennzeichnet sichtbare Werte; ein **+** davor bedeutet, dass der Wert ausgeblendet ist. Ein Klick auf die Schaltfläche schaltet ihn um, **Fertig** schließt die Auswahl. Die GPU-Auslastung und ihre Schaltfläche erscheinen nur in der mittleren Größe; die kleine Karte ist auf drei Werte ausgelegt.
+- Der Stift (in der mittleren Größe **„✎ Werte“** oben rechts, in der kleinen Größe **✎** rechts neben den Werten) öffnet die Wertauswahl direkt im Widget. **✓** vor CPU, RAM, GPU, Temperatur und Akku kennzeichnet sichtbare Werte; ein **+** davor bedeutet, dass der Wert ausgeblendet ist. Ein Klick auf die Schaltfläche schaltet ihn um, **Fertig** schließt die Auswahl. Die GPU-Auslastung und ihre Schaltfläche erscheinen nur in der mittleren Größe. Die Temperatur erscheint in der mittleren Größe und, wenn kein Akku vorhanden ist, als dritter Wert der kleinen Karte; die kleine Karte ist auf drei Werte ausgelegt.
+- Sind alle fünf Werte sichtbar, verwendet die mittlere Karte die kurzen Beschriftungen (`RAM`, `TEMP`) und lässt die Detailzeilen weg, damit jede Zahl einzeilig bleibt. Ohne ACPI-Thermalzone fehlt die Temperatur-Schaltfläche; die gespeicherte Auswahl bleibt erhalten.
 - Die Auswahl wirkt sofort auf alle System-Karten im Board. Ausgeblendete Werte geben ihre Breite an die verbleibenden ab; sind alle Werte ausgeblendet, zeigt die Karte „Keine Werte sichtbar“, und der Stift bleibt erreichbar.
 - Ohne Akku fehlt die Akku-Schaltfläche; die gespeicherte Auswahl bleibt erhalten, falls später wieder ein Akku gemeldet wird.
 - Die Board-Auswahl wird getrennt von der Desktop-Host-Auswahl in `%LOCALAPPDATA%\CustomWidgets\system-widget.json` gespeichert. Beide Oberflächen lassen sich dadurch unabhängig einstellen. Ältere Dateien ohne Angaben zeigen weiterhin alle Werte.
@@ -523,6 +528,7 @@ Get-ChildItem Cert:\LocalMachine\TrustedPeople |
 
 - **Store-Fassung vorbereitet, nicht eingereicht:** Produktname und Identität sind im Partner Center reserviert (Store-ID `9MXZ7T3CXJ60`) und stehen in `store/store.config.json`; der Store-Build-Check ist grün, und das Store-Paket 1.3.0.0 ist gebaut und verifiziert. Die sechs Store-Screenshots liegen lokal vor und sind geprüft; der Upload in Partner Center ist nicht lokal verifiziert. Offen ist die Einreichung. Datenschutz-URL, Support und die Freigabetexte stehen fest. `runFullTrust` wird bei der Einreichung begründet, `globalMediaControl` ist eine allgemeine Capability.
 - **Updates nur mit Release:** Der Selbstupdater der Sideloading-Fassung braucht ein veröffentlichtes GitHub-Release mit einem `.msix`-Asset und Internet. Ohne beides bleibt die installierte Version bestehen.
+- **Temperatur nur aus der ACPI-Thermalzone.** Einen Kern- oder Die-Sensor liest die App nicht; dafür wären ein Kernel-Treiber oder eine Hersteller-SDK nötig. Der angezeigte Wert ist die heißeste vom BIOS gemeldete Thermalzone und kann von der Die-Temperatur abweichen; auf Mainboards ohne solche Zonen fehlt die Anzeige.
 - **Sperrbildschirm-Widgets sind OS-abhängig.** Die App liefert die technische Voraussetzung (kleine Größe), aber Windows entscheidet, ob und wo Sperrbildschirm-Widgets angeboten werden.
 - **Nur x64.** Das Widgets-Board unterstützt keine x86-Anbieter.
 - **Keine Hintergrundaktualisierung bei geschlossenem Board.** Medienänderungen werden nur verarbeitet, solange der Anbieterprozess aktiv ist; das Board aktiviert ihn bei Bedarf erneut. Das ist bewusst ressourcenschonend. Der Desktop-Host ist davon unabhängig und läuft ab der Anmeldung.

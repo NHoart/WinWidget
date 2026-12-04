@@ -21,6 +21,7 @@ internal static class Cards
     internal const string ToggleSystemCpuVerb = "toggleSystemCpu";
     internal const string ToggleSystemRamVerb = "toggleSystemRam";
     internal const string ToggleSystemGpuVerb = "toggleSystemGpu";
+    internal const string ToggleSystemTemperatureVerb = "toggleSystemTemperature";
     internal const string ToggleSystemBatteryVerb = "toggleSystemBattery";
 
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
@@ -245,10 +246,18 @@ internal static class Cards
             : "Nicht verfügbar";
 
         bool showGpu = !small && selection.Gpu && snapshot.HasGpu;
+
+        // The medium card always has room for the temperature. The small card is
+        // sized for three values; without a battery the third slot is free, so
+        // the temperature takes it there.
+        bool showTemperature = selection.Temperature &&
+            snapshot.HasTemperature &&
+            (!small || !snapshot.HasBattery);
         bool showBattery = selection.Battery && snapshot.HasBattery;
         int valueCount = (selection.Cpu ? 1 : 0) +
             (selection.Ram ? 1 : 0) +
             (showGpu ? 1 : 0) +
+            (showTemperature ? 1 : 0) +
             (showBattery ? 1 : 0);
 
         // The medium card's fourth value (GPU) and the small card's inline
@@ -256,23 +265,33 @@ internal static class Cards
         // the medium font instead of the large one.
         bool compactValues = small ? valueCount >= 3 : valueCount >= 4;
 
+        // Five values leave roughly 60 px per column: the labels drop to their
+        // abbreviations and the detail lines step aside so every number stays
+        // on one line. The small card never holds five values.
+        bool dense = !small && valueCount >= 5;
+
         var columns = new List<object>();
         if (selection.Cpu)
         {
             columns.Add(Stat(
                 cpu,
                 "CPU",
-                small ? null : $"{snapshot.LogicalProcessors} logische Kerne",
+                small
+                    ? null
+                    : dense
+                        ? $"{snapshot.LogicalProcessors} Kerne"
+                        : $"{snapshot.LogicalProcessors} logische Kerne",
                 compactValues));
         }
 
         if (selection.Ram)
         {
-            // "RAM" keeps the small card's three value columns from wrapping.
+            // "RAM" keeps the small card's three value columns from wrapping,
+            // and the five-value medium card needs the short label as well.
             columns.Add(Stat(
                 ram,
-                small ? "RAM" : "Arbeitsspeicher",
-                small ? null : memoryDetail,
+                small || dense ? "RAM" : "Arbeitsspeicher",
+                small || dense ? null : memoryDetail,
                 compactValues));
         }
 
@@ -281,11 +300,22 @@ internal static class Cards
         // The tile disappears when no GPU counters exist; the preference is kept.
         if (showGpu)
         {
-            string gpuDetail = snapshot.GpuMemoryUsedBytes is ulong gpuMemory
+            string gpuDetail = !dense && snapshot.GpuMemoryUsedBytes is ulong gpuMemory
                 ? $"{Gigabytes(gpuMemory)} GB VRAM"
                 : string.Empty;
 
             columns.Add(Stat(Percent(snapshot.GpuPercent), "GPU", gpuDetail, compactValues));
+        }
+
+        // The temperature comes from the ACPI thermal zones. Without a usable
+        // zone Windows exposes no counter, and the tile stays hidden.
+        if (showTemperature)
+        {
+            columns.Add(Stat(
+                Temperature(snapshot.TemperatureCelsius),
+                "TEMP",
+                small || dense ? null : "Thermalzone",
+                compactValues));
         }
 
         // A device without a battery never gets a battery column; the saved
@@ -304,7 +334,7 @@ internal static class Cards
                 _ => "Nicht verfügbar"
             };
 
-            columns.Add(Stat(battery, "Akku", small ? null : batteryDetail, compactValues));
+            columns.Add(Stat(battery, "Akku", small || dense ? null : batteryDetail, compactValues));
         }
 
         if (small)
@@ -464,6 +494,19 @@ internal static class Cards
         if (!small && snapshot.HasGpu)
         {
             actions.Add(MetricToggleAction("GPU", selection.Gpu, ToggleSystemGpuVerb));
+        }
+
+        // The small editor only offers the temperature when its third
+        // value slot is free; with a battery the small card stays CPU/RAM/Akku.
+        if (snapshot.HasTemperature && (!small || !snapshot.HasBattery))
+        {
+            // The small row has 268 px for three buttons; "Temp." keeps the
+            // same margin the previous CPU/RAM/Akku row had.
+            actions.Add(MetricToggleAction(
+                small ? "Temp." : "Temperatur",
+                selection.Temperature,
+                ToggleSystemTemperatureVerb,
+                small));
         }
 
         if (snapshot.HasBattery)
@@ -766,6 +809,9 @@ internal static class Cards
 
     private static string Percent(double? value) =>
         value is null ? "–" : value.Value.ToString("0", German) + " %";
+
+    private static string Temperature(double? celsius) =>
+        celsius is null ? "–" : celsius.Value.ToString("0", German) + " °C";
 
     private static string Gigabytes(ulong bytes) =>
         (bytes / (1024.0 * 1024.0 * 1024.0)).ToString("0.0", German);

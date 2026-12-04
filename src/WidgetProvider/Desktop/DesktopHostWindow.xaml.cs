@@ -53,6 +53,8 @@ public partial class DesktopHostWindow : Window
     private bool _updatingMetricToggles;
     private bool _hasBattery;
     private bool _hasGpu = true;
+    private bool _hasTemperature = true;
+    private SystemSnapshot? _lastSystemSnapshot;
     private int _lastVolumePercent = -1;
     private Point _dragStartScreen;
     private double _dragStartLeft;
@@ -288,18 +290,19 @@ public partial class DesktopHostWindow : Window
 
     private void ApplySystem(SystemSnapshot snapshot)
     {
+        _lastSystemSnapshot = snapshot;
+        _hasGpu = snapshot.HasGpu;
+        _hasTemperature = snapshot.HasTemperature;
+        _hasBattery = snapshot.HasBattery;
+
         string cpu = Percent(snapshot.CpuPercent);
         CpuValue.Text = cpu;
         CpuToggleValue.Text = cpu;
-        CpuDetail.Text = $"{snapshot.LogicalProcessors} logische Kerne";
         CpuBar.Value = snapshot.CpuPercent ?? 0;
 
         string ram = Percent(snapshot.MemoryPercent);
         RamValue.Text = ram;
         RamToggleValue.Text = ram;
-        RamDetail.Text = snapshot.MemoryTotalBytes > 0
-            ? $"{Gigabytes(snapshot.MemoryUsedBytes)} von {Gigabytes(snapshot.MemoryTotalBytes)} GB"
-            : "Nicht verfügbar";
         RamBar.Value = snapshot.MemoryPercent ?? 0;
 
         string gpu = Percent(snapshot.GpuPercent);
@@ -310,13 +313,21 @@ public partial class DesktopHostWindow : Window
             : string.Empty;
         GpuBar.Value = snapshot.GpuPercent ?? 0;
 
+        // The ACPI thermal zone reports one decimal; the tile shows whole
+        // degrees like the other values and keeps the raw reading for the bar.
+        string temperature = snapshot.TemperatureCelsius is double celsius
+            ? celsius.ToString("0", German) + " °C"
+            : "–";
+        TemperatureValue.Text = temperature;
+        TemperatureToggleValue.Text = temperature;
+        TemperatureDetail.Text = "Thermalzone";
+        TemperatureBar.Value = snapshot.TemperatureCelsius ?? 0;
+
         string battery = snapshot.BatteryPercent is int batteryPercent
             ? batteryPercent.ToString(German) + " %"
             : "–";
         BatteryToggleValue.Text = battery;
 
-        _hasGpu = snapshot.HasGpu;
-        _hasBattery = snapshot.HasBattery;
         ApplyMetricLayout();
 
         if (snapshot.HasBattery)
@@ -344,16 +355,16 @@ public partial class DesktopHostWindow : Window
     {
         bool batteryVisible = _hasBattery && _settings.ShowBattery;
         bool gpuVisible = _hasGpu && _settings.ShowGpu;
+        bool temperatureVisible = _hasTemperature && _settings.ShowTemperature;
 
         CpuStat.Visibility = Shown(_settings.ShowCpu);
         RamStat.Visibility = Shown(_settings.ShowRam);
         GpuStat.Visibility = Shown(gpuVisible);
+        TemperatureStat.Visibility = Shown(temperatureVisible);
         BatteryStat.Visibility = Shown(batteryVisible);
 
-        int columns = (_settings.ShowCpu ? 1 : 0) +
-                      (_settings.ShowRam ? 1 : 0) +
-                      (gpuVisible ? 1 : 0) +
-                      (batteryVisible ? 1 : 0);
+        int columns = VisibleColumnCount();
+        ApplyStatDetails(columns);
 
         // While the editor owns the card face, the values stay hidden so their
         // text cannot shine through or peek around the editor panel.
@@ -363,6 +374,15 @@ public partial class DesktopHostWindow : Window
         if (anyVisible)
         {
             SystemMetricsGrid.Columns = columns;
+
+            // Five values only stay on one line at the smaller type size; four
+            // or fewer keep the large figures.
+            Style valueStyle = (Style)FindResource(columns >= 5 ? "StatValueDense" : "StatValue");
+            CpuValue.Style = valueStyle;
+            RamValue.Style = valueStyle;
+            GpuValue.Style = valueStyle;
+            TemperatureValue.Style = valueStyle;
+            BatteryValue.Style = valueStyle;
         }
 
         MetricsEmptyState.Visibility = Shown(!anyVisible && !editing);
@@ -372,6 +392,7 @@ public partial class DesktopHostWindow : Window
         CpuToggleValue.Opacity = _settings.ShowCpu ? 1 : 0.45;
         RamToggleValue.Opacity = _settings.ShowRam ? 1 : 0.45;
         GpuToggleValue.Opacity = gpuVisible ? 1 : 0.45;
+        TemperatureToggleValue.Opacity = temperatureVisible ? 1 : 0.45;
         BatteryToggleValue.Opacity = batteryVisible ? 1 : 0.45;
 
         GpuToggle.IsEnabled = _hasGpu;
@@ -381,6 +402,15 @@ public partial class DesktopHostWindow : Window
         GpuEditorDetail.Text = _hasGpu
             ? "Last der Grafik-Engine"
             : "Keine GPU gefunden";
+
+        TemperatureToggle.IsEnabled = _hasTemperature;
+        TemperatureRow.Cursor = _hasTemperature ? Cursors.Hand : Cursors.Arrow;
+        TemperatureEditorLabel.SetResourceReference(
+            TextBlock.ForegroundProperty,
+            _hasTemperature ? "PrimaryTextBrush" : "TertiaryTextBrush");
+        TemperatureEditorDetail.Text = _hasTemperature
+            ? "ACPI-Thermalzone"
+            : "Keine Thermalzone gefunden";
 
         BatteryToggle.IsEnabled = _hasBattery;
         BatteryRow.Cursor = _hasBattery ? Cursors.Hand : Cursors.Arrow;
@@ -393,9 +423,41 @@ public partial class DesktopHostWindow : Window
         bool allVisible = _settings.ShowCpu &&
                           _settings.ShowRam &&
                           (!_hasGpu || _settings.ShowGpu) &&
+                          (!_hasTemperature || _settings.ShowTemperature) &&
                           (!_hasBattery || _settings.ShowBattery);
         ShowAllButton.IsEnabled = !allVisible;
     }
+
+    /// <summary>
+    /// The CPU and memory detail lines follow the number of visible tiles: five
+    /// columns leave about 74 px each, so they switch to the short form. Called
+    /// from the layout as well, so toggling a value updates them immediately
+    /// instead of waiting for the next 15 s sample.
+    /// </summary>
+    private void ApplyStatDetails(int columns)
+    {
+        if (_lastSystemSnapshot is not { } snapshot)
+        {
+            return;
+        }
+
+        CpuDetail.Text = columns >= 5
+            ? $"{snapshot.LogicalProcessors} Kerne"
+            : $"{snapshot.LogicalProcessors} logische Kerne";
+        RamDetail.Text = snapshot.MemoryTotalBytes > 0
+            ? columns >= 5
+                ? $"{Gigabytes(snapshot.MemoryUsedBytes)} / {Gigabytes(snapshot.MemoryTotalBytes)} GB"
+                : $"{Gigabytes(snapshot.MemoryUsedBytes)} von {Gigabytes(snapshot.MemoryTotalBytes)} GB"
+            : "Nicht verfügbar";
+    }
+
+    /// <summary>Number of stat tiles the current selection shows.</summary>
+    private int VisibleColumnCount() =>
+        (_settings.ShowCpu ? 1 : 0) +
+        (_settings.ShowRam ? 1 : 0) +
+        (_hasGpu && _settings.ShowGpu ? 1 : 0) +
+        (_hasTemperature && _settings.ShowTemperature ? 1 : 0) +
+        (_hasBattery && _settings.ShowBattery ? 1 : 0);
 
     private void SyncMetricToggles()
     {
@@ -405,6 +467,7 @@ public partial class DesktopHostWindow : Window
             CpuToggle.IsChecked = _settings.ShowCpu;
             RamToggle.IsChecked = _settings.ShowRam;
             GpuToggle.IsChecked = _settings.ShowGpu;
+            TemperatureToggle.IsChecked = _settings.ShowTemperature;
             BatteryToggle.IsChecked = _settings.ShowBattery;
         }
         finally
@@ -454,6 +517,10 @@ public partial class DesktopHostWindow : Window
         {
             _settings.ShowGpu = GpuToggle.IsChecked == true;
         }
+        else if (ReferenceEquals(sender, TemperatureToggle))
+        {
+            _settings.ShowTemperature = TemperatureToggle.IsChecked == true;
+        }
         else if (ReferenceEquals(sender, BatteryToggle))
         {
             _settings.ShowBattery = BatteryToggle.IsChecked == true;
@@ -467,7 +534,8 @@ public partial class DesktopHostWindow : Window
         SaveSettings();
         Log.Info(
             $"Desktop metrics updated: cpu={_settings.ShowCpu}, ram={_settings.ShowRam}, " +
-            $"gpu={_settings.ShowGpu}, battery={_settings.ShowBattery}.");
+            $"gpu={_settings.ShowGpu}, temperature={_settings.ShowTemperature}, " +
+            $"battery={_settings.ShowBattery}.");
     }
 
     private void OnShowAllClick(object sender, RoutedEventArgs e)
@@ -475,6 +543,7 @@ public partial class DesktopHostWindow : Window
         _settings.ShowCpu = true;
         _settings.ShowRam = true;
         _settings.ShowGpu = true;
+        _settings.ShowTemperature = true;
         _settings.ShowBattery = true;
 
         SyncMetricToggles();
@@ -498,6 +567,7 @@ public partial class DesktopHostWindow : Window
             "Cpu" => CpuToggle,
             "Ram" => RamToggle,
             "Gpu" => GpuToggle,
+            "Temperature" => TemperatureToggle,
             "Battery" => BatteryToggle,
             _ => null
         };

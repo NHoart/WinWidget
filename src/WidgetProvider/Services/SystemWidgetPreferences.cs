@@ -8,12 +8,18 @@ internal enum SystemMetricKind
     Cpu,
     Ram,
     Gpu,
+    Temperature,
     Battery
 }
 
-internal readonly record struct SystemMetricSelection(bool Cpu, bool Ram, bool Gpu, bool Battery)
+internal readonly record struct SystemMetricSelection(
+    bool Cpu,
+    bool Ram,
+    bool Gpu,
+    bool Temperature,
+    bool Battery)
 {
-    public static SystemMetricSelection All { get; } = new(true, true, true, true);
+    public static SystemMetricSelection All { get; } = new(true, true, true, true, true);
 }
 
 /// <summary>
@@ -47,6 +53,7 @@ internal static class SystemWidgetPreferences
                 SystemMetricKind.Cpu => current with { Cpu = !current.Cpu },
                 SystemMetricKind.Ram => current with { Ram = !current.Ram },
                 SystemMetricKind.Gpu => current with { Gpu = !current.Gpu },
+                SystemMetricKind.Temperature => current with { Temperature = !current.Temperature },
                 SystemMetricKind.Battery => current with { Battery = !current.Battery },
                 _ => current
             };
@@ -75,7 +82,12 @@ internal static class SystemWidgetPreferences
 
             return file is null
                 ? SystemMetricSelection.All
-                : new SystemMetricSelection(file.ShowCpu, file.ShowRam, file.ShowGpu, file.ShowBattery);
+                : new SystemMetricSelection(
+                    file.ShowCpu,
+                    file.ShowRam,
+                    file.ShowGpu,
+                    file.ShowTemperature,
+                    file.ShowBattery);
         }
         catch (Exception ex)
         {
@@ -105,6 +117,7 @@ internal static class SystemWidgetPreferences
                         ShowCpu = selection.Cpu,
                         ShowRam = selection.Ram,
                         ShowGpu = selection.Gpu,
+                        ShowTemperature = selection.Temperature,
                         ShowBattery = selection.Battery
                     },
                     new JsonSerializerOptions { WriteIndented = true }));
@@ -112,7 +125,8 @@ internal static class SystemWidgetPreferences
 
             Log.Info(
                 $"System widget values updated: cpu={selection.Cpu}, ram={selection.Ram}, " +
-                $"gpu={selection.Gpu}, battery={selection.Battery}.");
+                $"gpu={selection.Gpu}, temperature={selection.Temperature}, " +
+                $"battery={selection.Battery}.");
         }
         catch (Exception ex)
         {
@@ -127,6 +141,8 @@ internal static class SystemWidgetPreferences
         public bool ShowRam { get; set; } = true;
 
         public bool ShowGpu { get; set; } = true;
+
+        public bool ShowTemperature { get; set; } = true;
 
         public bool ShowBattery { get; set; } = true;
     }

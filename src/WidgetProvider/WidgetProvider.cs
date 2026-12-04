@@ -166,6 +166,10 @@ internal sealed class WidgetProvider : IWidgetProvider
                 ToggleSystemMetric(SystemMetricKind.Gpu);
                 return;
 
+            case Cards.ToggleSystemTemperatureVerb:
+                ToggleSystemMetric(SystemMetricKind.Temperature);
+                return;
+
             case Cards.ToggleSystemBatteryVerb:
                 ToggleSystemMetric(SystemMetricKind.Battery);
                 return;
