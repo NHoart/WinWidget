@@ -95,6 +95,10 @@ function Test-VersionReference {
         return "${Label}: the sentence with the version was not found."
     }
 
+    if ($found.Count -gt 1) {
+        return "${Label}: $($found.Count) matches; expected exactly one."
+    }
+
     if ($found.Value -ne $Expected) {
         return "$Label says $($found.Value), the manifest has $Expected."
     }

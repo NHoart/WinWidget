@@ -207,8 +207,8 @@ Nur zum Testen der Verpackung gibt es `-AllowPlaceholderIdentity` (oder
   `README.md` und `store/README.md` an. `-Check` prüft diese vier und zusätzlich
   die Versionsangaben in `store/listing.md`, `store/screenshots/README.md` samt
   Release-Link, der Ersteinreichungs-Zeile und den Zertifizierungsnotizen; eine
-  Abweichung endet mit Exit 1. `-Check -Tag v1.3.0` prüft zusätzlich den
-  Release-Tag.
+  Abweichung oder ein doppelter Treffer endet mit Exit 1. `-Check -Tag v1.3.0`
+  prüft zusätzlich den Release-Tag.
 - Regeln: vier Teile, der vierte ist `0`, und jede neue Einreichung muss höher
   sein als die im Store aktive Version. Für die erste Einreichung ist
   `1.3.0.0` gültig.
