@@ -75,7 +75,7 @@ ein.
 
 Die Reihenfolge entspricht dem Assistenten. Konto und Zertifizierung sind an die
 Person gebunden und lassen sich nicht automatisieren; die Identität ist bereits
-reserviert und lokal eingetragen (Schritte 1 und 2, Stand 2026-12-04).
+reserviert und mit `6872d42` committet (Schritte 1 und 2, Stand 2026-12-04).
 
 1. **Konto und Name.** Entwicklerkonto abschließen und „Eigene Widgets“
    reservieren. Für ein Hobbyprojekt ohne gewerbliche Absicht ist das
@@ -265,7 +265,7 @@ wirksam.
 | 2026-12-04 | Release 1.3.0 mit GPU-Auslastung und Update-Fehlerfällen veröffentlicht; Einreichungsversion ist 1.3.0.0. |
 | 2026-12-04 | Produkt „Eigene Widgets“ im Partner Center reserviert (Store-ID `9MXZ7T3CXJ60`), Identität in `store.config.json` eingetragen; `Build.ps1 -Store -Check` grün. |
 | 2026-12-04 | Store-Paket 1.3.0.0 aus `40f4a51` und der Identität aus `6872d42` gebaut (114,9 MB, SHA256 `d5d585b1…`) und mit `Verify-Appx.ps1` ohne `-TestIdentity` geprüft; liegt in `artifacts\store`. |
-| 2026-12-04 | Identität und Store-ID mit `6872d42` committet und gepusht; Dokumentationskorrekturen folgten mit `daae9ee`. Der Tag-Workflow sieht die Identität jetzt. |
+| 2026-12-04 | Identität und Store-ID mit `6872d42` committet und gepusht; die Dokumentation wurde anschließend nachgezogen. Der Tag-Workflow sieht die Identität jetzt. |
 
 ## Was ist neu
 
