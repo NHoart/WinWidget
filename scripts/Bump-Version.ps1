@@ -23,14 +23,17 @@ if ([string]::IsNullOrEmpty($scriptRoot)) {
 
 $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $scriptRoot '..'))
 $manifestPath = Join-Path $repoRoot 'src\WidgetProvider\Package.appxmanifest'
+$appManifestPath = Join-Path $repoRoot 'src\WidgetProvider\app.manifest'
 $readmePath = Join-Path $repoRoot 'README.md'
 $storeReadmePath = Join-Path $repoRoot 'store\README.md'
 $storeListingPath = Join-Path $repoRoot 'store\listing.md'
 $screenshotGuidePath = Join-Path $repoRoot 'store\screenshots\README.md'
 $releaseNotesPath = Join-Path $repoRoot '.github\windows-release-notes.md'
 
-# The manifest is the source of truth; the docs repeat the version deliberately.
+# The package manifest is the source of truth; the docs and the Win32 manifest
+# repeat the version deliberately.
 $manifestPattern = '(<Identity\b[^>]*?\bVersion=")(\d+\.\d+\.\d+\.\d+)(")'
+$appManifestPattern = '(<assemblyIdentity\b[^>]*?\bversion=")(\d+\.\d+\.\d+\.\d+)(")'
 $readmePattern = '(\|\s*App-Paket\s*\|\s*)(\d+\.\d+\.\d+\.\d+)(\s*\|)'
 $storeReadmePattern = '(\|\s*Paketversion\s*\|\s*)(\d+\.\d+\.\d+\.\d+)(\s*\|)'
 
@@ -139,6 +142,11 @@ if ($Check) {
         $problems += "store/README.md: the Paketversion row is $storeVersion, the manifest has $manifestVersion."
     }
 
+    $appManifestVersion = Read-VersionSource -Path $appManifestPath -Pattern $appManifestPattern -Label 'app.manifest'
+    if ($appManifestVersion -ne $manifestVersion) {
+        $problems += "app.manifest: the assemblyIdentity version is $appManifestVersion, the package manifest has $manifestVersion."
+    }
+
     $shortVersion = Get-ShortVersion -PackageVersion $manifestVersion
     $versionReferences = @(
         @{ Path = $screenshotGuidePath; Pattern = '(Eingereicht wird\s+)(\d+\.\d+\.\d+\.\d+)(\s*;)'; Expected = $manifestVersion; Label = 'store/screenshots/README.md: the submission version' },
@@ -182,7 +190,7 @@ if ($Check) {
     }
 
     $tagNote = if ([string]::IsNullOrWhiteSpace($Tag)) { '' } else { ", tag $Tag" }
-    Write-Host "Version check passed: $manifestVersion (manifest, README.md, store/README.md, store/listing.md, store/screenshots/README.md$tagNote)." -ForegroundColor Green
+    Write-Host "Version check passed: $manifestVersion (manifest, app.manifest, README.md, store/README.md, store/listing.md, store/screenshots/README.md$tagNote)." -ForegroundColor Green
     exit 0
 }
 
@@ -200,6 +208,7 @@ $previousVersion = $manifestVersion
 
 Write-Host "==> Bumping $previousVersion -> $targetVersion" -ForegroundColor Cyan
 Write-VersionSource -Path $manifestPath -Pattern $manifestPattern -TargetVersion $targetVersion
+Write-VersionSource -Path $appManifestPath -Pattern $appManifestPattern -TargetVersion $targetVersion
 Write-VersionSource -Path $readmePath -Pattern $readmePattern -TargetVersion $targetVersion
 Write-VersionSource -Path $storeReadmePath -Pattern $storeReadmePattern -TargetVersion $targetVersion
 

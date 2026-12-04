@@ -66,7 +66,7 @@ scripts/
   Install.ps1                  Dev-Zertifikat vertrauen + MSIX sideloaden
   Verify-Msix.ps1              prüft das signierte Sideloading-MSIX
   New-SigningCertificate.ps1   erzeugt den Release-Signaturschlüssel
-  Bump-Version.ps1             setzt Version in Manifest und READMEs (-Check prüft Manifest und Doku)
+  Bump-Version.ps1             setzt Version in Package.appxmanifest, app.manifest und READMEs (-Check prüft alle Quellen)
   Check-ReleaseNotes.ps1       prüft den Release-Notes-Abschnitt
   New-StoreWindowXaml.ps1      erzeugt das Store-XAML ohne Update-Banner
   Verify-Appx.ps1              prüft das unsignierte Store-Paket
@@ -221,7 +221,7 @@ Danach für jedes Release:
    powershell -ExecutionPolicy Bypass -File .\scripts\Check-ReleaseNotes.ps1
    ```
 
-   `Bump-Version.ps1` ändert Manifest, `README.md` und `store/README.md`. Die Versionsangaben in `store/listing.md`, `store/screenshots/README.md`, der Ersteinreichungs-Zeile und den Zertifizierungsnotizen ziehst du von Hand nach; `-Check` vergleicht sie mit dem Manifest und bricht bei einer Abweichung ab. Vor `Check-ReleaseNotes.ps1` den Abschnitt `### Neu in 1.3.0` mit mindestens einem Punkt in `.github\windows-release-notes.md` anlegen; sonst bricht die Prüfung ab.
+   `Bump-Version.ps1` ändert `Package.appxmanifest`, `app.manifest`, `README.md` und `store/README.md`. Die Versionsangaben in `store/listing.md`, `store/screenshots/README.md`, der Ersteinreichungs-Zeile und den Zertifizierungsnotizen ziehst du von Hand nach; `-Check` vergleicht sie mit dem Manifest und bricht bei einer Abweichung ab. Vor `Check-ReleaseNotes.ps1` den Abschnitt `### Neu in 1.3.0` mit mindestens einem Punkt in `.github\windows-release-notes.md` anlegen; sonst bricht die Prüfung ab.
 
 2. Committen und `main` pushen (noch ohne Tag):
 

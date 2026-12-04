@@ -201,10 +201,11 @@ Nur zum Testen der Verpackung gibt es `-AllowPlaceholderIdentity` (oder
 ## Versionen und Release Notes
 
 - Die Version steht im Manifest und in der Tabelle oben („Paketversion“); die
-  README-Tabelle „App-Paket“ nennt dieselbe Version.
-- `scripts\Bump-Version.ps1 1.3.0` hebt Manifest, `README.md` und
-  `store/README.md` an. `-Check` prüft diese drei und zusätzlich die
-  Versionsangaben in `store/listing.md`, `store/screenshots/README.md` samt
+  README-Tabelle „App-Paket“ und `src\WidgetProvider\app.manifest` nennen
+  dieselbe Version.
+- `scripts\Bump-Version.ps1 1.3.0` hebt `Package.appxmanifest`, `app.manifest`,
+  `README.md` und `store/README.md` an. `-Check` prüft diese vier und zusätzlich
+  die Versionsangaben in `store/listing.md`, `store/screenshots/README.md` samt
   Release-Link, der Ersteinreichungs-Zeile und den Zertifizierungsnotizen; eine
   Abweichung endet mit Exit 1. `-Check -Tag v1.3.0` prüft zusätzlich den
   Release-Tag.
