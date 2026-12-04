@@ -187,9 +187,10 @@ Nur zum Testen der Verpackung gibt es `-AllowPlaceholderIdentity` (oder
   README-Tabelle „App-Paket“ nennt dieselbe Version.
 - `scripts\Bump-Version.ps1 1.3.0` hebt Manifest, `README.md` und
   `store/README.md` an. `-Check` prüft diese drei und zusätzlich die
-  Versionsangaben in `store/listing.md`, `store/screenshots/README.md`, der
-  Ersteinreichungs-Zeile und den Zertifizierungsnotizen; eine Abweichung endet
-  mit Exit 1. `-Check -Tag v1.3.0` prüft zusätzlich den Release-Tag.
+  Versionsangaben in `store/listing.md`, `store/screenshots/README.md` samt
+  Release-Link, der Ersteinreichungs-Zeile und den Zertifizierungsnotizen; eine
+  Abweichung endet mit Exit 1. `-Check -Tag v1.3.0` prüft zusätzlich den
+  Release-Tag.
 - Regeln: vier Teile, der vierte ist `0`, und jede neue Einreichung muss höher
   sein als die im Store aktive Version. Für die erste Einreichung ist
   `1.3.0.0` gültig.

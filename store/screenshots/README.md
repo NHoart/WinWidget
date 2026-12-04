@@ -71,8 +71,8 @@ Bilder hochladen. Der Store verlangt nur eines.
 ## Aufnehmen
 
 1. **Auf die Einreichungsversion aktualisieren.** Eingereicht wird 1.3.0.0;
-   installiert ist noch 1.2.9.0. Am schnellsten `CustomWidgets.msix` aus der
-   [Release v1.3.0](https://github.com/NHoart/WinWidget/releases/tag/v1.3.0)
+   installiert ist eine ältere Version. Am schnellsten `CustomWidgets.msix` aus
+   der [Release v1.3.0](https://github.com/NHoart/WinWidget/releases/tag/v1.3.0)
    herunterladen und installieren:
 
    ```powershell

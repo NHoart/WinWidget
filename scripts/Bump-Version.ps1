@@ -39,9 +39,13 @@ $screenshotSubmissionPattern = '(Eingereicht wird\s+)(\d+\.\d+\.\d+\.\d+)(\s*;)'
 $screenshotExpectedPattern = '(Erwartet:\s*`)(\d+\.\d+\.\d+\.\d+)(`)'
 # Patterns stay ASCII: Windows PowerShell reads BOM-less scripts as ANSI and
 # would otherwise compare a mangled umlaut against the UTF-8 documentation.
+# The first-submission sentences become obsolete once that submission is live;
+# remove them and the matching checks together.
 $storeFirstSubmissionPattern = '(die erste Einreichung ist\s+`)(\d+\.\d+\.\d+\.\d+)(`)'
 $firstSubmissionShortPattern = '(Einreichung \()(\d+\.\d+\.\d+)(\) gibt es)'
 $certificationNotesPattern = '(listing are in German\. Version\s+)(\d+\.\d+\.\d+\.\d+)(\.)'
+$screenshotReleaseTextPattern = '(\[Release v)(\d+\.\d+\.\d+)(\])'
+$screenshotReleaseUrlPattern = '(releases/tag/v)(\d+\.\d+\.\d+)(\))'
 
 function Read-VersionSource {
     param([string]$Path, [string]$Pattern, [string]$Label)
@@ -135,6 +139,8 @@ if ($Check) {
     $versionReferences = @(
         @{ Path = $screenshotGuidePath; Pattern = $screenshotSubmissionPattern; Expected = $manifestVersion; Label = 'store/screenshots/README.md: the submission version' },
         @{ Path = $screenshotGuidePath; Pattern = $screenshotExpectedPattern; Expected = $manifestVersion; Label = 'store/screenshots/README.md: the expected installed version' },
+        @{ Path = $screenshotGuidePath; Pattern = $screenshotReleaseTextPattern; Expected = $shortVersion; Label = 'store/screenshots/README.md: the release link text' },
+        @{ Path = $screenshotGuidePath; Pattern = $screenshotReleaseUrlPattern; Expected = $shortVersion; Label = 'store/screenshots/README.md: the release link URL' },
         @{ Path = $storeReadmePath; Pattern = $storeFirstSubmissionPattern; Expected = $manifestVersion; Label = 'store/README.md: the first-submission version' },
         @{ Path = $storeReadmePath; Pattern = $firstSubmissionShortPattern; Expected = $shortVersion; Label = 'store/README.md: the first submission in "Was ist neu"' },
         @{ Path = $storeReadmePath; Pattern = $certificationNotesPattern; Expected = $manifestVersion; Label = 'store/README.md: the certification notes' },
