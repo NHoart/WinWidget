@@ -33,7 +33,7 @@ $releaseNotesPath = Join-Path $repoRoot '.github\windows-release-notes.md'
 # The package manifest is the source of truth; the docs and the Win32 manifest
 # repeat the version deliberately.
 $manifestPattern = '(<Identity\b[^>]*?\bVersion=")(\d+\.\d+\.\d+\.\d+)(")'
-$appManifestPattern = '(<assemblyIdentity\b[^>]*?\bversion=")(\d+\.\d+\.\d+\.\d+)(")'
+$appManifestPattern = '(?i)(<assemblyIdentity\b[^>]*?\bversion=")(\d+\.\d+\.\d+\.\d+)(")'
 $readmePattern = '(\|\s*App-Paket\s*\|\s*)(\d+\.\d+\.\d+\.\d+)(\s*\|)'
 $storeReadmePattern = '(\|\s*Paketversion\s*\|\s*)(\d+\.\d+\.\d+\.\d+)(\s*\|)'
 
@@ -190,7 +190,7 @@ if ($Check) {
     }
 
     $tagNote = if ([string]::IsNullOrWhiteSpace($Tag)) { '' } else { ", tag $Tag" }
-    Write-Host "Version check passed: $manifestVersion (manifest, app.manifest, README.md, store/README.md, store/listing.md, store/screenshots/README.md$tagNote)." -ForegroundColor Green
+    Write-Host "Version check passed: $manifestVersion (Package.appxmanifest, app.manifest, README.md, store/README.md, store/listing.md, store/screenshots/README.md$tagNote)." -ForegroundColor Green
     exit 0
 }
 
@@ -206,11 +206,31 @@ if ([version]$targetVersion -le [version]$manifestVersion) {
 $targetShortVersion = Get-ShortVersion -PackageVersion $targetVersion
 $previousVersion = $manifestVersion
 
+# Validate every write target before touching any of them: a pattern that no
+# longer matches must fail the bump instead of reporting a success that leaves a
+# file at the old version.
+$writeTargets = @(
+    @{ Path = $manifestPath; Pattern = $manifestPattern },
+    @{ Path = $appManifestPath; Pattern = $appManifestPattern },
+    @{ Path = $readmePath; Pattern = $readmePattern },
+    @{ Path = $storeReadmePath; Pattern = $storeReadmePattern }
+)
+
+foreach ($target in $writeTargets) {
+    if (-not (Test-Path -LiteralPath $target.Path)) {
+        throw "'$($target.Path)' not found. Nothing was changed."
+    }
+
+    $count = [regex]::Matches([System.IO.File]::ReadAllText($target.Path, $utf8), $target.Pattern).Count
+    if ($count -ne 1) {
+        throw "The version pattern matches $count times in '$($target.Path)'; expected exactly one. Nothing was changed."
+    }
+}
+
 Write-Host "==> Bumping $previousVersion -> $targetVersion" -ForegroundColor Cyan
-Write-VersionSource -Path $manifestPath -Pattern $manifestPattern -TargetVersion $targetVersion
-Write-VersionSource -Path $appManifestPath -Pattern $appManifestPattern -TargetVersion $targetVersion
-Write-VersionSource -Path $readmePath -Pattern $readmePattern -TargetVersion $targetVersion
-Write-VersionSource -Path $storeReadmePath -Pattern $storeReadmePattern -TargetVersion $targetVersion
+foreach ($target in $writeTargets) {
+    Write-VersionSource -Path $target.Path -Pattern $target.Pattern -TargetVersion $targetVersion
+}
 
 if (-not (Select-String -Path $releaseNotesPath -Pattern "^### Neu in $([regex]::Escape($targetShortVersion))\s*$" -Quiet)) {
     Write-Host "Warning: add '### Neu in $targetShortVersion' with at least one bullet to '$releaseNotesPath'." -ForegroundColor Yellow
