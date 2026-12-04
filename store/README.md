@@ -3,8 +3,9 @@
 Status: **Produkt reserviert, Entwurf angelegt, nicht eingereicht.** Identität und
 Store-ID stehen in `store/store.config.json`, der Store-Build-Check ist grün
 (Commit `6872d42`). Submission 1 (`1152921505702597734`) enthält das
-hochgeladene, validierte Store-Paket 1.3.0.0, die sechs Store-Screenshots und
-die deutsche Beschreibung. Preise und Verfügbarkeit, Eigenschaften,
+hochgeladene, validierte Store-Paket 1.3.0.0; die sechs Store-Screenshots
+liegen lokal vor und sind geprüft, der Upload in Partner Center ist nicht lokal
+verifiziert; die deutsche Beschreibung. Preise und Verfügbarkeit, Eigenschaften,
 Altersfreigabe und Submission Options sind im Entwurf vollständig ausgefüllt;
 „Zur Zertifizierung übermitteln“ wurde nicht ausgelöst. Die
 Namensreservierung verfällt am
@@ -17,7 +18,7 @@ Namensreservierung verfällt am
 | Store-Paket | `artifacts\store\CustomWidgets-<Version>.appx` (unsigniert) |
 | Gebautes Paket | `artifacts\store\CustomWidgets-1.3.0.0.appx` (114,9 MB, SHA256 `d5d585b1…`) |
 | Einreichung | Submission 1 (`1152921505702597734`), Entwurf, nicht übermittelt |
-| Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive, Checker grün |
+| Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive, Checker grün; Upload in Partner Center nicht lokal verifiziert |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
 | Sprachen | `de-DE` (Paket und Listing) |
@@ -262,7 +263,7 @@ wirksam.
 | Version | Einreichung | Paket | Datum | Status |
 | --- | --- | --- | --- | --- |
 | 1.2.9.0 | — | Testpaket 1.2.9.0 (114,9 MB, SHA256 2266c72b…), verifiziert und gelöscht, nicht eingereicht | 2026-12-04 | nur Test |
-| 1.3.0.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, hochgeladen und `Validated`; sechs Screenshots, Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright und vier Mindest-Systemanforderungen gespeichert | 2026-12-04 | Entwurf, nicht übermittelt |
+| 1.3.0.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, hochgeladen und `Validated`; sechs Screenshots lokal geprüft, Partner-Center-Upload nicht lokal verifiziert; Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright und vier Mindest-Systemanforderungen gespeichert | 2026-12-04 | Entwurf, nicht übermittelt |
 
 ## Deutsch: gespeicherte Listing-Felder
 
@@ -308,7 +309,7 @@ Die vier gespeicherten Mindest-Systemanforderungen:
 | 2026-12-04 | Produkt „Eigene Widgets“ im Partner Center reserviert (Store-ID `9MXZ7T3CXJ60`), Identität in `store.config.json` eingetragen; `Build.ps1 -Store -Check` grün. |
 | 2026-12-04 | Store-Paket 1.3.0.0 aus `40f4a51` und der Identität aus `6872d42` gebaut (114,9 MB, SHA256 `d5d585b1…`) und mit `Verify-Appx.ps1` ohne `-TestIdentity` geprüft; liegt in `artifacts\store`. |
 | 2026-12-04 | Identität und Store-ID mit `6872d42` committet und gepusht; die Dokumentation wurde anschließend nachgezogen. Der Tag-Workflow sieht die Identität jetzt. |
-| 2026-12-04 | Submission 1 im Partner Center angelegt: Paket 1.3.0.0 hochgeladen und validiert, sechs Screenshots und die deutsche Beschreibung gespeichert; Entwurf, nicht übermittelt. |
+| 2026-12-04 | Submission 1 im Partner Center angelegt: Paket 1.3.0.0 hochgeladen und validiert, sechs Screenshots und die deutsche Beschreibung gespeichert (Partner-Center-Stand, nicht lokal verifiziert); Entwurf, nicht übermittelt. |
 | 2026-12-04 | Optionale Listing-Felder im Entwurf gespeichert: Kurzbeschreibung, 20 Produktfeatures, 7 Keywords, Copyright und vier Mindest-Systemanforderungen; übrige optionale Felder bewusst leer; nichts eingereicht. |
 
 ## Was ist neu
@@ -491,7 +492,7 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 | --- | --- | --- |
 | Partner-Center-Konto und Produktname | nein | erledigt (reserviert 2026-12-04; Einreichung bis 2027-03-04, sonst verfällt der Name) |
 | `store.config.json` mit Identität, Anzeigename, Store-ID | nein | erledigt (Store-ID `9MXZ7T3CXJ60`; mit `6872d42` committet) |
-| Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | nein | erledigt (sechs Motive, Checker grün, im Entwurf hochgeladen) |
+| Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | nein | lokal erledigt (sechs Motive, Checker grün); Upload in Partner Center nicht lokal verifiziert |
 | Preise/Verfügbarkeit, Eigenschaften, Altersfreigabe, Submission Options | ja (vor Übermittlung) | erledigt (Entwurf vollständig, nicht übermittelt; kostenlos für alle 240 Märkte, IARC 3+/USK 0, Begründung und Zertifizierungsnotizen gespeichert) |
 | Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
 | Freigabe `runFullTrust` | ja (Zertifizierung) | erledigt (Begründung im Entwurf; Freigabe erfolgt mit der Zertifizierung) |
@@ -499,7 +500,7 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 | Store-Paket bauen | nein | erledigt (Code `40f4a51`, Identität `6872d42`, `Verify-Appx.ps1` grün) |
 | Windows App Certification Kit | empfohlen, nicht blockierend | du (Windows SDK) |
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | du |
-| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung, Kurzbeschreibung, sechs Screenshots, Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen gespeichert; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
+| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung, Kurzbeschreibung, sechs Screenshots lokal geprüft (Upload in Partner Center nicht lokal verifiziert), Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen gespeichert; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
 
 ## Checkliste
 
@@ -511,7 +512,7 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 - [x] `CheckStoreScreenshots.ps1` läuft durch (ggf. mit `-SkipLockScreen`).
 - [x] Paket 1.3.0.0 hochgeladen und `Validated`; kein altes Paket vorhanden.
 - [x] Unter „Sprachen, die in Paketen unterstützt werden“ steht `de-DE`.
-- [x] Beschreibung und sechs Screenshots im deutschen Listing gespeichert.
+- [x] Beschreibung und sechs Screenshots lokal geprüft; Partner-Center-Upload nicht lokal verifiziert.
 - [x] Preise/Verfügbarkeit (kostenlos, alle 240 Märkte), Eigenschaften
       (Personalisierung, Datenschutz, Website, Support), Altersfreigabe
       (IARC 3+, USK 0/„Freigegeben ohne Altersbeschränkung“) und Submission

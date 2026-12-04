@@ -521,7 +521,7 @@ Get-ChildItem Cert:\LocalMachine\TrustedPeople |
 
 ## Grenzen dieses Projekts
 
-- **Store-Fassung vorbereitet, nicht eingereicht:** Produktname und Identität sind im Partner Center reserviert (Store-ID `9MXZ7T3CXJ60`) und stehen in `store/store.config.json`; der Store-Build-Check ist grün, und das Store-Paket 1.3.0.0 ist gebaut und verifiziert. Offen sind die Store-Screenshots und die Einreichung. Datenschutz-URL, Support und die Freigabetexte stehen fest. `runFullTrust` wird bei der Einreichung begründet, `globalMediaControl` ist eine allgemeine Capability.
+- **Store-Fassung vorbereitet, nicht eingereicht:** Produktname und Identität sind im Partner Center reserviert (Store-ID `9MXZ7T3CXJ60`) und stehen in `store/store.config.json`; der Store-Build-Check ist grün, und das Store-Paket 1.3.0.0 ist gebaut und verifiziert. Die sechs Store-Screenshots liegen lokal vor und sind geprüft; der Upload in Partner Center ist nicht lokal verifiziert. Offen ist die Einreichung. Datenschutz-URL, Support und die Freigabetexte stehen fest. `runFullTrust` wird bei der Einreichung begründet, `globalMediaControl` ist eine allgemeine Capability.
 - **Updates nur mit Release:** Der Selbstupdater der Sideloading-Fassung braucht ein veröffentlichtes GitHub-Release mit einem `.msix`-Asset und Internet. Ohne beides bleibt die installierte Version bestehen.
 - **Sperrbildschirm-Widgets sind OS-abhängig.** Die App liefert die technische Voraussetzung (kleine Größe), aber Windows entscheidet, ob und wo Sperrbildschirm-Widgets angeboten werden.
 - **Nur x64.** Das Widgets-Board unterstützt keine x86-Anbieter.
