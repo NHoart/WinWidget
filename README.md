@@ -252,7 +252,7 @@ Ohne GitHub Actions geht derselbe Ablauf lokal: `Build.ps1` (für den Release-Sc
 
 ## Microsoft Store
 
-Die Store-Fassung ist vorbereitet, aber noch nicht eingereicht. Sie unterscheidet sich in vier Punkten von der Sideloading-Fassung:
+Die Store-Fassung ist vorbereitet, aber noch nicht eingereicht; Submission 1 enthält das 1.3.1.0-Paket (SHA256 `6848d9b5…`), `Validated` und gespeichert. Sie unterscheidet sich in vier Punkten von der Sideloading-Fassung:
 
 - **Identität:** `Name` und `Publisher` kommen aus Partner Center und stehen in [`store/store.config.json`](store/store.config.json); der Store-Build setzt sie beim Packen ein.
 - **Signatur:** Store-Pakete werden nicht lokal signiert, der Store signiert sie.
@@ -526,7 +526,7 @@ Get-ChildItem Cert:\LocalMachine\TrustedPeople |
 
 ## Grenzen dieses Projekts
 
-- **Store-Fassung vorbereitet, nicht eingereicht:** Produktname und Identität sind im Partner Center reserviert (Store-ID `9MXZ7T3CXJ60`) und stehen in `store/store.config.json`; der Store-Build-Check ist grün, und das Store-Paket 1.3.0.0 ist gebaut und verifiziert. Die sechs Store-Screenshots liegen lokal vor und sind geprüft; der Upload in Partner Center ist nicht lokal verifiziert. Offen ist die Einreichung. Datenschutz-URL, Support und die Freigabetexte stehen fest. `runFullTrust` wird bei der Einreichung begründet, `globalMediaControl` ist eine allgemeine Capability.
+- **Store-Fassung vorbereitet, nicht eingereicht:** Produktname und Identität sind im Partner Center reserviert (Store-ID `9MXZ7T3CXJ60`) und stehen in `store/store.config.json`; der Store-Build-Check ist grün, das Store-Paket 1.3.1.0 ist gebaut, mit `Verify-Appx.ps1` und WACK geprüft und in Submission 1 `Validated` gespeichert (nicht übermittelt). Die sechs Store-Screenshots liegen lokal vor und sind geprüft; der Upload in Partner Center ist nicht lokal verifiziert. Offen ist die Einreichung. Datenschutz-URL, Support und die Freigabetexte stehen fest. `runFullTrust` wird bei der Einreichung begründet, `globalMediaControl` ist eine allgemeine Capability.
 - **Updates nur mit Release:** Der Selbstupdater der Sideloading-Fassung braucht ein veröffentlichtes GitHub-Release mit einem `.msix`-Asset und Internet. Ohne beides bleibt die installierte Version bestehen.
 - **Temperatur nur aus der ACPI-Thermalzone.** Einen Kern- oder Die-Sensor liest die App nicht; dafür wären ein Kernel-Treiber oder eine Hersteller-SDK nötig. Der angezeigte Wert ist die heißeste vom BIOS gemeldete Thermalzone und kann von der Die-Temperatur abweichen; auf Mainboards ohne solche Zonen fehlt die Anzeige.
 - **Sperrbildschirm-Widgets sind OS-abhängig.** Die App liefert die technische Voraussetzung (kleine Größe), aber Windows entscheidet, ob und wo Sperrbildschirm-Widgets angeboten werden.
