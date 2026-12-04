@@ -7,7 +7,7 @@ Einreichung selbst. Es gibt noch keine Store-ID und keinen Eintrag im Store.
 
 | | |
 | --- | --- |
-| Paketversion | 1.2.9.0 |
+| Paketversion | 1.3.0.0 |
 | Store-Paket | `artifacts\store\CustomWidgets-<Version>.appx` (unsigniert) |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |

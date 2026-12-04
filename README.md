@@ -532,7 +532,7 @@ Get-ChildItem Cert:\LocalMachine\TrustedPeople |
 
 | Komponente | Version |
 | --- | --- |
-| App-Paket | 1.2.9.0 |
+| App-Paket | 1.3.0.0 |
 | Ziel-Framework | `net10.0-windows10.0.22621.0` |
 | Windows App SDK | 2.6.4 (self-contained) |
 | .NET SDK | 10.0.404 |

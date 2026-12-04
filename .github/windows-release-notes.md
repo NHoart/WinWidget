@@ -5,6 +5,21 @@ braucht hier einen Abschnitt `### Neu in <major>.<minor>.<build>` mit mindestens
 einem Punkt. `scripts\Check-ReleaseNotes.ps1` prüft das; der Store-Build und der
 Workflow brechen ab, wenn der Abschnitt fehlt oder leer ist.
 
+### Neu in 1.3.0
+
+- Das System-Widget zeigt in der mittleren Größe die GPU-Auslastung; gemessen
+  wird die höchste Engine je Adapter, im Leerlauf erscheint 0 % statt eines
+  Strichs, und die Detailzeile nennt den belegten Grafikspeicher.
+- Der Stift im System-Widget und im Desktop-Host blendet CPU, Arbeitsspeicher,
+  GPU und Akku einzeln ein und wieder aus; die Auswahl wird gespeichert, und
+  ohne GPU oder Akku bleibt der jeweilige Schalter deaktiviert.
+- Fehlgeschlagene Updates meldet der Desktop-Host nach dem Neustart und bietet
+  einen erneuten Versuch an; Releases mit mehreren MSIX-Paketen lehnt der
+  Updater ab.
+- Sideloading-Releases werden jetzt automatisch gebaut, signiert und an das
+  GitHub-Release gehängt; weil derselbe Schlüssel weiterverwendet wird,
+  installieren vorhandene Kopien das Update ohne neuen Zertifikatsimport.
+
 ### Neu in 1.2.9
 
 - Auf Geräten ohne Akku verschwindet die Akku-Anzeige vollständig; CPU und
