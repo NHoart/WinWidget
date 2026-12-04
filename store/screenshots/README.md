@@ -72,7 +72,8 @@ Bilder hochladen. Der Store verlangt nur eines.
 
 1. **Auf die Einreichungsversion aktualisieren.** Eingereicht wird 1.3.0.0;
    installiert ist noch 1.2.9.0. Am schnellsten `CustomWidgets.msix` aus der
-   Release `v1.3.0` herunterladen und installieren:
+   [Release v1.3.0](https://github.com/NHoart/WinWidget/releases/tag/v1.3.0)
+   herunterladen und installieren:
 
    ```powershell
    Add-AppxPackage -Path "$env:USERPROFILE\Downloads\CustomWidgets.msix" -ForceApplicationShutdown
@@ -157,6 +158,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\CheckStoreScreenshots.ps1 -St
 
 | Meldung | Ursache und Abhilfe |
 | --- | --- |
+| `Missing folder ...\de` | Ordner fehlt (etwa in einem frischen Klon); `store\screenshots\de` anlegen. |
 | `Missing screenshot ...` | Motiv fehlt oder heißt anders; Namen aus der Tabelle verwenden. |
 | `... is 1280x720; the Store needs at least 1366x768` | Ausschnitt zu klein; größer aufnehmen, nicht hochskalieren. |
 | `... is 3841x2160; the Store accepts at most 3840x2160` | Zu groß; bei 1920 × 1080 kann das nur durch Skalieren entstehen. |
