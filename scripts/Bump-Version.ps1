@@ -62,12 +62,13 @@ function Find-VersionValue {
     param([string]$Path, [string]$Pattern)
 
     if (-not (Test-Path $Path)) {
-        return [pscustomobject]@{ FileExists = $false; Value = $null; Count = 0 }
+        return [pscustomobject]@{ FileExists = $false; Value = $null; Count = 0; Values = @() }
     }
 
     $hits = [regex]::Matches([System.IO.File]::ReadAllText($Path, $utf8), $Pattern)
-    $value = if ($hits.Count -gt 0) { $hits[0].Groups[2].Value } else { $null }
-    return [pscustomobject]@{ FileExists = $true; Value = $value; Count = $hits.Count }
+    $values = @($hits | ForEach-Object { $_.Groups[2].Value })
+    $value = if ($values.Count -gt 0) { $values[0] } else { $null }
+    return [pscustomobject]@{ FileExists = $true; Value = $value; Count = $hits.Count; Values = $values }
 }
 
 function Read-VersionSource {
@@ -145,7 +146,7 @@ if ($Check) {
                 $problems += "$($source.Label): $($source.Hint) was not found."
             }
             elseif ($found.Count -gt 1) {
-                $problems += "$($source.Label): $($found.Count) matches for $($source.Hint); expected exactly one."
+                $problems += "$($source.Label): $($found.Count) matches for $($source.Hint) ($($found.Values -join ', ')); expected exactly one."
             }
             elseif ($found.Value -ne $manifestVersion) {
                 $problems += "$($source.Label): $($source.Hint) is $($found.Value), the manifest has $manifestVersion."
@@ -163,7 +164,7 @@ if ($Check) {
             $problems += "$($source.Label): the sentence with the version was not found."
         }
         elseif ($found.Count -gt 1) {
-            $problems += "$($source.Label): $($found.Count) matches; expected exactly one."
+            $problems += "$($source.Label): $($found.Count) matches ($($found.Values -join ', ')); expected exactly one."
         }
         elseif ($found.Value -ne $expected) {
             $problems += "$($source.Label) says $($found.Value), the manifest has $expected."
@@ -223,7 +224,8 @@ foreach ($source in $primarySources) {
     }
 
     if ($found.Count -ne 1) {
-        throw "The version pattern matches $($found.Count) times in '$($source.Path)'; expected exactly one. Nothing was changed."
+        $foundValues = if ($found.Count -gt 0) { " ($($found.Values -join ', '))" } else { '' }
+        throw "The version pattern matches $($found.Count) times in '$($source.Path)'$foundValues; expected exactly one. Nothing was changed."
     }
 }
 
