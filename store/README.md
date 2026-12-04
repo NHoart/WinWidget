@@ -290,8 +290,7 @@ Die vier gespeicherten Mindest-Systemanforderungen:
 - Für „Jetzt läuft“: ein Player mit System-Mediensteuerung (z. B. Spotify, Windows Media Player, Edge)
 
 > Die Store-Eintragsseite blendet den Abschnitt „Zusätzliche
-> Systemanforderungen“ derzeit aus; die Werte stehen im CSV-Export und bleiben
-> über Import/Export bearbeitbar.
+> Systemanforderungen“ derzeit aus; die Werte sind im CSV-Export enthalten.
 
 ## Historie
 
