@@ -1,12 +1,13 @@
 # Microsoft Store
 
-Status: **Produkt reserviert, Einreichung noch nicht gestartet.** Identität und
+Status: **Produkt reserviert, Entwurf angelegt, nicht eingereicht.** Identität und
 Store-ID stehen in `store/store.config.json`, der Store-Build-Check ist grün
-(Commit `6872d42`). Das Produkt ist angelegt, aber
-noch nicht eingereicht; es fehlen die Store-Screenshots und die Einreichung
-selbst. Das Store-Paket 1.3.0.0 ist gebaut und geprüft (114,9 MB, SHA256
-`d5d585b1…`, unsigniert). Die Namensreservierung verfällt am **4. März 2027**,
-wenn das Produkt bis dahin nicht eingereicht ist.
+(Commit `6872d42`). Submission 1 (`1152921505702597734`) enthält das
+hochgeladene, validierte Store-Paket 1.3.0.0, die sechs Store-Screenshots und
+die deutsche Beschreibung. Preise und Verfügbarkeit, Eigenschaften,
+Altersfreigabe und Submission Options sind noch offen; „Zur Zertifizierung
+übermitteln“ wurde nicht ausgelöst. Die Namensreservierung verfällt am
+**4. März 2027**, wenn das Produkt bis dahin nicht eingereicht ist.
 
 | | |
 | --- | --- |
@@ -14,6 +15,8 @@ wenn das Produkt bis dahin nicht eingereicht ist.
 | Store-ID | `9MXZ7T3CXJ60` |
 | Store-Paket | `artifacts\store\CustomWidgets-<Version>.appx` (unsigniert) |
 | Gebautes Paket | `artifacts\store\CustomWidgets-1.3.0.0.appx` (114,9 MB, SHA256 `d5d585b1…`) |
+| Einreichung | Submission 1 (`1152921505702597734`), Entwurf, nicht übermittelt |
+| Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive, Checker grün |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
 | Sprachen | `de-DE` (Paket und Listing) |
@@ -249,9 +252,8 @@ wirksam.
 
 | Version | Einreichung | Paket | Datum | Status |
 | --- | --- | --- | --- | --- |
-| — | — | — | — | noch keine Einreichung |
 | 1.2.9.0 | — | Testpaket 1.2.9.0 (114,9 MB, SHA256 2266c72b…), verifiziert und gelöscht, nicht eingereicht | 2026-12-04 | nur Test |
-| 1.3.0.0 | — | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, verifiziert, nicht eingereicht | 2026-12-04 | gebaut |
+| 1.3.0.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, hochgeladen und `Validated`; sechs Screenshots und Beschreibung gespeichert | 2026-12-04 | Entwurf, nicht übermittelt |
 
 ## Historie
 
@@ -266,6 +268,7 @@ wirksam.
 | 2026-12-04 | Produkt „Eigene Widgets“ im Partner Center reserviert (Store-ID `9MXZ7T3CXJ60`), Identität in `store.config.json` eingetragen; `Build.ps1 -Store -Check` grün. |
 | 2026-12-04 | Store-Paket 1.3.0.0 aus `40f4a51` und der Identität aus `6872d42` gebaut (114,9 MB, SHA256 `d5d585b1…`) und mit `Verify-Appx.ps1` ohne `-TestIdentity` geprüft; liegt in `artifacts\store`. |
 | 2026-12-04 | Identität und Store-ID mit `6872d42` committet und gepusht; die Dokumentation wurde anschließend nachgezogen. Der Tag-Workflow sieht die Identität jetzt. |
+| 2026-12-04 | Submission 1 im Partner Center angelegt: Paket 1.3.0.0 hochgeladen und validiert, sechs Screenshots und die deutsche Beschreibung gespeichert; Entwurf, nicht übermittelt. |
 
 ## Was ist neu
 
@@ -447,14 +450,15 @@ Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
 | --- | --- | --- |
 | Partner-Center-Konto und Produktname | nein | erledigt (reserviert 2026-12-04; Einreichung bis 2027-03-04, sonst verfällt der Name) |
 | `store.config.json` mit Identität, Anzeigename, Store-ID | nein | erledigt (Store-ID `9MXZ7T3CXJ60`; mit `6872d42` committet) |
-| Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | ja | du (installierte App) |
+| Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | nein | erledigt (sechs Motive, Checker grün, im Entwurf hochgeladen) |
+| Preise/Verfügbarkeit, Eigenschaften, Altersfreigabe, Submission Options | ja (vor Übermittlung) | du (Partner Center) |
 | Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
 | Freigabe `runFullTrust` | ja (Zertifizierung) | du (Submission options) |
 | Freigabe `globalMediaControl` | nein (allgemeine Capability) | — |
 | Store-Paket bauen | nein | erledigt (Code `40f4a51`, Identität `6872d42`, `Verify-Appx.ps1` grün) |
 | Windows App Certification Kit | empfohlen, nicht blockierend | du (Windows SDK) |
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | du |
-| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | fertig |
+| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung und Screenshots gespeichert; Features, Keywords und weitere Listing-Felder offen |
 
 ## Checkliste
 
@@ -463,12 +467,13 @@ Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
       Platzhalter läuft durch.
 - [x] Store-Paket gebaut und `Verify-Appx.ps1` ohne `-TestIdentity` geprüft.
 - [x] `Bump-Version.ps1 -Check` und `Check-ReleaseNotes.ps1` laufen durch.
-- [ ] `CheckStoreScreenshots.ps1` läuft durch (ggf. mit `-SkipLockScreen`).
-- [ ] Altes Paket in der Einreichung entfernen, dann das neue hochladen.
-- [ ] Unter „Sprachen, die in Paketen unterstützt werden“ steht `de-DE`.
-- [ ] Listing aus `store\listing.md`, Screenshots nach
-      `store/screenshots/README.md` und Altersfreigabe eingetragen; „Was ist
-      neu“ bei der ersten Einreichung leer.
+- [x] `CheckStoreScreenshots.ps1` läuft durch (ggf. mit `-SkipLockScreen`).
+- [x] Paket 1.3.0.0 hochgeladen und `Validated`; kein altes Paket vorhanden.
+- [x] Unter „Sprachen, die in Paketen unterstützt werden“ steht `de-DE`.
+- [x] Beschreibung und sechs Screenshots im deutschen Listing gespeichert.
+- [ ] Übrige Listing-Felder aus `store\listing.md` (Features, Keywords,
+      Copyright, Support, Website) und Altersfreigabe eintragen; „Was ist neu“
+      bei der ersten Einreichung leer.
 - [ ] Produktdeklarationen und Kategorie wie oben gesetzt.
 - [ ] Unter Submission options den `runFullTrust`-Text eingetragen und die
       Zertifizierungsnotizen übernommen.
