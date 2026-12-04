@@ -364,7 +364,8 @@ public partial class DesktopHostWindow : Window
         BatteryStat.Visibility = Shown(batteryVisible);
 
         int columns = VisibleColumnCount();
-        ApplyStatDetails(columns);
+        bool compact = SystemMetricsLayout.IsCompact(columns);
+        ApplyStatDetails(compact);
 
         // While the editor owns the card face, the values stay hidden so their
         // text cannot shine through or peek around the editor panel.
@@ -377,7 +378,7 @@ public partial class DesktopHostWindow : Window
 
             // Five values only stay on one line at the smaller type size; four
             // or fewer keep the large figures.
-            Style valueStyle = (Style)FindResource(columns >= 5 ? "StatValueDense" : "StatValue");
+            Style valueStyle = (Style)FindResource(compact ? "StatValueDense" : "StatValue");
             CpuValue.Style = valueStyle;
             RamValue.Style = valueStyle;
             GpuValue.Style = valueStyle;
@@ -429,23 +430,23 @@ public partial class DesktopHostWindow : Window
     }
 
     /// <summary>
-    /// The CPU and memory detail lines follow the number of visible tiles: five
-    /// columns leave about 74 px each, so they switch to the short form. Called
-    /// from the layout as well, so toggling a value updates them immediately
-    /// instead of waiting for the next 15 s sample.
+    /// The CPU and memory detail lines switch to the short form with the same
+    /// <see cref="SystemMetricsLayout"/> rule the type size uses. Called from the
+    /// layout as well, so toggling a value updates them immediately instead of
+    /// waiting for the next 15 s sample.
     /// </summary>
-    private void ApplyStatDetails(int columns)
+    private void ApplyStatDetails(bool compact)
     {
         if (_lastSystemSnapshot is not { } snapshot)
         {
             return;
         }
 
-        CpuDetail.Text = columns >= 5
+        CpuDetail.Text = compact
             ? $"{snapshot.LogicalProcessors} Kerne"
             : $"{snapshot.LogicalProcessors} logische Kerne";
         RamDetail.Text = snapshot.MemoryTotalBytes > 0
-            ? columns >= 5
+            ? compact
                 ? $"{Gigabytes(snapshot.MemoryUsedBytes)} / {Gigabytes(snapshot.MemoryTotalBytes)} GB"
                 : $"{Gigabytes(snapshot.MemoryUsedBytes)} von {Gigabytes(snapshot.MemoryTotalBytes)} GB"
             : "Nicht verfügbar";

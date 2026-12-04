@@ -268,7 +268,7 @@ internal static class Cards
         // Five values leave roughly 60 px per column: the labels drop to their
         // abbreviations and the detail lines step aside so every number stays
         // on one line. The small card never holds five values.
-        bool dense = !small && valueCount >= 5;
+        bool dense = !small && SystemMetricsLayout.IsCompact(valueCount);
 
         var columns = new List<object>();
         if (selection.Cpu)
