@@ -241,16 +241,16 @@ von Updater und Banner; die Oberfläche entspricht der Sideload-Fassung.
 | 2026-12-03 | Release-Workflow für das signierte Sideloading-MSIX angelegt; `Verify-Msix.ps1` und `New-SigningCertificate.ps1` ergänzt. |
 | 2026-12-03 | Release 1.2.9: Sideloading-Updater nur im Sideload-Build, Store-Paket ohne Updater und ohne Updates-Banner, Startmenü-Klick zeigt den Host acht Sekunden. |
 | 2026-12-04 | Datenschutz- und Support-URLs festgelegt, Einreichungs-, Altersfreigabe-, Deklarations- und Preisangaben ergänzt; Capability-Aussagen korrigiert (`globalMediaControl` allgemein, `runFullTrust` eingeschränkt) und die Screenshot-Hinweise für die nicht installierbare Store-Fassung präzisiert. |
-| 2026-12-04 | Store-Unterlagen committet und gepusht (`fff2a97`, `31413d6`): Datenschutzseite live, Kurzbegründung für `runFullTrust` ergänzt, Skriptliste vervollständigt. |
+| 2026-12-04 | Store-Unterlagen committet und gepusht: Datenschutzseite live, Kurzbegründung für `runFullTrust` ergänzt, Skriptliste vervollständigt. |
 
 ## Was ist neu
 
 Die Texte stehen in `store\listing.md` und werden aus
 `.github\windows-release-notes.md` abgeleitet. Bei der **ersten** Einreichung
-bleibt das Feld „Was ist neu in dieser Version“ in Partner Center leer; der Text
-gilt ab dem ersten Update.
-
-- Deutsch: „Erste Store-Version (1.2.9.0): Widgets „Jetzt läuft“ und „System“ …“
+bleibt das Feld „Was ist neu in dieser Version“ in Partner Center leer; ab dem
+ersten Update steht dort der Abschnitt `### Neu in <version>`, höchstens 1.500
+Zeichen. Für 1.2.9 gibt es keinen Text, weil die Version die erste Einreichung
+ist.
 
 ## Screenshots
 

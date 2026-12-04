@@ -167,4 +167,4 @@ if ($problems.Count -gt 0) {
     exit 1
 }
 
-Write-Host "Store screenshots: ok ($($listingLanguages.Count) languages x $($motifs.Count) motifs, at least ${minimumWidth}x${minimumHeight})." -ForegroundColor Green
+Write-Host "Store screenshots: ok ($($listingLanguages.Count) languages x $($motifs.Count) motifs, ${minimumWidth}x${minimumHeight} to ${maximumWidth}x${maximumHeight}, max 50 MB)." -ForegroundColor Green

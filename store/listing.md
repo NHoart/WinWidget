@@ -96,14 +96,10 @@ Lautstärke
 
 ## Was ist neu in dieser Version
 
-> Bei der ersten Einreichung bleibt dieses Feld in Partner Center leer. Der Text
-> gilt ab dem ersten Update.
-
-Erste Store-Version (1.2.9.0): Widgets „Jetzt läuft“ und „System“ für
-Widgets-Board und Sperrbildschirm sowie ein Desktop-Host mit
-Wiedergabesteuerung und Lautstärkeregler. Auf Geräten ohne Akku entfällt die
-Akku-Anzeige; die angezeigten Werte im Host lassen sich einzeln ein- und
-ausblenden.
+> Bei der ersten Einreichung bleibt dieses Feld in Partner Center leer. Ab dem
+> ersten Update steht hier der Text aus `.github\windows-release-notes.md`
+> (Abschnitt `### Neu in <version>`), höchstens 1.500 Zeichen. Für 1.2.9 gibt es
+deshalb keinen Text: Die Version ist die erste Einreichung.
 
 ## Zusätzliche Systemanforderungen
 
