@@ -1,9 +1,9 @@
 # Microsoft Store
 
 Status: **weitgehend einreichungsfertig.** Build, Identitäts-Injektion, Listing,
-Datenschutz, Support und Prüfskripte sind fertig; es fehlen die
-Partner-Center-Identität, die Store-Screenshots, der Push der Datenschutzseite
-und die Einreichung selbst. Es gibt noch keine Store-ID und keinen Eintrag im Store.
+Datenschutz, Support und Prüfskripte sind fertig, die Datenschutzseite ist
+gepusht; es fehlen die Partner-Center-Identität, die Store-Screenshots und die
+Einreichung selbst. Es gibt noch keine Store-ID und keinen Eintrag im Store.
 
 | | |
 | --- | --- |
@@ -60,10 +60,11 @@ Capability und braucht keine Freigabe. Die Texte stehen
 Weicht der reservierte Produktname vom `DisplayName` im Manifest ab, beide
 angleichen („Eigene Widgets“), damit Store-Seite und App gleich heißen.
 
-Die Datenschutz-URL zeigt auf `store\privacy.md` im `main`-Branch. Sie muss vor
-der Einreichung gepusht und ohne Anmeldung erreichbar sein; ein eigener
-GitHub-Pages-Auftritt ist nicht nötig. Der Support läuft über GitHub-Issues;
-wer keine Issues möchte, trägt stattdessen eine Support-Adresse ein.
+Die Datenschutz-URL zeigt auf `store\privacy.md` im `main`-Branch. Sie ist
+gepusht und ohne Anmeldung erreichbar (Commit `fff2a97`, Stand 4. Dezember
+2026); ein eigener GitHub-Pages-Auftritt ist nicht nötig. Der Support läuft über
+GitHub-Issues; wer keine Issues möchte, trägt stattdessen eine Support-Adresse
+ein.
 
 ## Einreichung im Partner Center
 
@@ -208,7 +209,7 @@ Nur zum Testen der Verpackung gibt es `-AllowPlaceholderIdentity` (oder
   Version, Tag), gültige Signatur und Übereinstimmung mit dem committeten
   Vertrauensanker `.github\sideload-signing.cer`, Updater-Endpunkt; gibt Größe
   und SHA256 aus.
-- `Check-ReleaseNotes.ps1` und `CheckStoreScreenshots.ps1` wie oben.
+- `Check-ReleaseNotes.ps1` wie oben, `CheckStoreScreenshots.ps1` wie unten.
 - Der Store-Build erzeugt das Fenster-XAML ohne Updates-Banner aus
   `DesktopHostWindow.xaml` (`scripts\New-StoreWindowXaml.ps1`, Target vor dem
   XAML-Compiler); der Sideload-Build kompiliert die Quelle unverändert.
@@ -308,7 +309,7 @@ die Zertifizierungsnotizen ergänzt.
 
 > Eigene Widgets ist eine paketierte WPF-/.NET-Desktop-App
 > (Windows.FullTrustApplication) mit zwei Windows-11-Widgets und einem optionalen
-> Desktop-Host. `runFullTrust` wird benötigt, weil der Widget-Anbieter als
+> Desktop-Host. runFullTrust wird benötigt, weil der Widget-Anbieter als
 > Out-of-Process-COM-Server läuft und die App Desktop-APIs verwendet, die im
 > App-Container nicht verfügbar sind: die System-Mediensteuerung
 > (GlobalSystemMediaTransportControlsSessionManager) für die laufende Wiedergabe,
@@ -319,6 +320,34 @@ die Zertifizierungsnotizen ergänzt.
 > Treiber oder Dienste und ändert keine Systemeinstellungen außer der
 > Master-Lautstärke, wenn der Nutzer den Regler bewegt. Sie bringt ihre eigene
 > .NET-Laufzeit mit; die Store-Fassung hat keinen Netzwerkzugriff.
+
+#### runFullTrust (kurz, unter 500 Zeichen)
+
+Das Feld für die Begründung zeigt keinen Zähler und keine Fehlermeldung.
+Berichte zum Einreichungsformular nennen ein Limit von rund 500 Zeichen, bei dem
+längere Texte still abgeschnitten werden; Microsoft nennt kein Limit. Nimm
+deshalb die Kurzfassung, solange das Feld nicht sichtbar mehr aufnimmt, und die
+lange Fassung nur, wenn sie vollständig stehen bleibt. Die Kurzfassung enthält
+weiterhin die Aussagen, auf die es der Zertifizierung ankommt.
+
+Englisch (433 Zeichen):
+
+> Eigene Widgets is a packaged WPF/.NET app whose widget provider runs as a
+> full-trust out-of-process COM server. It needs runFullTrust for the system
+> media session, PDH counters for CPU/GPU, memory and battery APIs, and Core
+> Audio volume. It runs as the signed-in user, requests no administrator
+> rights, installs no drivers or services, and changes no setting except the
+> volume the user adjusts. The Store build has no network access.
+
+Deutsch (480 Zeichen):
+
+> Eigene Widgets ist eine paketierte WPF-/.NET-App, deren Widget-Anbieter als
+> Full-Trust-Out-of-Process-COM-Server läuft. runFullTrust wird für die
+> Mediensteuerung, PDH-Zähler für CPU/GPU, Arbeitsspeicher und Akku sowie die
+> Core-Audio-Lautstärke benötigt. Die App läuft als angemeldeter Benutzer,
+> fordert keine Administratorrechte an, installiert keine Treiber oder Dienste
+> und ändert nur die Lautstärke, die der Nutzer regelt. Die Store-Fassung hat
+> keinen Netzwerkzugriff.
 
 ### globalMediaControl (allgemein, keine Freigabe)
 
@@ -373,10 +402,10 @@ Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
 >    is the active output device.
 > 7. No account, network access, telemetry, advertising or in-app purchases;
 >    everything stays local.
-> 8. `globalMediaControl` is a general-use capability and is used only to read
+> 8. globalMediaControl is a general-use capability and is used only to read
 >    the current media session and to send previous/play-pause/next to that same
 >    session.
-> 9. `runFullTrust` is required because the widget provider is a full-trust
+> 9. runFullTrust is required because the widget provider is a full-trust
 >    out-of-process COM server and the host uses Win32 APIs; see Submission
 >    options.
 
@@ -395,7 +424,7 @@ Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
 | Partner-Center-Konto und Produktname | ja | du (Browser) |
 | `store.config.json` mit Identität, Anzeigename, Store-ID | ja | du / ich nach Eingabe |
 | Store-Screenshots (≥ 1366 × 768) | ja | du (installierte App) |
-| Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | ja | du (Commit/Push) |
+| Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
 | Freigabe `runFullTrust` | ja (Zertifizierung) | du (Submission options) |
 | Freigabe `globalMediaControl` | nein (allgemeine Capability) | — |
 | Store-Paket bauen | nein | `Build.ps1 -Store` |
@@ -405,7 +434,7 @@ Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
 
 ## Checkliste
 
-- [ ] Datenschutz- und Support-URL gepusht und ohne Anmeldung erreichbar.
+- [x] Datenschutz- und Support-URL gepusht und ohne Anmeldung erreichbar.
 - [ ] Partner-Center-Identität in `store.config.json`, `-Store -Check` ohne
       Platzhalter läuft durch.
 - [ ] Store-Paket gebaut und `Verify-Appx.ps1` ohne `-TestIdentity` geprüft.

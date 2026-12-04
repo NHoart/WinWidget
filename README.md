@@ -66,6 +66,12 @@ scripts/
   Install.ps1                  Dev-Zertifikat vertrauen + MSIX sideloaden
   Verify-Msix.ps1              prüft das signierte Sideloading-MSIX
   New-SigningCertificate.ps1   erzeugt den Release-Signaturschlüssel
+  Bump-Version.ps1             setzt die Version in allen Quellen (-Check prüft nur)
+  Check-ReleaseNotes.ps1       prüft den Release-Notes-Abschnitt
+  New-StoreWindowXaml.ps1      erzeugt das Store-XAML ohne Update-Banner
+  Verify-Appx.ps1              prüft das unsignierte Store-Paket
+  CheckStoreScreenshots.ps1    prüft Motive und Maße der Screenshots
+  Get-StoreVersion.ps1         liest die Store-Version zur Store-ID
 artifacts/                     Build-Ausgabe (nicht versioniert)
 ```
 
