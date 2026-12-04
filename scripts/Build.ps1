@@ -363,9 +363,12 @@ function Test-StoreManifest {
     if ($Manifest.Capabilities -notcontains "$restrictedCapabilityNamespace|runFullTrust") {
         $problems += 'Manifest: rescap:runFullTrust is missing; packaged Win32 apps need it.'
     }
+    else {
+        $notes += 'Restricted capability rescap:runFullTrust is declared: justify it in Partner Center under Submission options -> Restricted capabilities.'
+    }
 
-    if ($Manifest.Capabilities -contains "$widgetsCapabilityNamespace|globalMediaControl") {
-        $notes += 'Restricted capability uap7:globalMediaControl is declared: justify it in Partner Center under Submission options -> Restricted capabilities. Certification approves it separately.'
+    if ($Manifest.Capabilities -notcontains "$widgetsCapabilityNamespace|globalMediaControl") {
+        $problems += 'Manifest: uap7:globalMediaControl is missing; "Jetzt läuft" cannot read the media session without it.'
     }
 
     return [pscustomobject]@{

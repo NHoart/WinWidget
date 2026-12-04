@@ -183,7 +183,7 @@ Die Fassung außerhalb des Microsoft Store aktualisiert sich selbst; die Store-F
 - **Angebot:** Ist eine höhere Version verfügbar, erscheint über den beiden Karten ein Banner mit Version, **Installieren** und **Später**. „Später“ blendet es bis zur nächsten täglichen Prüfung aus. Ohne laufenden Desktop-Host (Autostart deaktiviert, App geschlossen) findet keine Prüfung statt.
 - **Installation:** **Installieren** lädt das MSIX nach `%LOCALAPPDATA%\CustomWidgets\updates`, prüft Paketname, Publisher und Version gegen die installierte App (die Signatur prüft Windows beim Installieren), beendet den Host und installiert mit `Add-AppxPackage -ForceUpdateFromAnyVersion`. Danach startet der Host neu. Voraussetzungen sind dieselben wie bei der ersten Installation: vertrautes Entwicklungszertifikat und Sideloading/Entwicklermodus.
 - **Store-Fassung:** `Package.SignatureKind` erkennt eine Store-Installation; dort ist der Updater vollständig abgeschaltet. Store-Pakete aktualisiert weiterhin der Store.
-- **Daten:** Die Prüfung ist ein anonymer HTTPS-Aufruf an die GitHub-API; es werden keine Nutzerdaten übertragen. Abgesehen davon bleibt die App ohne Netzwerkzugriff.
+- **Daten:** Die Prüfung ist ein HTTPS-Aufruf an die GitHub-API mit eigenem User-Agent; GitHub sieht dabei die IP-Adresse. Medien-, System- oder Nutzungsdaten werden nicht übertragen, und die App speichert IP-Adresse und User-Agent nicht. Abgesehen davon bleibt die App ohne Netzwerkzugriff.
 - **Protokoll:** `%LOCALAPPDATA%\CustomWidgets\logs\provider.log` (Prüfung, Download) und `%LOCALAPPDATA%\CustomWidgets\updates\install.log` (Installation). Bei paketierter Ausführung kann Windows den Log-Pfad in den Paket-LocalCache umleiten.
 
 ### Ein Release veröffentlichen
@@ -243,11 +243,12 @@ Ohne GitHub Actions geht derselbe Ablauf lokal: `Build.ps1` (für den Release-Sc
 
 ## Microsoft Store
 
-Die Store-Fassung ist vorbereitet, aber noch nicht eingereicht. Sie unterscheidet sich in drei Punkten von der Sideloading-Fassung:
+Die Store-Fassung ist vorbereitet, aber noch nicht eingereicht. Sie unterscheidet sich in vier Punkten von der Sideloading-Fassung:
 
 - **Identität:** `Name` und `Publisher` kommen aus Partner Center und stehen in [`store/store.config.json`](store/store.config.json); der Store-Build setzt sie beim Packen ein.
 - **Signatur:** Store-Pakete werden nicht lokal signiert, der Store signiert sie.
 - **Eintrag:** Die App erscheint im Startmenü, weil der Store reine Headless-Apps ohne Sonderfreigabe ablehnt.
+- **Updates:** kein Selbstupdater; die Store-Fassung enthält weder Update-Prüfung noch Updates-Banner, der Store aktualisiert sie.
 
 Der Store-Build läuft auf GitHub in [`.github/workflows/windows-store.yml`](.github/workflows/windows-store.yml): ein Tag `v<Version>` baut das echte Paket als Artefakt `CustomWidgets-appx`, alle anderen Läufe ein Testpaket `CustomWidgets-appx-test` (30 Tage Aufbewahrung). Solange `store\store.config.json` keine Partner-Center-Identität enthält, überspringt der Workflow den Store-Build bei einem Tag; ein Sideloading-Release ist davon nicht betroffen. Store-Pakete werden nie an ein GitHub-Release gehängt; das Release enthält nur das signierte Sideloading-MSIX für den Updater.
 
@@ -417,7 +418,7 @@ Die Adaptive Cards verwenden ausschließlich vom Host eingefärbte Standardtexte
 <uap7:Capability Name="globalMediaControl" />
 ```
 
-`globalMediaControl` ist eine **eingeschränkte Capability**. Für Sideloading ist keine Microsoft-Freigabe nötig; bei einer Store-Veröffentlichung müsste sie begründet und genehmigt werden; der Freigabetext steht in [`store/README.md`](store/README.md). Die App fordert keine Netzwerk-, Kamera- oder Dateisystem-Capabilities an.
+`globalMediaControl` ist eine **allgemeine Capability** und braucht keine Store-Freigabe. `runFullTrust` ist eine **eingeschränkte Capability**; paketierte Win32-Apps brauchen sie, und die Einreichung begründet sie unter „Submission options“ (Texte in [`store/README.md`](store/README.md)). Die App fordert keine Netzwerk-, Kamera- oder Dateisystem-Capabilities an.
 
 ---
 
@@ -511,7 +512,7 @@ Get-ChildItem Cert:\LocalMachine\TrustedPeople |
 
 ## Grenzen dieses Projekts
 
-- **Store-Fassung vorbereitet, nicht eingereicht:** Build, Identität, Unterlagen und Listing-Texte liegen in [`store/`](store/README.md). Offen sind die Partner-Center-Werte (Identität, Store-ID), die Store-Screenshots und die Freigabe der eingeschränkten Capability durch die Zertifizierung.
+- **Store-Fassung vorbereitet, nicht eingereicht:** Build, Identität, Unterlagen und Listing-Texte liegen in [`store/`](store/README.md). Offen sind die Partner-Center-Werte (Identität, Store-ID) und die Store-Screenshots; Datenschutz-URL, Support und die Freigabetexte stehen fest. `runFullTrust` wird bei der Einreichung begründet, `globalMediaControl` ist eine allgemeine Capability.
 - **Updates nur mit Release:** Der Selbstupdater der Sideloading-Fassung braucht ein veröffentlichtes GitHub-Release mit einem `.msix`-Asset und Internet. Ohne beides bleibt die installierte Version bestehen.
 - **Sperrbildschirm-Widgets sind OS-abhängig.** Die App liefert die technische Voraussetzung (kleine Größe), aber Windows entscheidet, ob und wo Sperrbildschirm-Widgets angeboten werden.
 - **Nur x64.** Das Widgets-Board unterstützt keine x86-Anbieter.

@@ -4,7 +4,10 @@ param(
     [string]$ScreenshotsPath,
 
     # Optional: also compare the set with the live Store listing.
-    [string]$StoreId
+    [string]$StoreId,
+
+    # Windows builds without lock screen widgets cannot provide motif 04.
+    [switch]$SkipLockScreen
 )
 
 $ErrorActionPreference = 'Stop'
@@ -21,9 +24,12 @@ if ([string]::IsNullOrEmpty($ScreenshotsPath)) {
     $ScreenshotsPath = Join-Path $repoRoot 'store\screenshots'
 }
 
-# Keep this list in sync with store\README.md and store\listing.md.
+# Keep this list in sync with store\screenshots\README.md.
 $minimumWidth = 1366
 $minimumHeight = 768
+$maximumWidth = 3840
+$maximumHeight = 2160
+$maximumBytes = 50MB
 $motifs = @(
     '01-board',
     '02-jetzt-laeuft',
@@ -32,6 +38,10 @@ $motifs = @(
     '05-desktop-host',
     '06-lautstaerke'
 )
+
+if ($SkipLockScreen) {
+    $motifs = @($motifs | Where-Object { $_ -ne '04-sperrbildschirm' })
+}
 
 function Get-PngSize {
     param([string]$Path)
@@ -66,7 +76,7 @@ foreach ($language in $listingLanguages) {
     $folder = Join-Path $ScreenshotsPath $short
 
     if (-not (Test-Path $folder)) {
-        $problems += "Missing folder 'store\screenshots\$short' for the listing language '$language'."
+        $problems += "Missing folder '$folder' for the listing language '$language'."
         continue
     }
 
@@ -74,7 +84,7 @@ foreach ($language in $listingLanguages) {
         $fileName = "$short-$motif.png"
         $filePath = Join-Path $folder $fileName
         if (-not (Test-Path $filePath)) {
-            $problems += "Missing screenshot 'store\screenshots\$short\$fileName'."
+            $problems += "Missing screenshot '$filePath'."
             continue
         }
 
@@ -88,6 +98,16 @@ foreach ($language in $listingLanguages) {
 
         if ($size.Width -lt $minimumWidth -or $size.Height -lt $minimumHeight) {
             $problems += "'$fileName' is $($size.Width)x$($size.Height); the Store needs at least ${minimumWidth}x${minimumHeight}."
+        }
+
+        if ($size.Width -gt $maximumWidth -or $size.Height -gt $maximumHeight) {
+            $problems += "'$fileName' is $($size.Width)x$($size.Height); the Store accepts at most ${maximumWidth}x${maximumHeight}."
+        }
+
+        $sizeBytes = (Get-Item $filePath).Length
+        if ($sizeBytes -gt $maximumBytes) {
+            $sizeMb = [Math]::Round($sizeBytes / 1MB, 1)
+            $problems += "'$fileName' is $sizeMb MB; the Store accepts at most 50 MB."
         }
     }
 }

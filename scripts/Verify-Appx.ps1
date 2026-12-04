@@ -23,6 +23,7 @@ $storeConfigPath = Join-Path $repoRoot 'store\store.config.json'
 $packagePath = [System.IO.Path]::GetFullPath($Path)
 
 $restrictedCapabilityNamespace = 'http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities'
+$widgetsCapabilityNamespace = 'http://schemas.microsoft.com/appx/manifest/uap/windows10/7'
 
 if (-not (Test-Path $packagePath)) {
     throw "Package not found at '$packagePath'."
@@ -146,6 +147,10 @@ if ($visualElements -and $visualElements.HasAttribute('AppListEntry') -and $visu
 
 if ($capabilities -notcontains "$restrictedCapabilityNamespace|runFullTrust") {
     $problems += 'rescap:runFullTrust is missing.'
+}
+
+if ($capabilities -notcontains "$widgetsCapabilityNamespace|globalMediaControl") {
+    $problems += 'uap7:globalMediaControl is missing; "Jetzt läuft" cannot read the media session without it.'
 }
 
 if ($TestIdentity) {

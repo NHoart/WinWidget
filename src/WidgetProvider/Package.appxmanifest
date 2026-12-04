@@ -174,8 +174,7 @@
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
     <!-- Needed by GlobalSystemMediaTransportControlsSessionManager. This is a
-         restricted capability: Store submissions must justify it in Partner Center
-         (Submission options), and certification approves it separately. -->
+         general-use capability: the Store does not require a separate approval. -->
     <uap7:Capability Name="globalMediaControl" />
   </Capabilities>
 </Package>

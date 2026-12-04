@@ -1,8 +1,9 @@
 # Microsoft Store
 
-Status: **vorbereitet, nicht eingereicht.** Build, Identitäts-Injektion,
-Unterlagen und Prüfskripte sind fertig; es gibt noch keine Store-ID und keinen
-Eintrag im Store.
+Status: **weitgehend einreichungsfertig.** Build, Identitäts-Injektion, Listing,
+Datenschutz, Support und Prüfskripte sind fertig; es fehlen die
+Partner-Center-Identität, die Store-Screenshots, der Push der Datenschutzseite
+und die Einreichung selbst. Es gibt noch keine Store-ID und keinen Eintrag im Store.
 
 | | |
 | --- | --- |
@@ -33,8 +34,10 @@ Der Store-Build kompiliert Update-Prüfung und Installer aus (`STORE_BUILD`,
 gesetzt von `Build.ps1 -Store`) und erzeugt das Fenster-XAML ohne Banner aus
 `DesktopHostWindow.xaml`; `Verify-Appx.ps1` prüft, dass das Paket weder
 `api.github.com` noch `UpdateBanner`/`Update verfügbar` enthält.
-`globalMediaControl` ist eine eingeschränkte Capability und wird bei der
-Einreichung begründet.
+`runFullTrust` ist eine eingeschränkte Capability und wird bei der Einreichung
+unter **Submission options** begründet; `globalMediaControl` ist eine allgemeine
+Capability und braucht keine Freigabe. Die Texte stehen
+[unten](#freigabetexte-für-die-einreichung).
 
 ## Angaben für Partner Center
 
@@ -45,13 +48,103 @@ Einreichung begründet.
 | `Package/Identity/Publisher` | `publisher` (`CN=<GUID>`) | `store\store.config.json` |
 | Publisher-Anzeigename | `publisherDisplayName` | `store\store.config.json` |
 | Store-ID (Product ID) | `storeId` (12 Zeichen, beginnt mit `9`) | `store\store.config.json` |
-| Support-Kontakt | Adresse oder URL | `store\listing.md` |
-| Datenschutz-URL | öffentliche URL zu `store\privacy.md` | `store\listing.md` |
+| Kategorie | `Personalization`, Unterkategorie `Themes` (optional) | Properties |
+| Preis | kostenlos | Pricing and availability |
+| Märkte | alle Märkte | Pricing and availability |
+| Altersfreigabe | IARC-Fragebogen, siehe unten | Age ratings |
+| Support-Kontakt | https://github.com/NHoart/WinWidget/issues | `store\listing.md` |
+| Datenschutz-URL | https://github.com/NHoart/WinWidget/blob/main/store/privacy.md | `store\privacy.md` |
 | Copyright | © 2026 Noah (github.com/NHoart) | `store\listing.md` |
 | Website | https://github.com/NHoart/WinWidget | `store\listing.md` |
 
 Weicht der reservierte Produktname vom `DisplayName` im Manifest ab, beide
 angleichen („Eigene Widgets“), damit Store-Seite und App gleich heißen.
+
+Die Datenschutz-URL zeigt auf `store\privacy.md` im `main`-Branch. Sie muss vor
+der Einreichung gepusht und ohne Anmeldung erreichbar sein; ein eigener
+GitHub-Pages-Auftritt ist nicht nötig. Der Support läuft über GitHub-Issues;
+wer keine Issues möchte, trägt stattdessen eine Support-Adresse ein.
+
+## Einreichung im Partner Center
+
+Die Reihenfolge entspricht dem Assistenten. Konto, Identität und Zertifizierung
+sind an die Person gebunden und lassen sich nicht automatisieren.
+
+1. **Konto und Name.** Entwicklerkonto abschließen und „Eigene Widgets“
+   reservieren. Für ein Hobbyprojekt ohne gewerbliche Absicht ist das
+   Individual-Konto richtig; gewerbliche Distribution braucht ein Company-Konto.
+   Der reservierte Name muss zum `DisplayName` im Manifest passen.
+2. **Identität übernehmen.** Unter **Product identity** `Package/Identity/Name`,
+   `Package/Identity/Publisher` und `Package/Properties/PublisherDisplayName`
+   in `store\store.config.json` eintragen; die Store-ID steht nach dem
+   Reservieren des Namens auf der App-Übersicht. Danach
+   `Build.ps1 -Store -Check` ohne `-AllowPlaceholderIdentity` ausführen.
+3. **Paket bauen.** `Build.ps1 -Store` erzeugt
+   `artifacts\store\CustomWidgets-<Version>.appx` und `SHA256SUMS.txt`;
+   `Verify-Appx.ps1` prüft das Paket. Es bleibt unsigniert.
+4. **Einreichung anlegen.** **Start submission**, dann **Packages**: das `.appx`
+   hochladen und ein altes Paket vorher entfernen. Unter „Sprachen, die in
+   Paketen unterstützt werden“ steht `de-DE`.
+5. **Pricing and availability.** Kostenlos, alle Märkte, öffentliche Zielgruppe,
+   verfügbar und auffindbar, Veröffentlichung so bald wie möglich.
+6. **Properties.** Kategorie, Datenschutz-URL, Website und Support-Kontakt aus
+   der Tabelle oben; Produktdeklarationen wie unten. Die Frage, ob die App
+   personenbezogene Daten verarbeitet, mit **Ja** beantworten: Sie liest
+   Medienmetadaten, Systemwerte und die Lautstärke und verarbeitet sie nur
+   lokal; sie überträgt sie nicht.
+7. **Age ratings.** Fragebogen wie unten ausfüllen und Bewertung erzeugen.
+8. **Store listing (Deutsch (Deutschland)).** Texte aus `store\listing.md`,
+   Screenshots nach `store\screenshots\README.md`, „Was ist neu“ bei der ersten
+   Einreichung leer.
+9. **Submission options.** Freigabetext für `runFullTrust` eintragen, die
+   Zertifizierungshinweise aus diesem Dokument übernehmen und die
+   Veröffentlichung nicht sperren.
+10. **Submit to the Store.** Nach der Zertifizierung die Live-Version mit
+    `Get-StoreVersion.ps1 -StoreId <Store-ID>` lesen und in der Tabelle unten
+    festhalten.
+
+## Altersfreigabe (IARC)
+
+Der Fragebogen wird bei der ersten Einreichung vollständig verlangt; die
+Bewertung gilt danach für alle Updates. Kategorie **App** (kein Spiel). Alle
+Fragen zu Gewalt, Blut, sexuellen Inhalten, Nacktheit, Sprache,
+Drogen/Alkohol/Tabak, Glücksspiel, Horror, Diskriminierung, Werbung, Käufen,
+nutzergeneriertem Inhalt, Online-Interaktion, Standortfreigabe, Weitergabe
+persönlicher Daten und uneingeschränktem Internetzugang mit **Nein**
+beantworten.
+
+Falls eine Frage nach Inhalten Dritter kommt: Die App zeigt ausschließlich
+Titel, Interpret, Album und Cover der Wiedergabe, die der Nutzer selbst in einer
+anderen App gestartet hat. Sie hat keinen Katalog, keine Suche und keinen
+Netzwerkzugang und wählt keine Inhalte selbst aus. Erwartet wird die niedrigste
+Stufe (USK 0, PEGI 3, 3+); die Note vergibt IARC.
+
+## Produktdeklarationen
+
+| Deklaration | Auswahl | Grund |
+| --- | --- | --- |
+| Käufe außerhalb des Store-Commerce | aus | keine Käufe |
+| Getestet nach Accessibility-Richtlinien | aus | nicht geprüft; erst ankreuzen, wenn Tastatur, Screenreader, Kontrast und Hoher Kontrast getestet sind |
+| Installation auf anderen Laufwerken | an (Standard) | die App läuft von jedem Laufwerk |
+| OneDrive-Sicherung der App-Daten | aus | Die Datenschutzerklärung sagt, dass die gespeicherten Angaben das Gerät nicht verlassen; eine OneDrive-Sicherung würde das widerlegen |
+| Game-Clips | aus | kein Spiel |
+| Stift-/Ink-Eingabe | aus | der Stift im Widget ist ein Symbol, keine Freihandeingabe |
+| Generative KI | aus | keine KI-Funktionen |
+
+## Preis und Verfügbarkeit
+
+| Feld | Eintrag |
+| --- | --- |
+| Base price | kostenlos |
+| Markets | alle Märkte (die Oberfläche ist deutsch, das Listing liegt nur auf Deutsch vor) |
+| Audience | öffentlich |
+| Discoverability | verfügbar und auffindbar |
+| Schedule | veröffentlichen, sobald zertifiziert; nie einstellen |
+| Free trial / Sale | aus |
+| Organizational licensing | Standard |
+
+Die Einordnung `Personalization` passt zu Widgets; falls die Zertifizierung sie
+bemängelt, ist `Utilities + tools` die Ausweichkategorie.
 
 ## Automatischer Build
 
@@ -67,7 +160,9 @@ Store-Pakete werden **nie** an ein GitHub-Release gehängt; dort liegt nur das
 signierte Sideloading-MSIX für den Updater. Gebaut und veröffentlicht wird es
 von [`.github/workflows/windows-release.yml`](../.github/workflows/windows-release.yml)
 bei einem Tag (Signaturschlüssel aus den Repository-Secrets).
-Ein Tag ohne echte Identität oder ohne Release Notes bricht ab; dann entsteht kein Store-Paket.
+Ein Tag ohne echte Identität überspringt den Store-Build mit einem Hinweis im
+Lauf; ein Tag ohne Release Notes bricht ab. In beiden Fällen entsteht kein
+Store-Paket.
 
 ## Store-Paket lokal bauen
 
@@ -102,12 +197,13 @@ Nur zum Testen der Verpackung gibt es `-AllowPlaceholderIdentity` (oder
 ## Prüfungen der Skripte
 
 - `Build.ps1 -Store -Check`: Identität, Anzeigename, Store-ID-Format, Version,
-  Sprachkonsistenz, `runFullTrust`, Hinweis auf `globalMediaControl`,
-  Identitäts-Injektion in einer Manifest-Kopie.
-- `Verify-Appx.ps1`: gepacktes `AppxManifest.xml` (Version, x64, `de-DE`, kein
-  `AppListEntry="none"`, `runFullTrust`, Identität), unsigniertes Paket; das
-  Sideloading-Paket muss Updater-Endpunkt/Updates-Banner enthalten, das
-  Store-Paket darf beides nicht enthalten; gibt Größe und SHA256 aus.
+  Sprachkonsistenz, `runFullTrust` mit Hinweis auf die Begründung,
+  `globalMediaControl` und Identitäts-Injektion in einer Manifest-Kopie.
+- `Verify-Appx.ps1`: Store-Paket (unsigniert) gegen das gepackte
+  `AppxManifest.xml` (Version, x64, `de-DE`, kein `AppListEntry="none"`,
+  `runFullTrust` und `globalMediaControl`, Identität); es darf weder
+  Updater-Endpunkt noch Updates-Banner enthalten; gibt Größe und SHA256 aus.
+  Das signierte Sideloading-MSIX prüft `Verify-Msix.ps1`.
 - `Verify-Msix.ps1`: Sideloading-Paket gegen das Manifest (Identität, Publisher,
   Version, Tag), gültige Signatur und Übereinstimmung mit dem committeten
   Vertrauensanker `.github\sideload-signing.cer`, Updater-Endpunkt; gibt Größe
@@ -125,12 +221,16 @@ Workflow-Lauf, Commit und Datum bei der Einreichung in der Tabelle unten
 festgehalten; die Quellen sind dann das Workflow-Artefakt (30 Tage) und das bei
 Partner Center hochgeladene Paket.
 
+Die Store-Fassung lässt sich ohne lokale Testsigatur nicht installieren, weil
+sie unsigniert ist. Geprüft sind Manifest, Identität, Sprachen und das Fehlen
+von Updater und Banner; die Oberfläche entspricht der Sideload-Fassung.
+
 ## Store-Einreichungen
 
 | Version | Einreichung | Paket | Datum | Status |
 | --- | --- | --- | --- | --- |
 | — | — | — | — | noch keine Einreichung |
-| 1.2.9.0 | — | Testpaket 1.2.9.0 (114,9 MB), verifiziert und gelöscht, nicht eingereicht | 2026-12-03 | nur Test |
+| 1.2.9.0 | — | Testpaket 1.2.9.0 (114,9 MB, SHA256 2266c72b…), verifiziert und gelöscht, nicht eingereicht | 2026-12-04 | nur Test |
 
 ## Historie
 
@@ -139,75 +239,154 @@ Partner Center hochgeladene Paket.
 | 2026-12-03 | Store-Workflow, Version-Bump, Release-Notes-Prüfung, Paket-Verifikation und Screenshot-Checker angelegt; Testpaket gebaut, geprüft und gelöscht. |
 | 2026-12-03 | Release-Workflow für das signierte Sideloading-MSIX angelegt; `Verify-Msix.ps1` und `New-SigningCertificate.ps1` ergänzt. |
 | 2026-12-03 | Release 1.2.9: Sideloading-Updater nur im Sideload-Build, Store-Paket ohne Updater und ohne Updates-Banner, Startmenü-Klick zeigt den Host acht Sekunden. |
+| 2026-12-04 | Datenschutz- und Support-URLs festgelegt, Einreichungs-, Altersfreigabe-, Deklarations- und Preisangaben ergänzt; Capability-Aussagen korrigiert (`globalMediaControl` allgemein, `runFullTrust` eingeschränkt) und die Screenshot-Hinweise für die nicht installierbare Store-Fassung präzisiert. |
 
 ## Was ist neu
 
 Die Texte stehen in `store\listing.md` und werden aus
-`.github\windows-release-notes.md` abgeleitet:
+`.github\windows-release-notes.md` abgeleitet. Bei der **ersten** Einreichung
+bleibt das Feld „Was ist neu in dieser Version“ in Partner Center leer; der Text
+gilt ab dem ersten Update.
 
 - Deutsch: „Erste Store-Version (1.2.9.0): Widgets „Jetzt läuft“ und „System“ …“
 
 ## Screenshots
 
-Anforderungen: mindestens ein Screenshot, mindestens 1366 × 768, PNG, deutsche
-Oberfläche, keine Fensterrahmen anderer Apps oder Betriebssysteme.
+Anforderungen: mindestens ein Screenshot, höchstens zehn, PNG, 1366 × 768 bis
+3840 × 2160, maximal 50 MB, deutsche Oberfläche, keine Fensterrahmen anderer
+Apps oder Betriebssysteme und keine zusätzlichen Logos, Icons oder Werbetexte
+im Bild. Anzahl, Motive und Aufnahme stehen in
+[`screenshots/README.md`](screenshots/README.md).
 
-Ablage: `store\screenshots\<sprache>\<sprache>-<NN>-<motiv>.png`, sechs Motive
-je Sprache (Details und Aufnahme in
-[`screenshots/README.md`](screenshots/README.md)). Die Picker-Bilder aus
-`Assets\*Screenshot*.png` sind 300 × 304 groß und damit zu klein für das
-Store-Listing.
+Ablage: `store\screenshots\<sprache>\<sprache>-<NN>-<motiv>.png`. Die
+Picker-Bilder aus `Assets\*Screenshot*.png` sind 300 × 304 groß und damit zu
+klein für das Store-Listing.
+
+Das Store-Paket ist unsigniert und lässt sich ohne lokale Testsigatur nicht
+installieren. Wer die exakte Store-Fassung testen will, kann eine Kopie mit
+einem selbstsignierten Zertifikat auf den Store-Publisher test-signieren und
+dieses Zertifikat lokal vertrauen; für die Bilder genügt die
+Sideloading-Fassung derselben Version. Sie zeigt dieselbe Oberfläche, nur die
+Paketidentität und der Update-Banner unterscheiden sich. Der Banner darf nicht im Bild sein, die
+installierte Version muss also die neueste sein.
+
+Das Store-Logo kommt aus dem Paket (`Assets\StoreLogo.png`, 50 × 50); ein
+zusätzliches 1:1-Bild (300 × 300) ist optional und ersetzt dann das Paketlogo.
+
+Bietet der Windows-Build keine Sperrbildschirm-Widgets, Motiv 4 weglassen und
+`CheckStoreScreenshots.ps1 -SkipLockScreen` verwenden; der Store verlangt nur
+einen Screenshot.
 
 Prüfen: `powershell -ExecutionPolicy Bypass -File .\scripts\CheckStoreScreenshots.ps1`
-(mit `-StoreId 9…` zusätzlich gegen das Live-Listing).
+(mit `-StoreId 9…` zusätzlich gegen das Live-Listing, ggf. mit
+`-SkipLockScreen`). Der Checker prüft die Motivliste und ist damit strenger als
+der Store.
 
-## Freigabetext für die eingeschränkte Capability
+## Freigabetexte für die Einreichung
+
+`runFullTrust` ist die einzige eingeschränkte Capability; der Text gehört unter
+**Submission options → Restricted capabilities**. `globalMediaControl` ist eine
+allgemeine Capability und braucht keine Freigabe; der Text steht hier, weil er
+die Zertifizierungsnotizen ergänzt.
+
+### runFullTrust (englisch)
+
+> Eigene Widgets is a packaged WPF/.NET desktop app
+> (Windows.FullTrustApplication) with two Windows 11 widgets and an optional
+> desktop host. It needs runFullTrust because the widget provider is an
+> out-of-process COM server and because the app uses desktop APIs that are not
+> available in an app container: the system media transport controls
+> (GlobalSystemMediaTransportControlsSessionManager) for the current playback,
+> PDH performance counters for CPU/GPU, GlobalMemoryStatusEx and
+> GetSystemPowerStatus for memory and battery, and Core Audio
+> (IAudioEndpointVolume) for the master volume. The app runs as the signed-in
+> user, requests no administrator rights, installs no drivers or services, and
+> changes no system settings except the master volume when the user moves the
+> slider. It ships its own .NET runtime; the Store build has no network access.
+
+### runFullTrust (deutsch)
+
+> Eigene Widgets ist eine paketierte WPF-/.NET-Desktop-App
+> (Windows.FullTrustApplication) mit zwei Windows-11-Widgets und einem optionalen
+> Desktop-Host. `runFullTrust` wird benötigt, weil der Widget-Anbieter als
+> Out-of-Process-COM-Server läuft und die App Desktop-APIs verwendet, die im
+> App-Container nicht verfügbar sind: die System-Mediensteuerung
+> (GlobalSystemMediaTransportControlsSessionManager) für die laufende Wiedergabe,
+> PDH-Leistungsindikatoren für CPU/GPU, GlobalMemoryStatusEx und
+> GetSystemPowerStatus für Arbeitsspeicher und Akku sowie Core Audio
+> (IAudioEndpointVolume) für die Master-Lautstärke. Die App läuft als
+> angemeldeter Benutzer, fordert keine Administratorrechte an, installiert keine
+> Treiber oder Dienste und ändert keine Systemeinstellungen außer der
+> Master-Lautstärke, wenn der Nutzer den Regler bewegt. Sie bringt ihre eigene
+> .NET-Laufzeit mit; die Store-Fassung hat keinen Netzwerkzugriff.
+
+### globalMediaControl (allgemein, keine Freigabe)
 
 Englisch:
 
 > The app shows the currently playing media in a Windows widget and controls it
 > with the media controls Windows provides. It uses
 > GlobalSystemMediaTransportControlsSessionManager to read the title, artist,
-> album and playback status of the active session and to send previous,
+> album, cover and playback status of the active session and to send previous,
 > play/pause and next to that same session. The capability is used only for
-> that: no data is stored, no data is transmitted, no other media content is
-> read, and there is no background monitoring without a pinned widget.
+> that: no playback data is stored or transmitted and no other media content is
+> read. The session is read only to display it in the widget or the desktop
+> host.
 
 Deutsch:
 
 > Die App zeigt die aktuell laufende Medienwiedergabe in einem Windows-Widget
 > und steuert sie über die von Windows bereitgestellten Mediensteuerungen. Dafür
 > liest sie über GlobalSystemMediaTransportControlsSessionManager Titel,
-> Interpret, Album und Wiedergabestatus der aktiven Sitzung und sendet Zurück,
-> Play/Pause und Weiter an dieselbe Sitzung. Die Capability wird ausschließlich
-> dafür verwendet: Es werden keine Daten gespeichert oder übertragen und keine
-> anderen Medieninhalte gelesen.
+> Interpret, Album, Cover und Wiedergabestatus der aktiven Sitzung und sendet
+> Zurück, Play/Pause und Weiter an dieselbe Sitzung. Die Capability wird
+> ausschließlich dafür verwendet: Es werden keine Wiedergabedaten gespeichert
+> oder übertragen und keine anderen Medieninhalte gelesen.
 
 ## Hinweise für die Zertifizierung
 
+Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
+
 > Eigene Widgets is a Windows 11 widget provider with an optional desktop host.
-> It has no main window and no sign-in.
+> It has no main window and no sign-in. The Store build has no network access
+> and no updater. The UI and this listing are in German. Version 1.2.9.0.
 >
-> 1. Install the app and open the Widgets Board with Win+W.
-> 2. Choose "Widgets hinzufügen" (+) at the top, open "Eigene Widgets" and add
->    "Jetzt läuft" and "System". Both support the small and medium size; the
->    lock screen only accepts the small size.
+> 1. Install the app. It appears in the Start menu as "Eigene Widgets";
+>    launching it shows the desktop host for eight seconds, the quickest way to
+>    see the UI.
+> 2. Open the Widgets Board with Win+W. Choose "Widgets hinzufügen" (+) at the
+>    top, open "Eigene Widgets" and add "Jetzt läuft" and "System". Both support
+>    the small and medium size; the lock screen only accepts the small size. The
+>    provider can take a minute to appear.
 > 3. Start playback in an app that uses the system media controls (Spotify,
 >    Windows Media Player or Edge). "Jetzt läuft" shows title, artist, album and
 >    cover, and its buttons control playback.
-> 4. "System" shows CPU, RAM, GPU utilization and battery; the battery tile is hidden on devices
->    without a battery and the GPU tile when no GPU counters are available.
+> 4. "System" shows CPU, RAM and battery in both sizes; the medium size also
+>    shows GPU utilization. The battery tile is hidden on devices without a
+>    battery and the GPU tile when no GPU counters are available.
 > 5. The desktop host starts at sign-in. It is visible only while the desktop is
 >    in the foreground and hides behind normal windows by design; press Win+D or
->    click the desktop to see it. The app entry in the Start menu also shows it
->    for eight seconds.
+>    click the desktop to see it. The Start menu entry also shows it for eight
+>    seconds.
 > 6. Drag the host on an empty card area to move it. The volume slider sets the
 >    system master volume, the speaker icon mutes, and the name under the slider
 >    is the active output device.
 > 7. No account, network access, telemetry, advertising or in-app purchases;
 >    everything stays local.
-> 8. The globalMediaControl capability is used only to read the current media
->    session and to send previous/play-pause/next to that same session.
+> 8. `globalMediaControl` is a general-use capability and is used only to read
+>    the current media session and to send previous/play-pause/next to that same
+>    session.
+> 9. `runFullTrust` is required because the widget provider is a full-trust
+>    out-of-process COM server and the host uses Win32 APIs; see Submission
+>    options.
+
+## Quellen
+
+- [Store readiness checklist for MSIX apps](https://learn.microsoft.com/en-us/windows/apps/publish/store-readiness-checklist)
+- [App screenshots, images, and trailers](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/screenshots-and-images)
+- [App capability declarations](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/app-capability-declarations)
+- [Submission options](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/manage-submission-options)
+- [Age ratings for MSIX apps](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/age-ratings)
 
 ## Offene Punkte
 
@@ -216,23 +395,30 @@ Deutsch:
 | Partner-Center-Konto und Produktname | ja | du (Browser) |
 | `store.config.json` mit Identität, Anzeigename, Store-ID | ja | du / ich nach Eingabe |
 | Store-Screenshots (≥ 1366 × 768) | ja | du (installierte App) |
-| Support-Kontakt und Datenschutz-URL | ja | du |
-| Freigabe `globalMediaControl` | ja (Zertifizierung) | du (Partner Center) |
+| Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | ja | du (Commit/Push) |
+| Freigabe `runFullTrust` | ja (Zertifizierung) | du (Submission options) |
+| Freigabe `globalMediaControl` | nein (allgemeine Capability) | — |
 | Store-Paket bauen | nein | `Build.ps1 -Store` |
+| Windows App Certification Kit | empfohlen, nicht blockierend | du (Windows SDK) |
+| Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | du |
 | Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | fertig |
 
 ## Checkliste
 
+- [ ] Datenschutz- und Support-URL gepusht und ohne Anmeldung erreichbar.
 - [ ] Partner-Center-Identität in `store.config.json`, `-Store -Check` ohne
       Platzhalter läuft durch.
 - [ ] Store-Paket gebaut und `Verify-Appx.ps1` ohne `-TestIdentity` geprüft.
 - [ ] `Bump-Version.ps1 -Check` und `Check-ReleaseNotes.ps1` laufen durch.
+- [ ] `CheckStoreScreenshots.ps1` läuft durch (ggf. mit `-SkipLockScreen`).
 - [ ] Altes Paket in der Einreichung entfernen, dann das neue hochladen.
 - [ ] Unter „Sprachen, die in Paketen unterstützt werden“ steht `de-DE`.
-- [ ] Listing aus `store\listing.md`, Screenshots und „Was ist neu“ eingetragen.
-- [ ] `CheckStoreScreenshots.ps1` läuft durch (ggf. mit `-StoreId`).
+- [ ] Listing aus `store\listing.md`, Screenshots nach
+      `store/screenshots/README.md` und Altersfreigabe eingetragen; „Was ist
+      neu“ bei der ersten Einreichung leer.
+- [ ] Produktdeklarationen und Kategorie wie oben gesetzt.
+- [ ] Unter Submission options den `runFullTrust`-Text eingetragen und die
+      Zertifizierungsnotizen übernommen.
 - [ ] Nach der Zertifizierung die Live-Version mit `Get-StoreVersion.ps1
       -StoreId <Store-ID>` lesen und hier festhalten.
-- [ ] Freigabetext für `globalMediaControl` und Zertifizierungsnotizen
-      eingetragen.
 - [ ] Alte Prüfkopien von Paketen gelöscht, SHA256 im Store-Dokument notiert.
