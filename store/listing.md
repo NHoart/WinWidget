@@ -85,7 +85,7 @@ Stiftsymbol: CPU, RAM, GPU und Akku einzeln ein- und ausblenden; Board und Deskt
 Randlos ohne Taskleisten- und Alt-Tab-Eintrag; Klicks bedienen die Widgets ohne Fokuswechsel
 Sauberer Leerzustand „Keine Wiedergabe“, wenn kein Player läuft
 
-## Keywords (max. 7, je max. 30 Zeichen)
+## Keywords (max. 7, je max. 40 Zeichen)
 
 > Eine Zeile pro Keyword einfügen; keine Nummerierung.
 

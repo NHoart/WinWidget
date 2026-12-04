@@ -259,7 +259,7 @@ wirksam.
 | Version | Einreichung | Paket | Datum | Status |
 | --- | --- | --- | --- | --- |
 | 1.2.9.0 | — | Testpaket 1.2.9.0 (114,9 MB, SHA256 2266c72b…), verifiziert und gelöscht, nicht eingereicht | 2026-12-04 | nur Test |
-| 1.3.0.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, hochgeladen und `Validated`; sechs Screenshots und Beschreibung gespeichert | 2026-12-04 | Entwurf, nicht übermittelt |
+| 1.3.0.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, hochgeladen und `Validated`; sechs Screenshots, Beschreibung, Features, Keywords und Copyright gespeichert | 2026-12-04 | Entwurf, nicht übermittelt |
 
 ## Historie
 
@@ -275,6 +275,7 @@ wirksam.
 | 2026-12-04 | Store-Paket 1.3.0.0 aus `40f4a51` und der Identität aus `6872d42` gebaut (114,9 MB, SHA256 `d5d585b1…`) und mit `Verify-Appx.ps1` ohne `-TestIdentity` geprüft; liegt in `artifacts\store`. |
 | 2026-12-04 | Identität und Store-ID mit `6872d42` committet und gepusht; die Dokumentation wurde anschließend nachgezogen. Der Tag-Workflow sieht die Identität jetzt. |
 | 2026-12-04 | Submission 1 im Partner Center angelegt: Paket 1.3.0.0 hochgeladen und validiert, sechs Screenshots und die deutsche Beschreibung gespeichert; Entwurf, nicht übermittelt. |
+| 2026-12-04 | Optionale Listing-Felder im Entwurf gespeichert: 20 Produktfeatures, 7 Keywords und Copyright; nichts eingereicht. |
 
 ## Was ist neu
 
@@ -464,7 +465,7 @@ Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
 | Store-Paket bauen | nein | erledigt (Code `40f4a51`, Identität `6872d42`, `Verify-Appx.ps1` grün) |
 | Windows App Certification Kit | empfohlen, nicht blockierend | du (Windows SDK) |
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | du |
-| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung, Screenshots und Zertifizierungsnotizen gespeichert; Features, Keywords und Copyright offen |
+| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung, sechs Screenshots, Features, Keywords, Copyright und Zertifizierungsnotizen gespeichert; „Was ist neu“ bleibt bei der ersten Einreichung leer |
 
 ## Checkliste
 
@@ -481,8 +482,8 @@ Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
       (Personalisierung, Datenschutz, Website, Support), Altersfreigabe
       (IARC 3+, USK 0/„Freigegeben ohne Altersbeschränkung“) und Submission
       Options (`runFullTrust`-Begründung, Zertifizierungsnotizen) gespeichert.
-- [ ] Übrige Listing-Felder aus `store\listing.md` (Features, Keywords,
-      Copyright) ergänzen; „Was ist neu“ bei der ersten Einreichung leer.
+- [x] Features, Keywords und Copyright aus `store\listing.md` im deutschen
+      Listing gespeichert; „Was ist neu“ bei der ersten Einreichung leer.
 - [ ] Nach der Zertifizierung die Live-Version mit `Get-StoreVersion.ps1
       -StoreId <Store-ID>` lesen und hier festhalten.
 - [ ] Alte Prüfkopien von Paketen gelöscht, SHA256 im Store-Dokument notiert.
