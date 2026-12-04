@@ -98,8 +98,8 @@ Lautstärke
 
 > Bei der ersten Einreichung bleibt dieses Feld in Partner Center leer. Ab dem
 > ersten Update steht hier der Text aus `.github\windows-release-notes.md`
-> (Abschnitt `### Neu in <version>`), höchstens 1.500 Zeichen. Für 1.2.9 gibt es
-deshalb keinen Text: Die Version ist die erste Einreichung.
+> (Abschnitt `### Neu in <version>`), höchstens 1.500 Zeichen. Für die erste
+> Einreichung (1.3.0) gibt es deshalb keinen Text.
 
 ## Zusätzliche Systemanforderungen
 

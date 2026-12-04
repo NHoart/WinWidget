@@ -13,16 +13,55 @@ verlangt standardmäßig alle sechs Motive.
 Die Bilder aus `Assets\*Screenshot*.png` (Widget-Picker, 300 × 304) sind zu
 klein für das Store-Listing und zählen nicht.
 
+## Aufnahmegerät (geprüft am 4. Dezember 2026)
+
+| | |
+| --- | --- |
+| Monitor | 1 × 1920 × 1080 (primär) |
+| Skalierung | 100 % (96 DPI) |
+| Arbeitsfläche | 1920 × 1032; Taskleiste sichtbar (48 px) |
+| Design | dunkel (Windows und Apps) |
+| Windows | 11, Build 26300.9974 (26H2) |
+| Desktopsymbole | sichtbar |
+
+Daraus folgt für die Aufnahme:
+
+- **An Auflösung und Skalierung nichts ändern.** 1920 × 1080 bei 100 % erfüllt
+  die Vorgabe und liefert scharfe Bilder. Nicht nachträglich skalieren, auch
+  nicht „auf 1366 × 768 verkleinern“.
+- **Vollbild ist 1920 × 1080** und damit mitten im erlaubten Bereich. Ausschnitte
+  müssen mindestens 1366 × 768 Bildpunkte groß sein.
+- **Board und Host belegen nur einen Teil des Bildschirms.** Ein Ausschnitt nur
+  darum bleibt leicht unter 1366 px; deshalb die Desktopfläche daneben mit ins
+  Bild nehmen, sonst reißt der Checker die Mindestgröße.
+- **Die Taskleiste ist sichtbar und 48 px hoch.** Für die Aufnahme die
+  automatische Ausblendung einschalten (Einstellungen → Personalisierung →
+  Taskleiste → Taskleistenverhalten → Taskleiste automatisch ausblenden) und
+  danach zurückstellen; dann sind Vollbilder 1920 × 1080 ohne Leiste. Wer nichts
+  umstellen will, schneidet unten 48 px weg; 1920 × 1032 bleibt gültig.
+- **Desktopsymbole sind sichtbar.** Für alle Motive ausblenden (Rechtsklick auf
+  den Desktop → Ansicht → Desktopsymbole anzeigen), danach wieder einschalten.
+  Fremde App-Symbole im Bild sind vermeidbare Marken und wirken unruhig.
+- **Das Hintergrundbild ist ein Unsplash-Foto (optional).** Ein einfarbig
+  dunkles Hintergrundbild hält die Bilder ruhiger und vermeidet fremde Motive;
+  danach zurückstellen. Der Austausch ist nicht nötig, nur eine Empfehlung.
+- **Sperrbildschirm-Widgets sind ab diesem Build verfügbar** (höchstens vier).
+  Ob die Einstellungsseite den Abschnitt „Widgets“ zeigt, entscheidet über
+  Motiv 4; sonst `-SkipLockScreen` verwenden und fünf Bilder hochladen.
+
+Auf einem anderen Rechner vorher prüfen, ob mindestens 1366 × 768 bei 100 %
+eingestellt sind; die Schritte gelten entsprechend.
+
 ## Motive (sechs je Sprache)
 
-| Datei | Motiv |
-| --- | --- |
-| `de-01-board.png` | Widgets-Board mit „Jetzt läuft“ und „System“ |
-| `de-02-jetzt-laeuft.png` | „Jetzt läuft“ mittel mit Cover, Titel, Interpret |
-| `de-03-system.png` | „System“ mittel mit CPU, RAM, GPU und, falls vorhanden, Akku |
-| `de-04-sperrbildschirm.png` | Sperrbildschirm-Einstellungen mit hinzugefügtem Widget |
-| `de-05-desktop-host.png` | Desktop-Host mit Wiedergabe- und Systemkarte |
-| `de-06-lautstaerke.png` | Lautstärkeregler mit Prozentwert, Gerätenamen, Stumm |
+| Datei | Motiv | Bildbereich |
+| --- | --- | --- |
+| `de-01-board.png` | Widgets-Board mit „Jetzt läuft“ und „System“ | Vollbild 1920 × 1080 |
+| `de-02-jetzt-laeuft.png` | „Jetzt läuft“ mittel mit Cover, Titel, Interpret | Board plus Desktop, ≥ 1366 × 768 |
+| `de-03-system.png` | „System“ mittel mit CPU, RAM, GPU und, falls vorhanden, Akku | Board plus Desktop, ≥ 1366 × 768 |
+| `de-04-sperrbildschirm.png` | Sperrbildschirm-Einstellungen mit hinzugefügtem Widget | Inhaltsbereich der Einstellungen, ≥ 1366 × 768 |
+| `de-05-desktop-host.png` | Desktop-Host mit Wiedergabe- und Systemkarte | Vollbild 1920 × 1080 |
+| `de-06-lautstaerke.png` | Lautstärkeregler mit Prozentwert, Gerätenamen, Stumm | Vollbild, bei Bedarf zugeschnitten |
 
 In der Reihenfolge `01` bis `06` hochladen, damit das Listing mit dem Board
 beginnt. Bietet der Windows-Build keine Sperrbildschirm-Widgets, Motiv 4
@@ -31,31 +70,97 @@ Bilder hochladen. Der Store verlangt nur eines.
 
 ## Aufnehmen
 
-1. Die **Sideloading-Fassung** derselben Version bauen und installieren
-   (`Build.ps1`, danach `Install.ps1` als Administrator). Das Store-Paket ist
-   unsigniert und lässt sich ohne lokale Testsigatur nicht installieren; die
-   Oberfläche ist identisch. Der Update-Banner darf nicht im Bild sein – die
-   installierte Version muss die neueste sein, sonst vorher aktualisieren.
-2. Bildschirmauflösung mindestens 1366 × 768, besser 1920 × 1080; Skalierung
-   100 %, damit die Bilder scharf sind.
-3. Screenshot-Werkzeug auf ein Fenster oder einen Bereich von mindestens
-   1366 × 768 einstellen (z. B. Snipping Tool im Rechteckmodus).
-4. Motive 1–3: **Win+W**, beide Widgets hinzufügen, Größen wie oben, aufnehmen.
-   Für Motiv 1 das Board möglichst nur mit diesen beiden Widgets zeigen.
-5. Motiv 4: **Einstellungen → Personalisierung → Sperrbildschirm → Widgets**.
-6. Motive 5–6: Desktop anzeigen, den Host wie gewünscht verschieben, Lautstärke
-   über den Regler ändern; für „Stumm“ das Lautsprecher-Symbol nutzen.
-7. Bilder unter den Namen oben ablegen und prüfen:
+1. **Auf die Einreichungsversion aktualisieren.** Eingereicht wird 1.3.0.0;
+   installiert ist noch 1.2.9.0. Am schnellsten `CustomWidgets.msix` aus der
+   Release `v1.3.0` herunterladen und installieren:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\CheckStoreScreenshots.ps1
-```
+   ```powershell
+   Add-AppxPackage -Path "$env:USERPROFILE\Downloads\CustomWidgets.msix" -ForceApplicationShutdown
+   ```
+
+   Das Release-Zertifikat ist bereits vertraut. Alternativ bietet der
+   Desktop-Host das Update im Banner an, sobald die tägliche Prüfung fällig ist;
+   der Zeitpunkt der letzten Prüfung überlebt einen Neustart, das kann also bis
+   zu 24 Stunden dauern. Danach prüfen:
+
+   ```powershell
+   Get-AppxPackage CustomWidgets.WidgetProvider | Select-Object Name, Version, Status
+   ```
+
+   Erwartet: `1.3.0.0`, `Ok`. Der Update-Banner muss danach verschwunden sein;
+   erscheint er weiterhin, ist die Installation nicht durchgelaufen und die
+   Bilder wären veraltet. Danach den Desktop-Host über das Startmenü neu starten
+   und das Widgets-Board einmal schließen und wieder öffnen, damit die Widgets
+   die neue Fassung laden. Die Sideloading-Fassung zeigt dieselbe Oberfläche wie
+   das Store-Paket, das ohne lokale Testsigatur nicht installierbar ist.
+
+2. **Störungen ausschalten.** Benachrichtigungen stummschalten (Einstellungen →
+   System → Benachrichtigungen → Nicht stören), fremde Fenster schließen und
+   Desktopsymbole ausblenden; wer mag, setzt für die Aufnahme ein ruhiges,
+   dunkles Hintergrundbild.
+
+3. **Aufnehmen.** Vollbilder mit `Win+PrtScn`; das speichert ein PNG mit
+   1920 × 1080 unter `C:\Users\<Name>\Pictures\Screenshots` und ändert den
+   Fokus nicht. Bei ausgeblendeter Taskleiste die Maus von der unteren Kante
+   wegbewegen, sonst klappt sie ins Bild. `Win+Shift+S` nimmt den Fokus und
+   lässt Board und Host verschwinden; deshalb nur für Motiv 4 (Einstellungen)
+   verwenden und den Ausschnitt im Snipping Tool als PNG speichern. Bei 100 %
+   entspricht der Rahmen genau den Bildpunkten im fertigen Bild.
+
+4. **Motive 1–3.** `Win+W` öffnen, über „Widgets hinzufügen“ (+) beide eigenen
+   Widgets anheften und fremde Karten über „…“ (Weitere Optionen) entfernen:
+   **Widget lösen** bei angehefteten Karten, **Widget ausblenden** bei festen
+   Karten wie Wetter. Beide in mittlerer Größe („…“ → Größe → Mittel). Falls das
+   Board Feeds zeigt, über das Zahnrad die Feed-Anzeige ausschalten, damit keine
+   fremden Nachrichten im Bild stehen.
+   Motiv 1 als Vollbild mit beiden Karten. Für Motiv 2 die System-Karte lösen
+   und nur „Jetzt läuft“ stehen lassen, für Motiv 3 umgekehrt; so steht die
+   jeweilige Karte im Mittelpunkt. Der Bildbereich bleibt mindestens
+   1366 × 768 groß.
+
+5. **Motiv 4.** Einstellungen → Personalisierung → Sperrbildschirm → Widgets;
+   „Eigene Widgets“ in kleiner Größe hinzufügen. Das Fenster maximieren und nur
+   den Inhaltsbereich ohne Titelleiste aufnehmen. Fehlt der Abschnitt „Widgets“,
+   Motiv 4 überspringen.
+
+6. **Motive 5–6.** Desktop anzeigen und den Host einblenden (Startmenü-Eintrag
+   „Eigene Widgets“ zeigt ihn acht Sekunden, sonst Autostart abwarten). Host
+   dorthin ziehen, wo die Karten vollständig zu sehen sind. Für Motiv 6 die
+   Lautstärke über den Regler ändern; für „Stumm“ das Lautsprechersymbol
+   verwenden. Als Vollbild aufnehmen; die Taskleiste ist dann ausgeblendet oder
+   wird unten weggeschnitten.
+
+7. **Zuschneiden.** In Paint oder im Snipping Tool nur **zuschneiden**, nicht
+   „Größe ändern“. Als PNG speichern; ein umbenanntes JPEG erkennt der Checker
+   nicht als PNG.
+
+8. **Ablegen und prüfen.** Dateien unter den Namen oben in
+   `store\screenshots\de\` speichern, dann:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\CheckStoreScreenshots.ps1
+   ```
+
+   Erwartete Ausgabe:
+
+   ```text
+   Store screenshots: ok (1 languages x 6 motifs, 1366x768 to 3840x2160, max 50 MB).
+   ```
 
 Nach einer neuen Einreichung zusätzlich gegen das Live-Listing prüfen:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\CheckStoreScreenshots.ps1 -StoreId 9XXXXXXXXXX
 ```
+
+## Wenn der Checker meckert
+
+| Meldung | Ursache und Abhilfe |
+| --- | --- |
+| `Missing screenshot ...` | Motiv fehlt oder heißt anders; Namen aus der Tabelle verwenden. |
+| `... is 1280x720; the Store needs at least 1366x768` | Ausschnitt zu klein; größer aufnehmen, nicht hochskalieren. |
+| `... is 3841x2160; the Store accepts at most 3840x2160` | Zu groß; bei 1920 × 1080 kann das nur durch Skalieren entstehen. |
+| `Not a PNG file` | JPEG oder anderes Format; als PNG speichern. |
 
 Immer den kompletten Satz aller Sprachen hochladen, nie eine Mischung; das
 Listing zeigt die alten Bilder, bis die Einreichung zertifiziert und

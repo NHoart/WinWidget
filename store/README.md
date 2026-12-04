@@ -189,7 +189,7 @@ Nur zum Testen der Verpackung gibt es `-AllowPlaceholderIdentity` (oder
   `-Check` prüft sie, `-Check -Tag v1.3.0` zusätzlich den Release-Tag.
 - Regeln: vier Teile, der vierte ist `0`, und jede neue Einreichung muss höher
   sein als die im Store aktive Version. Für die erste Einreichung ist
-  `1.2.9.0` gültig.
+  `1.3.0.0` gültig.
 - Jede Version braucht in `.github\windows-release-notes.md` einen Abschnitt
   `### Neu in <major>.<minor>.<build>` mit mindestens einem Punkt;
   `scripts\Check-ReleaseNotes.ps1` prüft das, der Store-Build und der Workflow
@@ -242,6 +242,7 @@ von Updater und Banner; die Oberfläche entspricht der Sideload-Fassung.
 | 2026-12-03 | Release 1.2.9: Sideloading-Updater nur im Sideload-Build, Store-Paket ohne Updater und ohne Updates-Banner, Startmenü-Klick zeigt den Host acht Sekunden. |
 | 2026-12-04 | Datenschutz- und Support-URLs festgelegt, Einreichungs-, Altersfreigabe-, Deklarations- und Preisangaben ergänzt; Capability-Aussagen korrigiert (`globalMediaControl` allgemein, `runFullTrust` eingeschränkt) und die Screenshot-Hinweise für die nicht installierbare Store-Fassung präzisiert. |
 | 2026-12-04 | Store-Unterlagen committet und gepusht: Datenschutzseite live, Kurzbegründung für `runFullTrust` ergänzt, Skriptliste vervollständigt. |
+| 2026-12-04 | Release 1.3.0 mit GPU-Auslastung und Update-Fehlerfällen veröffentlicht; Einreichungsversion ist 1.3.0.0. |
 
 ## Was ist neu
 
@@ -249,8 +250,7 @@ Die Texte stehen in `store\listing.md` und werden aus
 `.github\windows-release-notes.md` abgeleitet. Bei der **ersten** Einreichung
 bleibt das Feld „Was ist neu in dieser Version“ in Partner Center leer; ab dem
 ersten Update steht dort der Abschnitt `### Neu in <version>`, höchstens 1.500
-Zeichen. Für 1.2.9 gibt es keinen Text, weil die Version die erste Einreichung
-ist.
+Zeichen. Für die erste Einreichung (1.3.0) gibt es keinen Text.
 
 ## Screenshots
 
@@ -379,7 +379,7 @@ Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
 
 > Eigene Widgets is a Windows 11 widget provider with an optional desktop host.
 > It has no main window and no sign-in. The Store build has no network access
-> and no updater. The UI and this listing are in German. Version 1.2.9.0.
+> and no updater. The UI and this listing are in German. Version 1.3.0.0.
 >
 > 1. Install the app. It appears in the Start menu as "Eigene Widgets";
 >    launching it shows the desktop host for eight seconds, the quickest way to
