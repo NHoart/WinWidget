@@ -236,7 +236,8 @@ Die Store-Fassung lässt sich ohne lokale Testsigatur nicht installieren, weil
 sie unsigniert ist. Geprüft sind Manifest, Identität, Sprachen und das Fehlen
 von Updater und Banner; die Oberfläche entspricht der Sideload-Fassung.
 
-Das Store-Paket 1.3.0.0 wurde am 4. Dezember 2026 aus Commit `40f4a51` gebaut
+Das Store-Paket 1.3.0.0 wurde am 4. Dezember 2026 aus dem Code von `40f4a51`
+und der Identität aus `6872d42` gebaut
 und mit `Verify-Appx.ps1` ohne `-TestIdentity` geprüft: 114,9 MB, SHA256
 `d5d585b14d1c7e23afdfd9f9e940750ad2240ef3e7f4947009224e1f387ab7e4`,
 Identität `NhoartApps.EigeneWidgets`, Signatur `NotSigned`. Es liegt lokal in
@@ -250,7 +251,7 @@ wirksam.
 | --- | --- | --- | --- | --- |
 | — | — | — | — | noch keine Einreichung |
 | 1.2.9.0 | — | Testpaket 1.2.9.0 (114,9 MB, SHA256 2266c72b…), verifiziert und gelöscht, nicht eingereicht | 2026-12-04 | nur Test |
-| 1.3.0.0 | — | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), gebaut aus `40f4a51`, verifiziert, nicht eingereicht | 2026-12-04 | gebaut |
+| 1.3.0.0 | — | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, verifiziert, nicht eingereicht | 2026-12-04 | gebaut |
 
 ## Historie
 
@@ -263,8 +264,8 @@ wirksam.
 | 2026-12-04 | Store-Unterlagen committet und gepusht: Datenschutzseite live, Kurzbegründung für `runFullTrust` ergänzt, Skriptliste vervollständigt. |
 | 2026-12-04 | Release 1.3.0 mit GPU-Auslastung und Update-Fehlerfällen veröffentlicht; Einreichungsversion ist 1.3.0.0. |
 | 2026-12-04 | Produkt „Eigene Widgets“ im Partner Center reserviert (Store-ID `9MXZ7T3CXJ60`), Identität in `store.config.json` eingetragen; `Build.ps1 -Store -Check` grün. |
-| 2026-12-04 | Store-Paket 1.3.0.0 aus `40f4a51` gebaut (114,9 MB, SHA256 `d5d585b1…`) und mit `Verify-Appx.ps1` ohne `-TestIdentity` geprüft; liegt in `artifacts\store`. |
-| 2026-12-04 | Identität, Store-ID und aktualisierte Store-Dokumentation mit `6872d42` committet und gepusht; der Tag-Workflow sieht die Identität jetzt. |
+| 2026-12-04 | Store-Paket 1.3.0.0 aus `40f4a51` und der Identität aus `6872d42` gebaut (114,9 MB, SHA256 `d5d585b1…`) und mit `Verify-Appx.ps1` ohne `-TestIdentity` geprüft; liegt in `artifacts\store`. |
+| 2026-12-04 | Identität und Store-ID mit `6872d42` committet und gepusht; Dokumentationskorrekturen folgten mit `daae9ee`. Der Tag-Workflow sieht die Identität jetzt. |
 
 ## Was ist neu
 
@@ -450,7 +451,7 @@ Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
 | Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
 | Freigabe `runFullTrust` | ja (Zertifizierung) | du (Submission options) |
 | Freigabe `globalMediaControl` | nein (allgemeine Capability) | — |
-| Store-Paket bauen | nein | erledigt (Commit `40f4a51`, `Verify-Appx.ps1` grün) |
+| Store-Paket bauen | nein | erledigt (Code `40f4a51`, Identität `6872d42`, `Verify-Appx.ps1` grün) |
 | Windows App Certification Kit | empfohlen, nicht blockierend | du (Windows SDK) |
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | du |
 | Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | fertig |
