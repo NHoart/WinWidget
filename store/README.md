@@ -5,8 +5,9 @@ Store-ID stehen in `store/store.config.json`, der Store-Build-Check ist grün
 (Commit `6872d42`). Submission 1 (`1152921505702597734`) enthält das
 hochgeladene, validierte Store-Paket 1.3.0.0, die sechs Store-Screenshots und
 die deutsche Beschreibung. Preise und Verfügbarkeit, Eigenschaften,
-Altersfreigabe und Submission Options sind noch offen; „Zur Zertifizierung
-übermitteln“ wurde nicht ausgelöst. Die Namensreservierung verfällt am
+Altersfreigabe und Submission Options sind im Entwurf vollständig ausgefüllt;
+„Zur Zertifizierung übermitteln“ wurde nicht ausgelöst. Die
+Namensreservierung verfällt am
 **4. März 2027**, wenn das Produkt bis dahin nicht eingereicht ist.
 
 | | |
@@ -152,6 +153,11 @@ Stufe (USK 0, PEGI 3, 3+); die Note vergibt IARC.
 | Schedule | veröffentlichen, sobald zertifiziert; nie einstellen |
 | Free trial / Sale | aus |
 | Organizational licensing | Standard |
+
+Der Entwurf speichert den Grundpreis in der `Default`-Gruppe und deckt alle 240
+Märkte mit einer zweiten Gruppe zu 0,00 USD ab; die Gruppe hat in der API keinen
+`FriendlyName` (die Oberfläche zeigt „240 Märkte“). Der Preisplan ist mit
+`IsValid: true` und ohne Fehler gespeichert.
 
 Die Einordnung `Personalization` passt zu Widgets; falls die Zertifizierung sie
 bemängelt, ist `Utilities + tools` die Ausweichkategorie.
@@ -335,7 +341,7 @@ Englisch (433 Zeichen):
 > rights, installs no drivers or services, and changes no setting except the
 > volume the user adjusts. The Store build has no network access.
 
-Deutsch (480 Zeichen):
+Deutsch (471 Zeichen im Partner-Center-Feld):
 
 > Eigene Widgets ist eine paketierte WPF-/.NET-App, deren Widget-Anbieter als
 > Full-Trust-Out-of-Process-COM-Server läuft. runFullTrust wird für die
@@ -451,14 +457,14 @@ Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
 | Partner-Center-Konto und Produktname | nein | erledigt (reserviert 2026-12-04; Einreichung bis 2027-03-04, sonst verfällt der Name) |
 | `store.config.json` mit Identität, Anzeigename, Store-ID | nein | erledigt (Store-ID `9MXZ7T3CXJ60`; mit `6872d42` committet) |
 | Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | nein | erledigt (sechs Motive, Checker grün, im Entwurf hochgeladen) |
-| Preise/Verfügbarkeit, Eigenschaften, Altersfreigabe, Submission Options | ja (vor Übermittlung) | du (Partner Center) |
+| Preise/Verfügbarkeit, Eigenschaften, Altersfreigabe, Submission Options | ja (vor Übermittlung) | erledigt (Entwurf vollständig, nicht übermittelt; kostenlos für alle 240 Märkte, IARC 3+/USK 0, Begründung und Zertifizierungsnotizen gespeichert) |
 | Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
-| Freigabe `runFullTrust` | ja (Zertifizierung) | du (Submission options) |
+| Freigabe `runFullTrust` | ja (Zertifizierung) | erledigt (Begründung im Entwurf; Freigabe erfolgt mit der Zertifizierung) |
 | Freigabe `globalMediaControl` | nein (allgemeine Capability) | — |
 | Store-Paket bauen | nein | erledigt (Code `40f4a51`, Identität `6872d42`, `Verify-Appx.ps1` grün) |
 | Windows App Certification Kit | empfohlen, nicht blockierend | du (Windows SDK) |
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | du |
-| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung und Screenshots gespeichert; Features, Keywords und weitere Listing-Felder offen |
+| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung, Screenshots und Zertifizierungsnotizen gespeichert; Features, Keywords und Copyright offen |
 
 ## Checkliste
 
@@ -471,12 +477,12 @@ Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
 - [x] Paket 1.3.0.0 hochgeladen und `Validated`; kein altes Paket vorhanden.
 - [x] Unter „Sprachen, die in Paketen unterstützt werden“ steht `de-DE`.
 - [x] Beschreibung und sechs Screenshots im deutschen Listing gespeichert.
+- [x] Preise/Verfügbarkeit (kostenlos, alle 240 Märkte), Eigenschaften
+      (Personalisierung, Datenschutz, Website, Support), Altersfreigabe
+      (IARC 3+, USK 0/„Freigegeben ohne Altersbeschränkung“) und Submission
+      Options (`runFullTrust`-Begründung, Zertifizierungsnotizen) gespeichert.
 - [ ] Übrige Listing-Felder aus `store\listing.md` (Features, Keywords,
-      Copyright, Support, Website) und Altersfreigabe eintragen; „Was ist neu“
-      bei der ersten Einreichung leer.
-- [ ] Produktdeklarationen und Kategorie wie oben gesetzt.
-- [ ] Unter Submission options den `runFullTrust`-Text eingetragen und die
-      Zertifizierungsnotizen übernommen.
+      Copyright) ergänzen; „Was ist neu“ bei der ersten Einreichung leer.
 - [ ] Nach der Zertifizierung die Live-Version mit `Get-StoreVersion.ps1
       -StoreId <Store-ID>` lesen und hier festhalten.
 - [ ] Alte Prüfkopien von Paketen gelöscht, SHA256 im Store-Dokument notiert.
