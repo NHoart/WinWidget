@@ -61,7 +61,7 @@ src/WidgetProvider/
   Services/UpdateScheduleStore.cs  Zeitpunkt der letzten Update-Prüfung (JSON)
   Assets/                      Logos, Widget-Icons, helle/dunkle Picker-Screenshots
 scripts/
-  GenerateAssets.ps1           erzeugt alle PNG-Assets neu
+  GenerateAssets.ps1           erzeugt alle PNG-Assets neu (Palette aus der Fenster-XAML)
   Build.ps1                    publish + MSIX packen + signieren (-Store: unsigniertes Store-Paket)
   Install.ps1                  Dev-Zertifikat vertrauen + MSIX sideloaden
   Verify-Msix.ps1              prüft das signierte Sideloading-MSIX
@@ -131,9 +131,10 @@ Nach Änderungen am Manifest oder an Assets immer neu bauen und **neu installier
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\GenerateAssets.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\GenerateAssets.ps1 -Check
 ```
 
-Erzeugt Icons in 44/50/64/150 px sowie 300 × 304 px große Picker-Screenshots für helle und dunkle Darstellung. Die Screenshots entsprechen den Vorgaben des Widget-Pickers.
+Erzeugt Icons in 44/50/64/150 px sowie 300 × 304 px große Picker-Screenshots für helle und dunkle Darstellung. Die Screenshots entsprechen den Vorgaben des Widget-Pickers. Die Farben der Oberfläche liest das Skript aus `src\WidgetProvider\Desktop\DesktopHostWindow.xaml`; nur der helle Picker-Screenshot bringt eigene Neutraltöne mit, weil der Host kein helles Design hat. `-PalettePath` zeigt auf eine andere XAML, `-OutputRoot` in ein anderes Zielverzeichnis. `-Check` rendert die Bilder in ein temporäres Verzeichnis und vergleicht sie mit den vorhandenen PNGs, ohne sie zu überschreiben; bei einer Abweichung endet das Skript mit Exit 1. Damit fällt auf, wenn die Palette geändert wurde und die Picker-Bilder noch alt sind. Der Vergleich ist byte-genau und für denselben Windows- und Font-Stand gedacht, auf dem die Bilder erzeugt wurden.
 
 ---
 
@@ -409,6 +410,8 @@ Der COM-Prozess bleibt am Leben, solange Widgets angeheftet sind, und beendet si
 ### Darstellung hell/dunkel
 
 Die Adaptive Cards verwenden ausschließlich vom Host eingefärbte Standardtexte, `isSubtle` und für den „Fertig“-Link die Akzentfarbe; dadurch passen sie sich automatisch an das helle bzw. dunkle Systemdesign an. Für den Widget-Picker liefert das Manifest getrennte Screenshots für `DarkMode` und `LightMode`. Der Desktop-Host verwendet bewusst dunkle Karten mit heller Schrift, unabhängig vom Systemdesign; die Board-Widgets bleiben themenabhängig.
+
+Die Palette des Desktop-Hosts steht in `Desktop\DesktopHostWindow.xaml`: eine Graphit-Oberfläche mit abgestuften Weißtönen und **einer** gedämpften Akzentfarbe (Eisblau) für Daten, Regler und Zustände. Kräftige Farben tragen nur die Inhalte selbst (etwa das Cover). Diese XAML ist die einzige Quelle für die Farben der Oberfläche: `scripts\GenerateAssets.ps1` liest die Pinsel beim Erzeugen der Picker-Symbole und -Screenshots aus ihr und bricht mit einer Meldung ab, wenn ein Schlüssel fehlt. Die Picker-Symbole tragen den abgedunkelten Akzentton auf dem Kartenhintergrund; so wirken sie nicht wie eine zweite Marke. Nur der helle Picker-Screenshot bringt eigene Neutraltöne mit, weil der Host selbst kein helles Design hat; sein Akzent wird weiterhin aus der XAML abgeleitet.
 
 ### Fehlerfälle
 

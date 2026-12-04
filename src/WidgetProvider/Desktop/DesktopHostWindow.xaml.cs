@@ -608,7 +608,7 @@ public partial class DesktopHostWindow : Window
     {
         if (!string.IsNullOrWhiteSpace(_sourceAppUserModelId))
         {
-            MediaLinkHighlight.Background = (Brush)FindResource("ButtonBrush");
+            MediaLinkHighlight.Background = (Brush)FindResource("ButtonHoverBrush");
         }
     }
 
