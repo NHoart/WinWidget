@@ -25,12 +25,23 @@ $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $scriptRoot '..'))
 $manifestPath = Join-Path $repoRoot 'src\WidgetProvider\Package.appxmanifest'
 $readmePath = Join-Path $repoRoot 'README.md'
 $storeReadmePath = Join-Path $repoRoot 'store\README.md'
+$storeListingPath = Join-Path $repoRoot 'store\listing.md'
+$screenshotGuidePath = Join-Path $repoRoot 'store\screenshots\README.md'
 $releaseNotesPath = Join-Path $repoRoot '.github\windows-release-notes.md'
 
-# The version lives in three places; the manifest is the source of truth.
+# The manifest is the source of truth; the docs repeat the version deliberately.
 $manifestPattern = '(<Identity\b[^>]*?\bVersion=")(\d+\.\d+\.\d+\.\d+)(")'
 $readmePattern = '(\|\s*App-Paket\s*\|\s*)(\d+\.\d+\.\d+\.\d+)(\s*\|)'
 $storeReadmePattern = '(\|\s*Paketversion\s*\|\s*)(\d+\.\d+\.\d+\.\d+)(\s*\|)'
+
+# Sentences that name the submission version for the person doing the upload.
+$screenshotSubmissionPattern = '(Eingereicht wird\s+)(\d+\.\d+\.\d+\.\d+)(\s*;)'
+$screenshotExpectedPattern = '(Erwartet:\s*`)(\d+\.\d+\.\d+\.\d+)(`)'
+# Patterns stay ASCII: Windows PowerShell reads BOM-less scripts as ANSI and
+# would otherwise compare a mangled umlaut against the UTF-8 documentation.
+$storeFirstSubmissionPattern = '(die erste Einreichung ist\s+`)(\d+\.\d+\.\d+\.\d+)(`)'
+$firstSubmissionShortPattern = '(Einreichung \()(\d+\.\d+\.\d+)(\) gibt es)'
+$certificationNotesPattern = '(listing are in German\. Version\s+)(\d+\.\d+\.\d+\.\d+)(\.)'
 
 function Read-VersionSource {
     param([string]$Path, [string]$Pattern, [string]$Label)
@@ -45,6 +56,26 @@ function Read-VersionSource {
     }
 
     return $match.Groups[2].Value
+}
+
+function Test-VersionReference {
+    param([string]$Path, [string]$Pattern, [string]$Expected, [string]$Label)
+
+    if (-not (Test-Path $Path)) {
+        return "${Label}: file not found at '$Path'."
+    }
+
+    $match = [regex]::Match([System.IO.File]::ReadAllText($Path, $utf8), $Pattern)
+    if (-not $match.Success) {
+        return "${Label}: the sentence with the version was not found."
+    }
+
+    $value = $match.Groups[2].Value
+    if ($value -ne $Expected) {
+        return "$Label says $value, the manifest has $Expected."
+    }
+
+    return $null
 }
 
 function Write-VersionSource {
@@ -100,6 +131,23 @@ if ($Check) {
         $problems += "store/README.md: the Paketversion row is $storeVersion, the manifest has $manifestVersion."
     }
 
+    $shortVersion = Get-ShortVersion -PackageVersion $manifestVersion
+    $versionReferences = @(
+        @{ Path = $screenshotGuidePath; Pattern = $screenshotSubmissionPattern; Expected = $manifestVersion; Label = 'store/screenshots/README.md: the submission version' },
+        @{ Path = $screenshotGuidePath; Pattern = $screenshotExpectedPattern; Expected = $manifestVersion; Label = 'store/screenshots/README.md: the expected installed version' },
+        @{ Path = $storeReadmePath; Pattern = $storeFirstSubmissionPattern; Expected = $manifestVersion; Label = 'store/README.md: the first-submission version' },
+        @{ Path = $storeReadmePath; Pattern = $firstSubmissionShortPattern; Expected = $shortVersion; Label = 'store/README.md: the first submission in "Was ist neu"' },
+        @{ Path = $storeReadmePath; Pattern = $certificationNotesPattern; Expected = $manifestVersion; Label = 'store/README.md: the certification notes' },
+        @{ Path = $storeListingPath; Pattern = $firstSubmissionShortPattern; Expected = $shortVersion; Label = 'store/listing.md: the first submission in "Was ist neu"' }
+    )
+
+    foreach ($reference in $versionReferences) {
+        $problem = Test-VersionReference @reference
+        if ($problem) {
+            $problems += $problem
+        }
+    }
+
     if (-not [string]::IsNullOrWhiteSpace($Tag)) {
         $tagMatch = [regex]::Match($Tag, '^v(?<major>\d{1,5})\.(?<minor>\d{1,5})\.(?<build>\d{1,5})$')
         if (-not $tagMatch.Success) {
@@ -124,7 +172,7 @@ if ($Check) {
     }
 
     $tagNote = if ([string]::IsNullOrWhiteSpace($Tag)) { '' } else { ", tag $Tag" }
-    Write-Host "Version check passed: $manifestVersion (manifest, README.md, store/README.md$tagNote)." -ForegroundColor Green
+    Write-Host "Version check passed: $manifestVersion (manifest, README.md, store/README.md, store/listing.md, store/screenshots/README.md$tagNote)." -ForegroundColor Green
     exit 0
 }
 
