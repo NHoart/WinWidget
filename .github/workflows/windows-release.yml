@@ -1,7 +1,8 @@
 # Builds the signed sideloading MSIX for a release tag, verifies that Windows
 # accepts it as an update, and attaches it to the GitHub release. The in-app
 # updater reads releases/latest, so a release has to be published and carry
-# exactly one .msix asset.
+# exactly one .msix asset. A manual dry run builds the commit it was started
+# from instead of a tag, so the pipeline can be tested before the first tag.
 #
 # The signing key comes from the repository secrets SIDELOAD_SIGNING_PFX
 # (base64 of the .pfx) and SIDELOAD_SIGNING_PFX_PASSWORD. Reusing one key is
@@ -19,6 +20,11 @@ on:
         description: 'Release tag to build and publish (for example v1.3.0)'
         required: true
         type: string
+      dry_run:
+        description: 'Build and verify only; do not change the release'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -33,7 +39,17 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
+      # A dry run has to work before the first tag exists, so it builds the
+      # commit the run was started from. A real run always builds the tag.
+      - name: Check out the dry-run commit
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
       - name: Check out the release tag
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
@@ -83,6 +99,7 @@ jobs:
         shell: pwsh
         env:
           SIDELOAD_SIGNING_PFX: ${{ secrets.SIDELOAD_SIGNING_PFX }}
+          CUSTOMWIDGETS_CERTIFICATE_PASSWORD: ${{ secrets.SIDELOAD_SIGNING_PFX_PASSWORD }}
         run: |
           if ([string]::IsNullOrWhiteSpace($env:SIDELOAD_SIGNING_PFX)) {
               throw 'No signing key: add the repository secrets SIDELOAD_SIGNING_PFX (base64 of the .pfx) and SIDELOAD_SIGNING_PFX_PASSWORD. scripts/New-SigningCertificate.ps1 creates both.'
@@ -97,7 +114,28 @@ jobs:
           }
 
           if (-not (Test-Path '.github/sideload-signing.cer')) {
-              throw 'No trust anchor: run scripts/New-SigningCertificate.ps1, commit .github/sideload-signing.cer and add the two repository secrets. Installed copies only install updates signed by that key.'
+              throw 'No trust anchor: run scripts/New-SigningCertificate.ps1, commit .github/sideload-signing.cer (in the commit you build; for a real run that is the tag) and add the two repository secrets. Installed copies only install updates signed by that key.'
+          }
+
+          if ([string]::IsNullOrEmpty($env:CUSTOMWIDGETS_CERTIFICATE_PASSWORD)) {
+              throw 'SIDELOAD_SIGNING_PFX_PASSWORD is empty; the signing key cannot be read.'
+          }
+
+          # Compare the secret with the committed anchor before the build: a
+          # rotated key must not cost a full run to discover, and it must never
+          # publish an update that installed copies refuse.
+          try {
+              # The constructor works in Windows PowerShell 5.1 as well, where
+              # Get-PfxCertificate has no -Password parameter.
+              $secretCertificate = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($path, $env:CUSTOMWIDGETS_CERTIFICATE_PASSWORD)
+          }
+          catch {
+              throw "The signing key could not be read: $($_.Exception.Message)"
+          }
+
+          $anchorCertificate = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2((Resolve-Path '.github/sideload-signing.cer'))
+          if ($secretCertificate.Thumbprint -ne $anchorCertificate.Thumbprint) {
+              throw "The key in SIDELOAD_SIGNING_PFX ($($secretCertificate.Thumbprint)) does not match the trust anchor ($($anchorCertificate.Thumbprint)) in .github/sideload-signing.cer. Installed copies only install updates signed by the anchored key; restore the old secret, or replace the anchor and have every installation trust the new certificate once."
           }
 
           "SIDELOAD_SIGNING_PFX_PATH=$path" >> $env:GITHUB_ENV
@@ -115,6 +153,12 @@ jobs:
       - name: Verify the MSIX
         shell: pwsh
         run: ./scripts/Verify-Msix.ps1 -Path artifacts/CustomWidgets.msix -Tag $env:RELEASE_TAG -CertificatePath .github/sideload-signing.cer
+
+      - name: Note the dry run
+        if: ${{ inputs.dry_run }}
+        shell: pwsh
+        run: |
+          Write-Host '::notice::Dry run: the package was built and verified, the release was not changed.'
 
       - name: Stage the release assets
         shell: pwsh
@@ -134,6 +178,7 @@ jobs:
           Get-ChildItem -Path $directory | Select-Object Name, Length
 
       - name: Publish the GitHub release
+        if: ${{ !inputs.dry_run }}
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -151,7 +196,7 @@ jobs:
               throw 'The release notes could not be extracted.'
           }
 
-          gh release view $tag --json assets --jq '.assets[].name' 2>$null | Out-Null
+          $names = @(gh release view $tag --json assets --jq '.assets[].name' 2>$null)
           $exists = $LASTEXITCODE -eq 0
 
           if (-not $exists) {
@@ -164,12 +209,9 @@ jobs:
           }
 
           if ($exists) {
-              $names = @(gh release view $tag --json assets --jq '.assets[].name')
-              if ($LASTEXITCODE -ne 0) {
-                  throw "The assets of release $tag could not be read."
-              }
-
-              $foreign = @($names | Where-Object { $_.ToLowerInvariant().EndsWith('.msix') -and $_ -ne 'CustomWidgets.msix' })
+              # -cne: GitHub asset names are case-sensitive, so 'CustomWidgets.msix'
+              # and 'customwidgets.msix' are two assets and break the updater.
+              $foreign = @($names | Where-Object { $_.ToLowerInvariant().EndsWith('.msix') -and $_ -cne 'CustomWidgets.msix' })
               if ($foreign.Count -gt 0) {
                   throw "Release $tag already carries another MSIX ($($foreign -join ', ')); the updater needs exactly one .msix asset. Remove it and run the workflow again."
               }

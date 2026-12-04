@@ -59,11 +59,13 @@ if (-not $Password) {
         throw 'The passwords do not match.'
     }
 
-    if ([string]::IsNullOrEmpty($firstPlain)) {
-        throw 'The password must not be empty; the workflow needs it as SIDELOAD_SIGNING_PFX_PASSWORD.'
-    }
-
     $Password = $first
+}
+
+# The workflow rejects an empty password secret, so the key must not be
+# protected with one.
+if ([string]::IsNullOrEmpty(([System.Net.NetworkCredential]::new('', $Password).Password))) {
+    throw 'The password must not be empty; the workflow needs it as SIDELOAD_SIGNING_PFX_PASSWORD.'
 }
 
 if ([string]::IsNullOrWhiteSpace($Thumbprint)) {
@@ -92,12 +94,14 @@ else {
     }
 }
 
-$otherKeys = @(Get-ChildItem Cert:\CurrentUser\My |
-    Where-Object { $_.Subject -eq $publisher -and $_.Thumbprint -ne $certificate.Thumbprint })
-if ($otherKeys.Count -gt 0) {
-    Write-Host 'Note: another certificate with the same subject exists in Cert:\CurrentUser\My.' -ForegroundColor Yellow
-    Write-Host 'Packages signed with this new key are trusted separately: every installation has to trust' -ForegroundColor Yellow
-    Write-Host 'the new certificate once before it can install an update.' -ForegroundColor Yellow
+if ([string]::IsNullOrWhiteSpace($Thumbprint)) {
+    $otherKeys = @(Get-ChildItem Cert:\CurrentUser\My |
+        Where-Object { $_.Subject -eq $publisher -and $_.Thumbprint -ne $certificate.Thumbprint })
+    if ($otherKeys.Count -gt 0) {
+        Write-Host 'Note: another certificate with the same subject exists in Cert:\CurrentUser\My.' -ForegroundColor Yellow
+        Write-Host 'Packages signed with this new key are trusted separately: every installation has to trust' -ForegroundColor Yellow
+        Write-Host 'the new certificate once before it can install an update.' -ForegroundColor Yellow
+    }
 }
 
 if ([string]::IsNullOrWhiteSpace($TrustAnchorPath)) {

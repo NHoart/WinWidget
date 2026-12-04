@@ -9,7 +9,8 @@ param(
     [string]$Tag,
 
     # The public certificate the package has to be signed with. Build.ps1 writes
-    # it next to the package as dev-cert.cer.
+    # the matching dev-cert.cer next to the package; the release passes the
+    # committed trust anchor .github/sideload-signing.cer.
     [string]$CertificatePath
 )
 

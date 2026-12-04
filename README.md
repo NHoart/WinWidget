@@ -190,6 +190,23 @@ Die Fassung außerhalb des Microsoft Store aktualisiert sich selbst; die Store-F
 
 Der Sideloading-Release läuft automatisch in [`.github/workflows/windows-release.yml`](.github/workflows/windows-release.yml): Ein Tag `v<Version>` baut das signierte MSIX, prüft es und hängt es an das GitHub-Release. Der Updater liest `releases/latest`; ein Paket von Hand hochladen muss man nicht mehr.
 
+**Vor dem ersten Release (einmalig)** den Signaturschlüssel hinterlegen; ohne ihn bricht der Workflow mit einem Hinweis ab:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\New-SigningCertificate.ps1
+```
+
+Das Skript erzeugt ein Zertifikat mit dem `Publisher` aus dem Manifest und schreibt `artifacts\sideload-signing.pfx`, `artifacts\sideload-signing.cer` und `artifacts\sideload-signing.pfx.base64.txt`. Außerdem legt es den Vertrauensanker `.github\sideload-signing.cer` ab; diese öffentliche Datei wird committet **und muss im gebauten Commit liegen** – bei einem echten Lauf ist das der Tag, beim Trockenlauf der Commit, von dem aus er gestartet wurde. Unter **Settings → Secrets and variables → Actions** zwei Repository-Secrets anlegen:
+
+- `SIDELOAD_SIGNING_PFX`: Inhalt von `sideload-signing.pfx.base64.txt`
+- `SIDELOAD_SIGNING_PFX_PASSWORD`: das gewählte Kennwort
+
+Mit `-Thumbprint <Thumbprint>` exportiert das Skript stattdessen das vorhandene Entwicklungszertifikat aus `Cert:\CurrentUser\My`. Das ist der bequemere Weg, wenn installierte Kopien diesem Zertifikat schon vertrauen: Sie installieren das Update ohne neuen Zertifikatsimport.
+
+Wichtig: Alle Releases müssen mit demselben Schlüssel signiert sein. Der Workflow prüft jedes Paket gegen den committeten Anker und bricht ab, wenn der Schlüssel aus den Secrets nicht dazu passt – ein versehentlich gewechselter Schlüssel kann so keinen Release veröffentlichen, den installierte Kopien nicht annehmen. Nach einem beabsichtigten Schlüsselwechsel muss auf jedem Gerät `CustomWidgets.cer` aus dem Release einmal als Administrator nach `Cert:\LocalMachine\TrustedPeople` importiert werden, sonst lehnt Windows das Update ab. `.pfx` und Base64-Datei gehören nie ins Repository.
+
+Danach für jedes Release:
+
 1. Version anheben und Release Notes ergänzen:
 
    ```powershell
@@ -199,35 +216,28 @@ Der Sideloading-Release läuft automatisch in [`.github/workflows/windows-releas
 
    `Bump-Version.ps1` ändert Manifest, `README.md` und `store/README.md`. Vor `Check-ReleaseNotes.ps1` den Abschnitt `### Neu in 1.3.0` mit mindestens einem Punkt in `.github\windows-release-notes.md` anlegen; sonst bricht die Prüfung ab.
 
-2. Committen, Tag setzen und pushen:
+2. Committen und `main` pushen (noch ohne Tag):
 
    ```powershell
    git add -A
    git commit -m "Release 1.3.0"
-   git tag v1.3.0
-   git push origin main --tags
+   git push origin main
    ```
 
-3. Der Workflow prüft Version, Tag und Release Notes, signiert mit dem Release-Schlüssel aus den Repository-Secrets und prüft das Paket mit `scripts\Verify-Msix.ps1`: Manifest, Identität, Version, Signatur und Updater-Endpunkt. Danach legt er das Release an beziehungsweise aktualisiert es und hängt `CustomWidgets.msix`, `CustomWidgets.cer` und `SHA256SUMS.txt` an; den Text liefert `### Neu in 1.3.0` beim Anlegen (ein vorhandenes Release behält seinen Text). Ein vorhandener Draft oder Pre-Release wird veröffentlicht, ein bereits veröffentlichtes Release bekommt die Dateien ersetzt.
+3. Den Ablauf trocken testen (empfohlen, besonders vor dem ersten Release): **Actions → Windows sideload release → Run workflow**, `main` wählen, den Tag eintragen und **Build and verify only** aktivieren. Gebaut wird der Commit, von dem aus der Lauf gestartet wird; Version und Release Notes müssen zum angegebenen Tag passen. Bauen und Prüfen laufen vollständig, das Release bleibt unverändert; Anker und Secrets müssen dafür schon stehen.
+
+4. Tag setzen und pushen:
+
+   ```powershell
+   git tag v1.3.0
+   git push origin v1.3.0
+   ```
+
+5. Der Workflow prüft Version, Tag und Release Notes, signiert mit dem Release-Schlüssel aus den Repository-Secrets und prüft das Paket mit `scripts\Verify-Msix.ps1`: Manifest, Identität, Version, Signatur gegen den Vertrauensanker und Updater-Endpunkt. Danach legt er das Release an beziehungsweise aktualisiert es und hängt `CustomWidgets.msix`, `CustomWidgets.cer` und `SHA256SUMS.txt` an; den Text liefert `### Neu in 1.3.0` beim Anlegen (ein vorhandenes Release behält seinen Text). Ein vorhandener Draft oder Pre-Release wird veröffentlicht, ein bereits veröffentlichtes Release bekommt die Dateien ersetzt.
 
    Das Release muss genau ein `.msix`-Asset enthalten; hängt schon ein anderes MSIX daran, bricht der Workflow ab. Ein erneuter Lauf ist gefahrlos, weil die Dateien ersetzt werden. Fehler und Logs stehen unter **Actions → Windows sideload release**. Das Store-Paket (`.appx`) gehört nicht an dieses Release.
 
-4. Einmalig den Signaturschlüssel hinterlegen; ohne ihn bricht der Workflow mit einem Hinweis ab:
-
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\scripts\New-SigningCertificate.ps1
-   ```
-
-   Das Skript erzeugt ein Zertifikat mit dem `Publisher` aus dem Manifest und schreibt `artifacts\sideload-signing.pfx`, `artifacts\sideload-signing.cer` und `artifacts\sideload-signing.pfx.base64.txt`. Außerdem legt es den Vertrauensanker `.github\sideload-signing.cer` ab; diese öffentliche Datei wird committet. Unter **Settings → Secrets and variables → Actions** zwei Repository-Secrets anlegen:
-
-   - `SIDELOAD_SIGNING_PFX`: Inhalt von `sideload-signing.pfx.base64.txt`
-   - `SIDELOAD_SIGNING_PFX_PASSWORD`: das gewählte Kennwort
-
-   Mit `-Thumbprint <Thumbprint>` exportiert das Skript stattdessen das vorhandene Entwicklungszertifikat aus `Cert:\CurrentUser\My`. Das ist der bequemere Weg, wenn installierte Kopien diesem Zertifikat schon vertrauen: Sie installieren das Update ohne neuen Zertifikatsimport.
-
-   Wichtig: Alle Releases müssen mit demselben Schlüssel signiert sein. Der Workflow prüft jedes Paket gegen den committeten Anker und bricht ab, wenn der Schlüssel aus den Secrets nicht dazu passt – ein versehentlich gewechselter Schlüssel kann so keinen Release veröffentlichen, den installierte Kopien nicht annehmen. Nach einem beabsichtigten Schlüsselwechsel muss auf jedem Gerät `CustomWidgets.cer` aus dem Release einmal als Administrator nach `Cert:\LocalMachine\TrustedPeople` importiert werden, sonst lehnt Windows das Update ab. `.pfx` und Base64-Datei gehören nie ins Repository.
-
-Ohne GitHub Actions geht derselbe Ablauf lokal: `Build.ps1` (für den Release-Schlüssel mit `-CertificatePath` und dem Kennwort in `CUSTOMWIDGETS_CERTIFICATE_PASSWORD`), danach `Verify-Msix.ps1 -Path .\artifacts\CustomWidgets.msix -Tag v1.3.0 -CertificatePath .\.github\sideload-signing.cer` und das Paket mit `CustomWidgets.cer` von Hand an ein **veröffentlichtes** Release hängen (`gh release create v1.3.0 ...`, kein Draft, kein Pre-Release).
+Ohne GitHub Actions geht derselbe Ablauf lokal: `Build.ps1` (für den Release-Schlüssel mit `-CertificatePath` und dem Kennwort in `CUSTOMWIDGETS_CERTIFICATE_PASSWORD`), danach `Verify-Msix.ps1 -Path .\artifacts\CustomWidgets.msix -Tag v1.3.0 -CertificatePath .\.github\sideload-signing.cer` (das Zertifikat muss dafür bereits in `Cert:\LocalMachine\TrustedPeople` liegen, siehe `Install.ps1`) und das Paket mit `CustomWidgets.cer` von Hand an ein **veröffentlichtes** Release hängen (`gh release create v1.3.0 ...`, kein Draft, kein Pre-Release).
 
 ---
 
