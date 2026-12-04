@@ -259,7 +259,39 @@ wirksam.
 | Version | Einreichung | Paket | Datum | Status |
 | --- | --- | --- | --- | --- |
 | 1.2.9.0 | — | Testpaket 1.2.9.0 (114,9 MB, SHA256 2266c72b…), verifiziert und gelöscht, nicht eingereicht | 2026-12-04 | nur Test |
-| 1.3.0.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, hochgeladen und `Validated`; sechs Screenshots, Beschreibung, Features, Keywords und Copyright gespeichert | 2026-12-04 | Entwurf, nicht übermittelt |
+| 1.3.0.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, hochgeladen und `Validated`; sechs Screenshots, Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright und vier Mindest-Systemanforderungen gespeichert | 2026-12-04 | Entwurf, nicht übermittelt |
+
+## Deutsch: gespeicherte Listing-Felder
+
+Stand: Submission 1 (`1152921505702597734`), 4. Dezember 2026, **Entwurf**
+(nicht übermittelt).
+
+| Feld | Stand |
+| --- | --- |
+| Kurzbeschreibung | gespeichert (244 Zeichen) |
+| Produktfeatures | alle 20 gespeichert |
+| Keywords | alle 7 gespeichert |
+| Copyright | gespeichert |
+| Mindest-Systemanforderungen | die vier Anforderungen unten gespeichert; im CSV-Export als `MinimumHardwareReq1`–`4` |
+| Empfohlene Systemanforderungen | bewusst leer; keine empfohlenen Anforderungen belegt |
+| Kurzer Titel | bewusst leer; Xbox-spezifisch, kein kürzerer Name belegt |
+| Sortierungstitel | bewusst leer; kein alternativer Sortiername belegt |
+| Sprachtitel | bewusst leer; Xbox-/Kinect-spezifisch |
+| Zusätzliche Lizenzbedingungen | bewusst leer; Standardlizenz ohne Zusätze |
+| Entwickelt von | bewusst leer; kein Entwicklername belegt |
+| Was ist neu | bewusst leer; erste Einreichung |
+| Support, Website, Datenschutz | auf der Eigenschaften-Seite gespeichert, nicht im Listing |
+
+Die vier gespeicherten Mindest-Systemanforderungen:
+
+- Windows 11, Build 22621 (22H2) oder neuer
+- x64-Prozessor
+- Windows-11-Widgets-Board (Win+W); Sperrbildschirm-Widgets nur, wenn die installierte Windows-Version sie anbietet
+- Für „Jetzt läuft“: ein Player mit System-Mediensteuerung (z. B. Spotify, Windows Media Player, Edge)
+
+> Die Store-Eintragsseite blendet den Abschnitt „Zusätzliche
+> Systemanforderungen“ derzeit aus; die Werte stehen im CSV-Export und bleiben
+> über Import/Export bearbeitbar.
 
 ## Historie
 
@@ -275,7 +307,7 @@ wirksam.
 | 2026-12-04 | Store-Paket 1.3.0.0 aus `40f4a51` und der Identität aus `6872d42` gebaut (114,9 MB, SHA256 `d5d585b1…`) und mit `Verify-Appx.ps1` ohne `-TestIdentity` geprüft; liegt in `artifacts\store`. |
 | 2026-12-04 | Identität und Store-ID mit `6872d42` committet und gepusht; die Dokumentation wurde anschließend nachgezogen. Der Tag-Workflow sieht die Identität jetzt. |
 | 2026-12-04 | Submission 1 im Partner Center angelegt: Paket 1.3.0.0 hochgeladen und validiert, sechs Screenshots und die deutsche Beschreibung gespeichert; Entwurf, nicht übermittelt. |
-| 2026-12-04 | Optionale Listing-Felder im Entwurf gespeichert: 20 Produktfeatures, 7 Keywords und Copyright; nichts eingereicht. |
+| 2026-12-04 | Optionale Listing-Felder im Entwurf gespeichert: Kurzbeschreibung, 20 Produktfeatures, 7 Keywords, Copyright und vier Mindest-Systemanforderungen; übrige optionale Felder bewusst leer; nichts eingereicht. |
 
 ## Was ist neu
 
@@ -465,7 +497,7 @@ Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
 | Store-Paket bauen | nein | erledigt (Code `40f4a51`, Identität `6872d42`, `Verify-Appx.ps1` grün) |
 | Windows App Certification Kit | empfohlen, nicht blockierend | du (Windows SDK) |
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | du |
-| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung, sechs Screenshots, Features, Keywords, Copyright und Zertifizierungsnotizen gespeichert; „Was ist neu“ bleibt bei der ersten Einreichung leer |
+| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung, Kurzbeschreibung, sechs Screenshots, Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen gespeichert; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
 
 ## Checkliste
 
@@ -482,8 +514,10 @@ Partner Center erlaubt 2.000 Zeichen; der Text unten bleibt darunter.
       (Personalisierung, Datenschutz, Website, Support), Altersfreigabe
       (IARC 3+, USK 0/„Freigegeben ohne Altersbeschränkung“) und Submission
       Options (`runFullTrust`-Begründung, Zertifizierungsnotizen) gespeichert.
-- [x] Features, Keywords und Copyright aus `store\listing.md` im deutschen
-      Listing gespeichert; „Was ist neu“ bei der ersten Einreichung leer.
+- [x] Kurzbeschreibung, Features, Keywords und Copyright aus `store\listing.md`
+      im deutschen Listing gespeichert; „Was ist neu“ bei der ersten Einreichung leer.
+- [x] Vier Mindest-Systemanforderungen aus `store\listing.md` gespeichert;
+      empfohlene Anforderungen und übrige optionale Felder bewusst leer.
 - [ ] Nach der Zertifizierung die Live-Version mit `Get-StoreVersion.ps1
       -StoreId <Store-ID>` lesen und hier festhalten.
 - [ ] Alte Prüfkopien von Paketen gelöscht, SHA256 im Store-Dokument notiert.
