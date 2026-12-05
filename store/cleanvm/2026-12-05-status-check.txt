@@ -1,0 +1,39 @@
+﻿Statuspruefung 2026-12-05 (read-only, keine Partner-Center-Aenderung)
+Ausgefuehrt: 2026-12-05 20:05:19
+
+== Bump-Version.ps1 -Check ==
+Version check passed: 1.3.1.0 (Package.appxmanifest, app.manifest, README.md, store/README.md, store/listing.md,
+store/screenshots/README.md).
+Exit: 0
+
+== Check-ReleaseNotes.ps1 ==
+Release notes for 1.3.1: ok (5 bullets).
+Exit: 0
+
+== CheckStoreScreenshots.ps1 ==
+Store screenshots: ok (1 languages x 6 motifs, 1366x768 to 3840x2160, max 50 MB).
+Exit: 0
+
+== Store-Abfrage (read-only, kein Pruefskript) ==
+The Store returned no product for '9MXZ7T3CXJ60'.
+Exit: 1 (erwartet: kein Produkt veroeffentlicht)
+
+== Loeschpfade ==
+Test-Path artifacts\release-1.2.9: False
+Test-Path artifacts\store\CustomWidgets-1.3.0.0.appx: False
+
+== Capability ==
+Package.appxmanifest:175: <rescap:Capability Name="runFullTrust" />
+
+== Paket ==
+SHA256 artifacts\store\CustomWidgets-1.3.1.0.appx: ca80fd83e6da3a4af7ae950148ca9bb04d4e88eb78f31f51e1437f571622f8a0
+
+Hinweis: Die Pruefungen lesen nur; es wurde nichts hochgeladen, eingereicht oder im Partner Center geaendert.
+== Reproduktion (read-only) ==
+powershell -ExecutionPolicy Bypass -File scripts\Bump-Version.ps1 -Check
+powershell -ExecutionPolicy Bypass -File scripts\Check-ReleaseNotes.ps1
+powershell -ExecutionPolicy Bypass -File scripts\CheckStoreScreenshots.ps1
+powershell -ExecutionPolicy Bypass -File scripts\Get-StoreVersion.ps1 -StoreId 9MXZ7T3CXJ60
+Test-Path artifacts\release-1.2.9
+Test-Path artifacts\store\CustomWidgets-1.3.0.0.appx
+
