@@ -271,6 +271,12 @@ internal static class Cards
         // on one line. The small card never holds five values.
         bool dense = !small && SystemMetricsLayout.IsCompact(valueCount);
 
+        // At four medium columns the full words "Arbeitsspeicher" and
+        // "Thermalzone" wrap in the 300 px board card. Keep the meaning while
+        // staying within one line: RAM and a short thermal-zone label. Reuse
+        // the compact-value breakpoint so both thresholds stay aligned.
+        bool compactLabels = !small && compactValues;
+
         var columns = new List<object>();
         if (selection.Cpu)
         {
@@ -288,10 +294,10 @@ internal static class Cards
         if (selection.Ram)
         {
             // "RAM" keeps the small card's three value columns from wrapping,
-            // and the five-value medium card needs the short label as well.
+            // and the four/five-value medium card needs the short label as well.
             columns.Add(Stat(
                 ram,
-                small || dense ? "RAM" : "Arbeitsspeicher",
+                small || compactLabels ? "RAM" : "Arbeitsspeicher",
                 small || dense ? null : memoryDetail,
                 compactValues));
         }
@@ -315,7 +321,7 @@ internal static class Cards
             columns.Add(Stat(
                 Temperature(snapshot.TemperatureCelsius),
                 "TEMP",
-                small || dense ? null : "Thermalzone",
+                small || dense ? null : compactLabels ? "Zone" : "Thermalzone",
                 compactValues));
         }
 

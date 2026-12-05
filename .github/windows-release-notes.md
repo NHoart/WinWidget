@@ -23,6 +23,9 @@ Workflow brechen ab, wenn der Abschnitt fehlt oder leer ist.
   Verhalten erhalten.
 - Das Fenster skaliert auf Monitoren mit unterschiedlicher Skalierung korrekt
   und bleibt es auch nach dem Verschieben zwischen Bildschirmen.
+- Bei vier sichtbaren Systemwerten bleiben die Beschriftungen im Board
+  einzeilig: „Arbeitsspeicher“ wird zu „RAM“, die Thermalzonen-Detailzeile zu
+  „Zone“.
 
 ### Neu in 1.3.0
 
