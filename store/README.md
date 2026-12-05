@@ -633,16 +633,8 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 
 Windows Sandbox, Build 26100, frisches Image, test-signiertes 1.3.1.0-Paket
 (Selbstsignatur auf `CN=4C6F0CE5-5A19-4199-945D-0218158D3762`, Zertifikat in
-`TrustedPeople` und `Root`). Belege liegen in `store\cleanvm\`:
-`2026-12-05-blocked-run.txt` (der blockierte Startversuch mit Ereignis 207 und
-CodeIntegrity-Pfad), `2026-12-05-phase-a.txt` (Zustand vor dem Abschalten), `2026-12-05-sac-policy.txt`
-(CodeIntegrity-Ereignis 3118 „Smart App Control Block Deteails“ und 3077 mit
-Richtlinie `{0283ac0f-fff1-49ae-ada1-8a933130cad6}`,
-„did not meet the Enterprise signing level requirements“),
-`2026-12-05-phase-b.txt` (Installation, Aktivierung, Prozess, Log, Events) und
-`2026-12-05-sandbox-desktop.jpg` (Bildschirmfoto des laufenden Hosts).
-Welche Datei welche Aussage belegt, steht in
-[`cleanvm/INDEX.md`](cleanvm/INDEX.md).
+`TrustedPeople` und `Root`). Belege und die Zuordnung, welche Datei welche
+Aussage belegt, stehen in [`cleanvm/INDEX.md`](cleanvm/INDEX.md).
 
 **Ursache des früheren stillen Nichtstarts.** Nicht die App, sondern die
 Anwendungssteuerung des sauberen Images: `HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy`
