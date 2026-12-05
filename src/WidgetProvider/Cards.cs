@@ -828,8 +828,8 @@ internal static class Cards
         {
             int? reading = Round(value);
             return new MetricTile(
-                "TEMP",
-                "TEMP °C",
+                "ACPI",
+                "ACPI °C",
                 FormatReading(reading, "°C"),
                 reading,
                 detail);

@@ -458,7 +458,7 @@ public partial class DesktopHostWindow : Window
             _hasTemperature ? "PrimaryTextBrush" : "TertiaryTextBrush");
         TemperatureSettingDetail.Text = _hasTemperature
             ? "ACPI-Thermalzone"
-            : "Keine nutzbare Thermalzone";
+            : "Keine Thermalzone gefunden";
 
         BatteryToggle.IsEnabled = _hasBattery;
         BatteryRow.Cursor = _hasBattery ? Cursors.Hand : Cursors.Arrow;

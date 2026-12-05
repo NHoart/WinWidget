@@ -5,9 +5,8 @@ namespace CustomWidgets.WidgetProvider.Services;
 /// <summary>
 /// One thermal reading. <see cref="Available"/> is false while no plausible
 /// value has ever been read: no "Thermal Zone Information" counter set, no ACPI
-/// zone instance, only zones that report a sentinel for a missing sensor, or a
-/// zone that only repeats a fixed placeholder. The System tiles then disappear
-/// instead of showing a permanent dash or a number that is not a measurement.
+/// zone instance, or only zones that report a sentinel for a missing sensor.
+/// The System tiles then disappear instead of showing a permanent dash.
 /// </summary>
 internal readonly record struct TemperatureSample(bool Available, double? Celsius)
 {
@@ -17,12 +16,14 @@ internal readonly record struct TemperatureSample(bool Available, double? Celsiu
 /// <summary>
 /// Reads the ACPI thermal zones through the Windows performance counters
 /// ("Thermal Zone Information"), the only temperature source a normal user
-/// process gets without a kernel driver or a vendor SDK. The counters report
-/// degrees Kelvin; the hottest plausible zone is used. Zones that report a
-/// sentinel for a missing sensor (-40 °C, -18 °C or 0 K) are ignored so a
-/// missing sensor never becomes a wrong value. Whether a zone may be shown as
-/// a measurement is decided by <see cref="ThermalReadingPolicy"/>. A single
-/// collect is enough, so the reading adds no delay to the CPU/GPU sample window.
+/// process gets without a kernel driver or a vendor SDK. The zone is what the
+/// firmware reports — a board sensor on most desktops, not the CPU die — and
+/// some BIOSes return a fixed placeholder there. The counters report degrees
+/// Kelvin; the hottest plausible zone is used, and the tile names the source
+/// ("ACPI °C") so the number is never mistaken for the CPU temperature. Zones
+/// that report a sentinel for a missing sensor (-40 °C, -18 °C or 0 K) are
+/// ignored so a missing sensor never becomes a wrong value. A single collect is
+/// enough, so the reading adds no delay to the CPU/GPU sample window.
 /// </summary>
 internal sealed class TemperatureSampler : IDisposable
 {
@@ -38,7 +39,6 @@ internal sealed class TemperatureSampler : IDisposable
 
     private readonly object _gate = new();
     private readonly PdhCounterSession _session = new("Thermal zone counter");
-    private readonly ThermalReadingPolicy _policy = new();
 
     private IntPtr _highPrecisionCounter;
     private IntPtr _plainCounter;
@@ -58,16 +58,11 @@ internal sealed class TemperatureSampler : IDisposable
             try
             {
                 EnsureInitialized();
-                if (!_session.IsOpen)
-                {
-                    return Result(_hasReading, null);
-                }
-
-                if (!_session.Collect())
+                if (!_session.IsOpen || !_session.Collect())
                 {
                     // Keep a tile that has shown a value before, with a dash;
                     // the next sample usually recovers.
-                    return Result(_hasReading, null);
+                    return NoReading();
                 }
 
                 List<(string Instance, double Value)> values = _session.Read(_highPrecisionCounter);
@@ -80,43 +75,35 @@ internal sealed class TemperatureSampler : IDisposable
 
                 if (values.Count == 0)
                 {
-                    return Result(_hasReading, null);
+                    return NoReading();
                 }
 
                 LogZonesOnce(values);
 
                 double? hottest = null;
-                string? hottestZone = null;
-                foreach ((string instance, double raw) in values)
+                foreach ((_, double raw) in values)
                 {
-                    if (ToCelsius(raw) is not double celsius)
-                    {
-                        continue;
-                    }
-
-                    if (hottest is null || celsius > hottest.Value)
+                    if (ToCelsius(raw) is double celsius &&
+                        (hottest is null || celsius > hottest.Value))
                     {
                         hottest = celsius;
-                        hottestZone = instance;
                     }
                 }
 
-                if (hottest is not double reading || hottestZone is null)
+                if (hottest is not double reading)
                 {
                     // Only sentinel zones (no real sensor): keep the tile hidden
                     // instead of showing a permanent dash.
-                    return Result(_hasReading, null);
+                    return NoReading();
                 }
 
                 _hasReading = true;
-                return _policy.Accept(hottestZone, reading, DateTime.UtcNow)
-                    ? new TemperatureSample(true, reading)
-                    : TemperatureSample.Unavailable;
+                return new TemperatureSample(true, reading);
             }
             catch (Exception ex)
             {
                 Log.Warn($"Temperature sampling failed: {ex.GetType().Name}: {ex.Message}");
-                return Result(_hasReading, null);
+                return NoReading();
             }
         }
     }
@@ -137,14 +124,8 @@ internal sealed class TemperatureSampler : IDisposable
         }
     }
 
-    /// <summary>
-    /// A hidden placeholder stays hidden while the counters are briefly
-    /// unreadable; otherwise the tile would flash back with a dash.
-    /// </summary>
-    private TemperatureSample Result(bool available, double? celsius) =>
-        _policy.IsPlaceholder
-            ? TemperatureSample.Unavailable
-            : new TemperatureSample(available, celsius);
+    private TemperatureSample NoReading() =>
+        _hasReading ? new TemperatureSample(true, null) : TemperatureSample.Unavailable;
 
     /// <summary>
     /// Names the zones once per process, so a support log shows what the

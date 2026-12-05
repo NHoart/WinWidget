@@ -82,7 +82,7 @@ public sealed class SystemCardFormatTests
         // The labels are the short forms, whether the host shows rings or the
         // text fallback (the ring path prefixes the unit).
         Assert.Contains(texts, text => text is "RAM" or "RAM %");
-        Assert.Contains(texts, text => text is "TEMP" or "TEMP °C");
+        Assert.Contains(texts, text => text is "ACPI" or "ACPI °C");
         Assert.Contains(texts, text => text is "GPU" or "GPU %");
         Assert.Contains(texts, text => text is "Akku" or "Akku %");
     }
@@ -106,7 +106,7 @@ public sealed class SystemCardFormatTests
 
         Assert.Contains(texts, text => text is "RAM" or "RAM %");
         Assert.Contains(texts, text => text is "GPU" or "GPU %");
-        Assert.Contains(texts, text => text is "TEMP" or "TEMP °C");
+        Assert.Contains(texts, text => text is "ACPI" or "ACPI °C");
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public sealed class SystemCardFormatTests
         Assert.Contains(texts, text => text is "Arbeitsspeicher" or "RAM %");
         Assert.DoesNotContain("Zone", texts);
         Assert.DoesNotContain("Thermalzone", texts);
-        Assert.DoesNotContain(texts, text => text is "TEMP" or "TEMP °C");
+        Assert.DoesNotContain(texts, text => text is "ACPI" or "ACPI °C");
         Assert.DoesNotContain(texts, text => text is "Akku" or "Akku %");
     }
 
