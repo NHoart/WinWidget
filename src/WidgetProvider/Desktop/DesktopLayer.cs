@@ -70,7 +70,10 @@ internal sealed class DesktopLayer
     }
 
     /// <summary>
-    /// Shows or hides the host. Showing happens only here, never in
+    /// Shows or hides the host and sets the window opacity in the same step,
+    /// so a caller cannot toggle one without the other: a visible but
+    /// transparent host stays hit-testable, and a hidden host with opacity 1
+    /// flashes on the next show. Showing happens only here, never in
     /// <see cref="Attach"/> or <see cref="Reattach"/>, so a display change or
     /// a shell restart cannot reveal the host while an app is foreground.
     /// </summary>
@@ -80,7 +83,7 @@ internal sealed class DesktopLayer
     /// above the app that has the foreground. The desktop path leaves it at
     /// the top of the normal z-order instead.
     /// </param>
-    public void SetDesktopVisible(bool visible, bool aboveApps = false)
+    public void SetVisible(bool visible, bool aboveApps = false)
     {
         if (!visible)
         {
@@ -105,6 +108,11 @@ internal sealed class DesktopLayer
                 }
             }
 
+            if (_target is not null)
+            {
+                _target.Opacity = 0;
+            }
+
             return;
         }
 
@@ -112,6 +120,8 @@ internal sealed class DesktopLayer
         {
             return;
         }
+
+        _target.Opacity = 1;
 
         if (aboveApps)
         {

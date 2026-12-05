@@ -1232,7 +1232,7 @@ public partial class DesktopHostWindow : Window
             if (_desktopVisible == true && _shownAboveApps && DateTime.UtcNow >= _showUntil)
             {
                 _shownAboveApps = false;
-                _desktopLayer.SetDesktopVisible(true, aboveApps: false);
+                _desktopLayer.SetVisible(true, aboveApps: false);
             }
 
             return;
@@ -1250,8 +1250,7 @@ public partial class DesktopHostWindow : Window
 
         _desktopVisible = visible;
         _shownAboveApps = aboveApps;
-        Opacity = visible ? 1 : 0;
-        _desktopLayer.SetDesktopVisible(visible, aboveApps);
+        _desktopLayer.SetVisible(visible, aboveApps);
         Log.Info(visible
             ? "Desktop visible: widgets shown."
             : "Desktop hidden: widgets hidden.");
