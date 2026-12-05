@@ -394,9 +394,12 @@ deckt der separate Nachweis auf einem sauberen Gerät ab. Der Commit `b964907`
 entstand erst um 21:50, also nach dem Build; `ThemePalette.cs` und
 `WidgetTheme.cs` sind inzwischen mit `c697e02` committet, der Build bleibt aber
 vor beiden Commits. Das Paket ist damit aus keinem Commit reproduzierbar.
-Der lokale Neubau entstand am 2026-12-05 um 19:23; der Sichtbarkeits-Commit
-`e81ce73` folgte erst um 21:32, der Fix war beim Build also uncommittet. Auch
-dieser Build ist damit aus keinem Commit reproduzierbar.
+Der lokale Neubau entstand am 2026-12-05 um 19:23; die Sichtbarkeits-Korrektur
+wurde erst um 20:13 mit `0f45642` committet, die Zusammenführung der
+Sichtbarkeit auf `SetVisible` folgte um 21:32 mit `e81ce73`. Beim Build war
+beides uncommittet; die DLL des Pakets enthält `SetDesktopVisible` und noch
+kein `SetVisible`, also den Stand vor `e81ce73`. Auch dieser Build ist damit
+aus keinem Commit reproduzierbar.
 Die Version ist 1.3.1.0, weil der Store die vierte Versionsstelle reserviert
 und sie 0 sein muss; `Bump-Version.ps1` erzwingt das. 1.3.1.0 ist damit der
 kleinste gültige Sprung.
