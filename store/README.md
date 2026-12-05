@@ -599,7 +599,7 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 | Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | ja (vor der Übermittlung) | sechs Motive vorhanden, Checker grün, Upload in Partner Center nicht lokal verifiziert; die Motive zeigen aber die Oberfläche vor der Temperatur-Kachel (Systemmotiv ohne Temperatur) und vor dem Zahnrad-Menü (noch Stift) und müssen vor der Übermittlung neu aufgenommen werden |
 | Preise/Verfügbarkeit, Eigenschaften, Altersfreigabe, Submission Options | ja (vor Übermittlung) | erledigt (Entwurf vollständig, nicht übermittelt; kostenlos für alle 240 Märkte, IARC 3+/USK 0, Begründung und Zertifizierungsnotizen gespeichert) |
 | Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
-| Freigabe `runFullTrust` | ja (Zertifizierung) | Begründung vorbereitet; Freigabe offen bis zur Zertifizierung |
+| Freigabe `runFullTrust` | ja (Zertifizierung) | Begründung vorbereitet; die Freigabe gilt erst nach der Zertifizierung als erteilt |
 | Freigabe `globalMediaControl` | nein (allgemeine Capability) | — |
 | Store-Paket bauen | nein | erledigt (1.3.1.0, Identität `6872d42`, `Verify-Appx.ps1` grün); aus keinem Commit reproduzierbar (Build 21:43 vor `b964907`, Theme-Dateien uncommittet) |
 | Neuen Store-Build in Partner Center hochladen und validieren | nein | erledigt (1.3.1.0 in Submission 1 hochgeladen, `Validated` und gespeichert; ersetzt 1.3.0.0) |
@@ -610,6 +610,8 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 
 ## Checkliste
 
+### Lokal vorbereitet
+
 - [x] Datenschutz- und Support-URL gepusht und ohne Anmeldung erreichbar.
 - [x] Partner-Center-Identität in `store.config.json`, `-Store -Check` ohne
       Platzhalter läuft durch.
@@ -619,24 +621,34 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
       FAILs #58/#88.
 - [x] `Bump-Version.ps1 -Check` und `Check-ReleaseNotes.ps1` laufen durch.
 - [x] `CheckStoreScreenshots.ps1` läuft durch (ggf. mit `-SkipLockScreen`).
-- [x] Bisheriges Paket 1.3.0.0 aus `40f4a51` hochgeladen und `Validated`.
+- [x] Beschreibung und sechs Screenshots lokal geprüft; der
+      Partner-Center-Upload der Screenshots ist damit **nicht** verifiziert.
+- [ ] Store-Screenshots nach der Temperatur-Kachel und dem Zahnrad-Menü neu
+      aufnehmen (Systemmotiv und Desktop-Host), bevor übermittelt wird.
+- [ ] Alte Prüfkopien von Paketen gelöscht, SHA256 im Store-Dokument notiert.
+
+### Partner-Center-Entwurf (nicht zertifiziert)
+
 - [x] Paket 1.3.1.0 (SHA256 `6848d9b5…`) in Partner Center hochgeladen,
       `Validated` und gespeichert; es ersetzt dort 1.3.0.0. Partner Center lehnt
       ein Paket mit gleicher Version und anderem Inhalt ab, deshalb der
       Versionssprung; nichts übermittelt.
 - [x] Unter „Sprachen, die in Paketen unterstützt werden“ steht `de-DE`.
-- [x] Beschreibung und sechs Screenshots lokal geprüft.
-- [ ] Partner-Center-Upload der sechs Screenshots verifiziert.
-- [ ] Store-Screenshots nach der Temperatur-Kachel und dem Zahnrad-Menü neu
-      aufnehmen (Systemmotiv und Desktop-Host), bevor übermittelt wird.
 - [x] Preise/Verfügbarkeit (kostenlos, alle 240 Märkte), Eigenschaften
-      (Personalisierung, Datenschutz, Website, Support), Altersfreigabe
-      (IARC 3+, USK 0/„Freigegeben ohne Altersbeschränkung“) und Submission
-      Options (`runFullTrust`-Begründung, Zertifizierungsnotizen) gespeichert.
+      (Personalisierung, Datenschutz, Website, Support) und Altersfreigabe
+      (IARC 3+, USK 0/„Freigegeben ohne Altersbeschränkung“) im Entwurf gespeichert.
+- [x] `runFullTrust`-Begründung und Zertifizierungsnotizen im Entwurf gespeichert;
+      die Freigabe ist damit **nicht** erteilt.
 - [x] Kurzbeschreibung, Features, Keywords und Copyright aus `store\listing.md`
       im deutschen Listing gespeichert; „Was ist neu“ bei der ersten Einreichung leer.
 - [x] Vier Mindest-Systemanforderungen aus `store\listing.md` gespeichert;
       empfohlene Anforderungen und übrige optionale Felder bewusst leer.
+
+### Offene externe Schritte
+
+- [ ] Partner-Center-Upload der sechs Screenshots verifiziert.
+- [ ] `runFullTrust` durch Microsoft im Rahmen der Zertifizierung freigegeben;
+      bis dahin gilt die Capability als **nicht freigegeben**.
+- [ ] Paket und Listing zur Zertifizierung übermitteln.
 - [ ] Nach der Zertifizierung die Live-Version mit `Get-StoreVersion.ps1
       -StoreId <Store-ID>` lesen und hier festhalten.
-- [ ] Alte Prüfkopien von Paketen gelöscht, SHA256 im Store-Dokument notiert.
