@@ -23,7 +23,12 @@ Die Tachoringe sind in allen vier Aufnahmen mit sichtbarer System-Karte
 (`de-01`, `de-03`, `de-05`, `de-06`) zu sehen: Jede Kennzahl steht in einem
 Ring mit dem Wert als Text darin; die Bogenlänge zeigt den Wert an (bei 0 %
 null). In `de-01-board.png` zum Beispiel CPU 4 %, RAM 46 %, GPU 0 % und
-TEMP 17 °C. Für die Ringdarstellung
+ACPI 17 °C. Die abgelegten PNGs zeigen in der System-Karte noch `TEMP`: Sie
+stammen von der Aufnahme am 5. Dezember 2026, die Beschriftung `ACPI °C` kam
+erst mit dem Commit der Temperatur-Quelle danach. Vor der nächsten Submission
+die vier Aufnahmen mit sichtbarer System-Karte (`de-01`, `de-03`, `de-05`,
+`de-06`) neu aufnehmen und mit `CheckStoreScreenshots.ps1` prüfen. Für die
+Ringdarstellung
 sind diese vier Bilder damit nicht neu aufzunehmen. `de-02` zeigt nur „Jetzt
 läuft“; `de-04` zeigt die Sperrbildschirm-Einstellungen mit „Jetzt läuft“.
 Beide zeigen die System-Karte nicht und bleiben von der Ringänderung
@@ -134,7 +139,7 @@ eingestellt sind; die Schritte gelten entsprechend.
 | --- | --- | --- |
 | `de-01-board.png` | Widgets-Board mit „Jetzt läuft“ und „System“ | Vollbild 1920 × 1080 |
 | `de-02-jetzt-laeuft.png` | „Jetzt läuft“ mittel mit Titel, Interpret und Album | Board plus Desktop, ≥ 1366 × 768 |
-| `de-03-system.png` | „System“ mittel mit CPU, RAM, GPU, TEMP und, falls vorhanden, Akku | Board plus Desktop, ≥ 1366 × 768 |
+| `de-03-system.png` | „System“ mittel mit CPU, RAM, GPU, ACPI und, falls vorhanden, Akku | Board plus Desktop, ≥ 1366 × 768 |
 | `de-04-sperrbildschirm.png` | Sperrbildschirm-Einstellungen mit hinzugefügtem Widget | Inhaltsbereich der Einstellungen, ≥ 1366 × 768 |
 | `de-05-desktop-host.png` | Desktop-Host mit Wiedergabe- und Systemkarte | Vollbild 1920 × 1032 |
 | `de-06-lautstaerke.png` | Lautstärkeregler mit Prozentwert, Gerätenamen, Stumm; Desktop-Host mit beiden Karten | Vollbild, bei Bedarf zugeschnitten |

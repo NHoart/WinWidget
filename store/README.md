@@ -772,8 +772,8 @@ Status der fünf Punkte: [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punk
 - [x] Store-Paket 1.3.1.0 gebaut (uncommitteter Arbeitsbaum, 21:43) und
       `Verify-Appx.ps1` ohne `-TestIdentity` geprüft.
 - [x] 1.3.1.0 am 2026-12-05 mit der Sichtbarkeits-Korrektur neu gebaut
-      (SHA256 `ca80fd83…`) und mit `Verify-Appx.ps1` geprüft; WACK: nächster
-      Punkt.
+      (SHA256 `ca80fd83…`) und mit `Verify-Appx.ps1` geprüft; WACK lief (nächste
+      Zeile).
 - [x] WACK für beide 1.3.1.0-Builds (21:43 und `ca80fd83…`) ausgeführt;
       Werte, Zeiten und Belege: WACK-Zeile in der Tabelle. Nichts
       hochgeladen.
