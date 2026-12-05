@@ -830,7 +830,7 @@ internal static class Cards
             return new MetricTile(
                 SystemMetricLabels.Thermal,
                 SystemMetricLabels.ThermalWithUnit,
-                FormatReading(reading, "°C"),
+                FormatReading(reading, SystemMetricLabels.ThermalUnit),
                 reading,
                 detail);
         }

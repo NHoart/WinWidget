@@ -13,6 +13,9 @@ public static class SystemMetricLabels
     /// </summary>
     public const string Thermal = "ACPI";
 
+    /// <summary>The unit the thermal tile shows, shared with its ring.</summary>
+    public const string ThermalUnit = "°C";
+
     /// <summary>The thermal tile label with its unit, derived from <see cref="Thermal"/>.</summary>
-    public const string ThermalWithUnit = Thermal + " °C";
+    public const string ThermalWithUnit = Thermal + " " + ThermalUnit;
 }
