@@ -83,7 +83,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('src/**/*.csproj') }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/**/*.csproj', 'tests/**/*.csproj') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
 
@@ -94,6 +94,10 @@ jobs:
       - name: Check the release notes
         shell: pwsh
         run: ./scripts/Check-ReleaseNotes.ps1
+
+      - name: Run the layout tests
+        shell: pwsh
+        run: ./scripts/Test.ps1
 
       - name: Prepare the signing certificate
         shell: pwsh
@@ -144,7 +148,7 @@ jobs:
         shell: pwsh
         env:
           CUSTOMWIDGETS_CERTIFICATE_PASSWORD: ${{ secrets.SIDELOAD_SIGNING_PFX_PASSWORD }}
-        run: ./scripts/Build.ps1 -CertificatePath $env:SIDELOAD_SIGNING_PFX_PATH
+        run: ./scripts/Build.ps1 -CertificatePath $env:SIDELOAD_SIGNING_PFX_PATH -SkipTests
 
       - name: Trust the signing certificate for the verification
         shell: pwsh

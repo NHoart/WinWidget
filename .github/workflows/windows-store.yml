@@ -10,8 +10,10 @@ on:
   pull_request:
     paths:
       - 'src/**'
+      - 'tests/**'
       - 'scripts/**'
       - 'store/**'
+      - 'CustomWidgets.sln'
       - 'README.md'
       - '.github/**'
   workflow_dispatch:
@@ -50,7 +52,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('src/**/*.csproj') }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/**/*.csproj', 'tests/**/*.csproj') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
 
@@ -67,6 +69,10 @@ jobs:
       - name: Check the release notes
         shell: pwsh
         run: ./scripts/Check-ReleaseNotes.ps1
+
+      - name: Run the layout tests
+        shell: pwsh
+        run: ./scripts/Test.ps1
 
       - name: Note the skipped Store build
         if: github.ref_type == 'tag' && steps.store.outputs.ready != 'true'
@@ -89,12 +95,12 @@ jobs:
       - name: Build the Store package (test identity)
         if: github.ref_type != 'tag'
         shell: pwsh
-        run: ./scripts/Build.ps1 -Store -AllowPlaceholderIdentity
+        run: ./scripts/Build.ps1 -Store -AllowPlaceholderIdentity -SkipTests
 
       - name: Build the Store package
         if: github.ref_type == 'tag' && steps.store.outputs.ready == 'true'
         shell: pwsh
-        run: ./scripts/Build.ps1 -Store
+        run: ./scripts/Build.ps1 -Store -SkipTests
 
       - name: Verify the package
         if: github.ref_type != 'tag' || steps.store.outputs.ready == 'true'

@@ -7,6 +7,10 @@ param(
 
     [switch]$SkipSign,
 
+    # Skips the layout tests. The Windows workflows run scripts/Test.ps1 in
+    # their own step and package with this switch, so the tests run once.
+    [switch]$SkipTests,
+
     # Signs with this PFX instead of the local development certificate. The
     # release workflow signs with one fixed key, so every release carries the
     # publisher and trust chain the installed copies already accepted.
@@ -495,6 +499,12 @@ if ($Check) {
     }
     Write-Host ''
     exit 0
+}
+
+# --- Tests --------------------------------------------------------------
+
+if (-not $SkipTests) {
+    & (Join-Path $scriptRoot 'Test.ps1') -Configuration $Configuration
 }
 
 # --- Prepare the signing certificate ------------------------------------
