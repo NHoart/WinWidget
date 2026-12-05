@@ -9,12 +9,11 @@ Store-Paket 1.3.1.0 (SHA256 `6848d9b5…`); es hat beim Speichern das Paket
 (Overall `PASS`, DPI `PASS`) sind für 1.3.1.0 gelaufen. Die sechs Store-Screenshots
 wurden am 5. Dezember 2026 mit der Fassung 1.3.1.0 neu aufgenommen (mit
 Temperatur-Kachel und Zahnrad-Menü) und mit `CheckStoreScreenshots.ps1`
-geprüft. **Der Upload dieser neuen Aufnahmen in Partner Center steht noch aus;
-in Submission 1 sind sie nicht enthalten.** Dort liegen die sechs am
-4. Dezember 2026 gespeicherten Assets (`DesktopScreenshot1`–`6` laut Export vom
-2026-12-05 15:13), die Kachel-Vorschau rendert leer. Nach der Zertifizierung
-gegen `store\screenshots\de` abgleichen und bei falschem Titelbild oder Duplikat
-im nächsten Submission korrigieren.
+geprüft. **Fünf der sechs neuen 1.3.1.0-Aufnahmen sind in Submission 1;
+`de-02` fehlt in den sechs Feldern, `de-04` liegt doppelt in Slot 2 und 4.**
+Der Export vom 2026-12-05 15:13 ist damit überholt. Die Kachel-Vorschau
+rendert leer; nach der Zertifizierung gegen `store\screenshots\de` abgleichen
+und die fehlende bzw. doppelte Datei im nächsten Submission korrigieren.
 Die deutsche Beschreibung liegt in Submission 1; `store/listing.md` gibt den
 gespeicherten Text wortgleich wieder (2.007 Zeichen Beschreibung,
 256 Zeichen Kurzbeschreibung, 20 Features). Preise und
@@ -26,10 +25,10 @@ Zertifizierung übermitteln“ wurde am 5. Dezember 2026 ausgelöst. Die Namensr
 **Übermittelt am 5. Dezember 2026.** Partner Center führt Submission 1 als
 `In certification` (Pre-processing); die Zertifizierung dauert laut Partner
 Center einige Stunden bis zu drei Werktage. Der Entwurf galt davor als
-vollständig (`Store listings` Complete), und der `Export listings` vom
-2026-12-05 15:13 listet sechs Screenshot-Assets (`DesktopScreenshot1`–`6`);
-diese Einträge gehören zu den im Export gelisteten Assets, nicht
-zu den neuen 1.3.1.0-Aufnahmen. Die Kacheln auf der Listing-Seite rendern in
+vollständig (`Store listings` Complete). Der `Export listings` vom
+2026-12-05 15:13 ist überholt; in den sechs Feldern liegen fünf der sechs neuen
+1.3.1.0-Aufnahmen, `de-02` fehlt und `de-04` liegt doppelt in Slot 2 und 4.
+Die Kacheln auf der Listing-Seite rendern in
 diesem Browser aber leer (`activeAssets` bleibt `null`), und der Ordner-Import
 scheitert auch mit dem unveränderten Export („We couldn’t process this .csv
 file“). Reihenfolge und Inhalt der sechs Bilder sind deshalb erst auf der
@@ -43,8 +42,8 @@ Der Partner-Center-Stand in diesem Dokument (Submission 1 mit 1.3.1.0,
 Features wurden am 5. Dezember 2026 auf den 1.3.1-Stand gebracht und über
 `Export listings` bestätigt. Die Screenshots wurden am 5. Dezember 2026 lokal
 neu aufgenommen und geprüft. Submission 1 wurde am 5. Dezember 2026 zur
-Zertifizierung übermittelt; die neuen Aufnahmen sind darin nicht enthalten
-(siehe oben).
+Zertifizierung übermittelt; in den sechs Screenshot-Feldern liegen fünf der
+sechs neuen Aufnahmen, `de-02` fehlt und `de-04` ist doppelt (siehe oben).
 
 | | |
 | --- | --- |
@@ -55,7 +54,7 @@ Zertifizierung übermittelt; die neuen Aufnahmen sind darin nicht enthalten
 | Sauberes Gerät | Windows Sandbox (Build 26100), 2026-12-05: Laufzeit des Desktop-Hosts nachgewiesen – test-signiertes 1.3.1.0 installiert (Status `Ok`), Anbieter startet über den Startmenü-Eintrag als Prozess, schreibt `provider.log` und rendert beide Karten (Belege in `store\cleanvm\`); der frühere stille Nichtstart war Smart App Control (`0x800711C7`), nicht die App |
 | Einreichung | Submission 1 (`1152921505702597734`), am 2026-12-05 zur Zertifizierung übermittelt (`In certification`, Pre-processing); enthält Paket 1.3.1.0 (SHA256 `6848d9b5…`), `Validated`; 1.3.0.0 wurde beim Speichern ersetzt |
 | WACK | `artifacts\wack\WACK-1.3.1.0-store.xml`: Overall `PASS`, DPI `PASS`; optionale FAILs #58/#88; XML-SHA256 `11036302…` |
-| Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive am 2026-12-05 neu aufgenommen, Checker grün; zeigen Temperatur-Kachel und Zahnrad-Menü; in Submission 1 liegen die sechs am 4. Dezember 2026 gespeicherten Assets (Export 15:13), die neuen Aufnahmen sind nicht hochgeladen; die Kachel-Vorschau rendert leer – Reihenfolge und Inhalt erst auf der Store-Seite prüfbar, danach abgleichen und bei Abweichung im nächsten Submission korrigieren |
+| Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive am 2026-12-05 neu aufgenommen, Checker grün; zeigen Temperatur-Kachel und Zahnrad-Menü; in Submission 1 liegen fünf der sechs neuen 1.3.1.0-Aufnahmen; `de-02` fehlt in den sechs Feldern, `de-04` liegt doppelt in Slot 2 und 4; der Export von 15:13 ist überholt; die Kachel-Vorschau rendert leer – Reihenfolge und Inhalt nach der Zertifizierung auf der Store-Seite prüfen und die fehlende/doppelte Datei im nächsten Submission korrigieren |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
 | Sprachen | `de-DE` (Paket und Listing) |
@@ -411,7 +410,7 @@ Zertifizierung übermittelt** (`In certification`).
 | --- | --- |
 | Beschreibung | im Entwurf gespeichert (2.007 Zeichen, mit Temperatur-Kachel, Zahnrad-Menü und „Einstellungen“-Absatz); `store/listing.md` wortgleich – am 2026-12-05 abgeglichen |
 | Kurzbeschreibung | im Entwurf gespeichert (256 Zeichen, mit Temperatur); `store/listing.md` ebenfalls 256 Zeichen – am 2026-12-05 abgeglichen |
-| Screenshots | sechs Assets in Submission 1 (`DesktopScreenshot1`–`6` laut Export 2026-12-05 15:13, Datum nicht belegt); die neuen 1.3.1.0-Aufnahmen sind nicht hochgeladen; Kachel-Vorschau rendert leer, Inhalt und Reihenfolge erst auf der Store-Seite prüfbar – nach der Zertifizierung abgleichen, bei Abweichung im nächsten Submission korrigieren |
+| Screenshots | fünf der sechs neuen 1.3.1.0-Aufnahmen in Submission 1 (`DesktopScreenshot1`–`6`); `de-02` fehlt in den sechs Feldern, `de-04` liegt doppelt in Slot 2 und 4; der Export von 15:13 ist überholt; Kachel-Vorschau rendert leer, Inhalt und Reihenfolge nach der Zertifizierung auf der Store-Seite prüfen und die fehlende/doppelte Datei im nächsten Submission korrigieren |
 | Produktfeatures | alle 20 gespeichert |
 | Keywords | alle 7 gespeichert |
 | Copyright | gespeichert |
@@ -453,11 +452,11 @@ Die vier gespeicherten Mindest-Systemanforderungen:
 | 2026-12-04 | Architektur für 1.3.0 bewusst auf x64 festgelegt: kein zusätzliches ARM64-Paket, ARM64 nicht zugesagt; Kriterien und Umsetzung für eine spätere ARM64-Version dokumentiert. Nichts eingereicht. |
 | 2026-12-04 | Store-Paket 1.3.0.0 aus `2713d70` neu gebaut, mit `Verify-Appx.ps1` geprüft und WACK Overall `PASS`; damals nicht hochgeladen. |
 | 2026-12-04 | Paketversion auf 1.3.1.0 erhöht: 1.3.0.1 ist nicht zulässig, weil der Store die vierte Versionsstelle reserviert; 1.3.1.0 ist der kleinste gültige Sprung. Paket neu gebaut (SHA256 `6848d9b5…`), `Verify-Appx.ps1` grün, WACK Overall `PASS`; in Submission 1 hochgeladen, `Validated` und gespeichert, ersetzt dort 1.3.0.0; nichts übermittelt. |
-| 2026-12-05 | Sechs Store-Screenshots mit der Sideloading-Fassung 1.3.1.0 neu aufgenommen (Board, Jetzt läuft, System mit Temperatur-Kachel, Sperrbildschirm-Einstellungen, Desktop-Host, Lautstärke/Stumm); `CheckStoreScreenshots.ps1` grün; die neuen Aufnahmen wurden nicht in Partner Center hochgeladen; in Submission 1 liegen die sechs am 4. Dezember gespeicherten Assets, der Upload steht für die nächste Submission aus. |
+| 2026-12-05 | Sechs Store-Screenshots mit der Sideloading-Fassung 1.3.1.0 neu aufgenommen (Board, Jetzt läuft, System mit Temperatur-Kachel, Sperrbildschirm-Einstellungen, Desktop-Host, Lautstärke/Stumm); `CheckStoreScreenshots.ps1` grün; fünf der sechs neuen Aufnahmen sind in Submission 1, `de-02` fehlt in den sechs Feldern und `de-04` liegt doppelt in Slot 2 und 4; der Export von 15:13 ist überholt. |
 | 2026-12-05 | `store/listing.md` wortgleich mit dem gespeicherten Entwurf gezogen (2.007 Zeichen Beschreibung, 256 Kurzbeschreibung, 20 Features); die Board-Übertragung aus dem Text entfernt, weil sie nicht im 1.3.1.0-Paket steckt. |
 | 2026-12-05 | Release Notes: Board-Übertragung und einzeilige Beschriftungen aus `Neu in 1.3.1` nach `Neu in 1.3.2` verschoben (`c697e02`, `3f24122` sind auf `main`, aber nicht im Paket). |
 | 2026-12-05 | Sauberes Gerät: Laufzeit in Windows Sandbox nachgewiesen. Der frühere stille Nichtstart hatte eine Umgebungsursache: Smart App Control stand im sauberen Image auf `VerifiedAndReputablePolicyState=1` und blockierte das selbstsignierte Testpaket (AppModel-Runtime 207 `0x800711C7`, „Anwendungssteuerungsrichtlinie hat diese Datei blockiert“). Mit SAC aus startet der Anbieter: Prozess 7228, `provider.log` mit „Desktop host window loaded“ und „Widget provider initialized“, beide Karten im Screenshot. |
-| 2026-12-05 | Screenshot-Upload erneut versucht: Die Kacheln bleiben im Ladezustand, `activeAssets` bleibt `null`; der Ordner-Import scheitert auch mit dem unveränderten Export. Der Entwurf gilt trotzdem als vollständig; der Export listet weiterhin die sechs am 4. Dezember gespeicherten Assets, die neuen Aufnahmen sind nicht dabei. |
+| 2026-12-05 | Screenshot-Upload erneut versucht: Die Kacheln bleiben im Ladezustand, `activeAssets` bleibt `null`; der Ordner-Import scheitert auch mit dem unveränderten Export. Der Entwurf gilt trotzdem als vollständig; der aktuelle Export zeigt in den sechs Feldern fünf der sechs neuen Aufnahmen, `de-02` fehlt und `de-04` ist doppelt; der Export von 15:13 ist überholt. |
 | 2026-12-05 | Submission 1 zur Zertifizierung übermittelt: Status `In certification`, Pre-processing läuft; Zertifizierung einige Stunden bis drei Werktage, Veröffentlichung danach automatisch. |
 
 ## Was ist neu
@@ -690,7 +689,7 @@ deshalb weiterhin nur auf dem Entwicklungsrechner prüfbar.
 | --- | --- | --- |
 | Partner-Center-Konto und Produktname | nein | erledigt (reserviert 2026-12-04; Einreichung bis 2027-03-04, sonst verfällt der Name) |
 | `store.config.json` mit Identität, Anzeigename, Store-ID | nein | erledigt (Store-ID `9MXZ7T3CXJ60`; mit `6872d42` committet) |
-| Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | ja, extern blockiert | **Verbleibender Restpunkt:** Die neuen Aufnahmen vom 2026-12-05 sind nicht in Submission 1 hochgeladen; dort stehen sechs Assets (`DesktopScreenshot1`–`6` laut Export, Datum nicht belegt; Kachel-Vorschau rendert leer). Nach der Zertifizierung die Store-Seite gegen `store\screenshots\de` abgleichen – auch Reihenfolge und mögliche Duplikate – und die neuen Aufnahmen mit der nächsten Submission hochladen |
+| Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | ja, extern blockiert | **Offener Screenshot-Punkt:** Fünf der sechs neuen 1.3.1.0-Aufnahmen sind in Submission 1; `de-02` fehlt in den sechs Feldern, `de-04` liegt doppelt in Slot 2 und 4; der Export von 15:13 ist überholt. Nach der Zertifizierung die Store-Seite gegen `store\screenshots\de` abgleichen und die fehlende/doppelte Datei im nächsten Submission korrigieren |
 | Preise/Verfügbarkeit, Eigenschaften, Altersfreigabe, Submission Options | ja (vor Übermittlung) | erledigt (vollständig und mit Submission 1 übermittelt; kostenlos für alle 240 Märkte, IARC 3+/USK 0, Begründung und Zertifizierungsnotizen gespeichert) |
 | Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
 | Freigabe `runFullTrust` | ja (Zertifizierung) | Begründung vorbereitet; die Freigabe gilt erst nach der Zertifizierung als erteilt |
@@ -718,8 +717,9 @@ deshalb weiterhin nur auf dem Entwicklungsrechner prüfbar.
 - [x] `Bump-Version.ps1 -Check` und `Check-ReleaseNotes.ps1` laufen durch.
 - [x] `CheckStoreScreenshots.ps1` läuft durch (ggf. mit `-SkipLockScreen`).
 - [x] Beschreibung und sechs Screenshots lokal geprüft; in Submission 1 liegen
-      die sechs im Export gelisteten Assets, die Kachel-Vorschau rendert
-      sie leer; die neuen Aufnahmen sind dort nicht enthalten.
+      fünf der sechs neuen 1.3.1.0-Aufnahmen, `de-02` fehlt in den sechs Feldern
+      und `de-04` liegt doppelt in Slot 2 und 4; der Export von 15:13 ist
+      überholt; die Kachel-Vorschau rendert sie leer.
 - [x] Store-Screenshots nach der Temperatur-Kachel und dem Zahnrad-Menü neu
       aufgenommen (Systemmotiv und Desktop-Host) und mit
       `CheckStoreScreenshots.ps1` geprüft (2026-12-05).
@@ -747,11 +747,12 @@ deshalb weiterhin nur auf dem Entwicklungsrechner prüfbar.
 
 ### Offene externe Schritte
 
-- [x] Sechs Screenshot-Assets im Entwurf vorhanden (`DesktopScreenshot1`–`6` im
-      Export ohne Datumsangabe); Vorschau auf der Listing-Seite
+- [x] Sechs Screenshot-Felder in Submission 1 belegt (`DesktopScreenshot1`–`6`);
+      fünf der sechs neuen 1.3.1.0-Aufnahmen sind enthalten, `de-02` fehlt und
+      `de-04` liegt doppelt in Slot 2 und 4; Vorschau auf der Listing-Seite
       rendert leer.
-- [ ] Upload der neuen 1.3.1.0-Aufnahmen in Partner Center; in Submission 1
-      sind sie nicht enthalten, der Upload steht für die nächste Submission aus.
+- [ ] `de-02` ergänzen und das doppelte `de-04` in Slot 2 und 4 im nächsten
+      Submission korrigieren; der Export von 15:13 ist überholt.
 - [ ] `runFullTrust` durch Microsoft im Rahmen der Zertifizierung freigegeben;
       bis dahin gilt die Capability als **nicht freigegeben**.
 - [x] Paket und Listing zur Zertifizierung übermittelt (2026-12-05,

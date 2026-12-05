@@ -13,11 +13,12 @@ verlangt standardmäßig alle sechs Motive.
 Die sechs Aufnahmen wurden am 5. Dezember 2026 mit der Sideloading-Fassung
 1.3.1.0 neu aufgenommen und mit `CheckStoreScreenshots.ps1` geprüft. Sie zeigen
 die Temperatur-Kachel und das Zahnrad-Menü. Die Submission wurde am 5. Dezember
-2026 zur Zertifizierung übermittelt; sie enthält die sechs am 4. Dezember 2026
-gespeicherten Screenshot-Assets. Die neuen Aufnahmen sind nicht hochgeladen,
-der Upload steht für die nächste Submission aus. Die Kachel-Vorschau der
-Listing-Seite rendert die Bilder leer; Reihenfolge und Inhalt deshalb nach der
-Zertifizierung auf der Store-Seite gegenprüfen.
+2026 zur Zertifizierung übermittelt; sie enthält fünf der sechs neuen
+1.3.1.0-Aufnahmen. `de-02-jetzt-laeuft.png` fehlt in den sechs Screenshot-Feldern,
+`de-04-sperrbildschirm.png` liegt doppelt in Slot 2 und 4; der Export von 15:13
+ist überholt. Die Kachel-Vorschau der Listing-Seite rendert die Bilder leer;
+Reihenfolge und Inhalt deshalb nach der Zertifizierung auf der Store-Seite
+gegenprüfen.
 
 Die Bilder aus `Assets\*Screenshot*.png` (Widget-Picker, 300 × 304) sind zu
 klein für das Store-Listing und zählen nicht.
