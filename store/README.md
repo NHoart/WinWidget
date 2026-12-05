@@ -15,10 +15,9 @@ sind für 1.3.1.0 zweimal gelaufen; Belege, Zeiten und die zwei optionalen
 FAILs #58/#88: WACK-Zeile in der Tabelle. Die sechs Store-Screenshots
 wurden am 5. Dezember 2026 mit der Fassung 1.3.1.0 neu aufgenommen (mit
 Temperatur-Kachel und Zahnrad-Menü) und mit `CheckStoreScreenshots.ps1`
-geprüft. Der read-only Abgleich der sechs Uploads am 5. Dezember 2026
-zeigt jedoch: Slot 2 ist eine Dublette von `de-04`, die lokale `de-02` ist nicht eingereicht,
-und die Slots 1, 3, 5 und 6 weichen von den lokalen Dateien ab; Belege in
-[`cleanvm/2026-12-05-partner-center-vergleich.md`](cleanvm/2026-12-05-partner-center-vergleich.md).
+geprüft. Der read-only Abgleich der sechs Uploads am 5. Dezember 2026 zeigt
+Abweichungen vom lokalen Satz; Ergebnis und Belege:
+[Screenshot-Abgleich](screenshots/README.md#abgleich-mit-submission-1-5-dezember-2026).
 **Stand der Submission: siehe
 [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punkte).**
 Der Export vom 2026-12-05 15:13 ist damit überholt. Die Kachel-Vorschau
@@ -41,9 +40,8 @@ Die Kacheln auf der Listing-Seite rendern in
 diesem Browser aber leer (`activeAssets` bleibt `null`), und der Ordner-Import
 scheitert auch mit dem unveränderten Export („We couldn’t process this .csv
 file“). Der read-only Abgleich vom 5. Dezember 2026 hat Inhalt und Reihenfolge
-stattdessen direkt geprüft (byte- und pixelweise, Original-Bytes in
-`store\cleanvm\partner-center-2026-12-05\`); Ergebnis und Belege:
-[`cleanvm/2026-12-05-partner-center-vergleich.md`](cleanvm/2026-12-05-partner-center-vergleich.md). Am 2026-12-05 erneut geprüft:
+stattdessen direkt geprüft; Ergebnis:
+[Screenshot-Abgleich](screenshots/README.md#abgleich-mit-submission-1-5-dezember-2026). Am 2026-12-05 erneut geprüft:
 Partner Center zeigt im Produkt-Überblick weiter `In certification`
 (Pre-processing, „Modify publishing time“), die Store-Seite ist also noch nicht
 öffentlich; der Screenshot-Abgleich ist im
@@ -66,7 +64,7 @@ Zertifizierung übermittelt; Stand der sechs Screenshot-Felder: siehe
 | Sauberes Gerät | Windows Sandbox (Build 26100), 2026-12-05: Laufzeit des Desktop-Hosts nachgewiesen – test-signiertes 1.3.1.0 installiert (Status `Ok`), Anbieter startet über den Startmenü-Eintrag als Prozess, schreibt `provider.log` und rendert beide Karten (Belege in `store\cleanvm\`); der frühere stille Nichtstart war Smart App Control (`0x800711C7`), nicht die App |
 | Einreichung | Submission 1 (`1152921505702597734`), am 2026-12-05 zur Zertifizierung übermittelt (`In certification`, Pre-processing); enthält Paket 1.3.1.0 (SHA256 `6848d9b5…`), `Validated`; 1.3.0.0 wurde beim Speichern ersetzt. Das neu gebaute Paket mit dem Fix (`ca80fd83…`) ist noch nicht eingereicht: entweder Submission 1 abbrechen und mit dem neuen Paket neu einreichen oder es nach der Zertifizierung als 1.3.2.0 einreichen |
 | WACK | `artifacts\wack\WACK-1.3.1.0-store.xml` (21:43-Build, `6848d9b5…`, erzeugt 2026-12-04 21:45:35, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58 (Richtigkeit allgemeiner Metadaten) / #88 (Blockierte ausführbare Dateien), XML-SHA256 `110363021f29b7ba9ca3e4bff2aef788c265241bd9f1debb68cf5c9cc3007f53`, Report-ID `3a6f57f57c0e5326399346e72e19fee8` · `artifacts\wack\WACK-1.3.1.0-store-ca80fd83.xml` (Submission-Kandidat `ca80fd83…`, erzeugt 2026-12-05 19:36:58, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58/#88, XML-SHA256 `6f802e2bb3c93f552288f77de828eb76fc444105eb6a374a17414671cf1e6768`, Report-ID `a3af84e81c20db3ec50e3821056e5300` · beide `VALIDATION_TYPE=CommandLine` |
-| Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive am 2026-12-05 neu aufgenommen, Checker grün; zeigen Temperatur-Kachel und Zahnrad-Menü; die eingereichten Uploads weichen ab (Slot 2 = Dublette von `de-04`, `de-02` nicht eingereicht; Slots 1/3/5/6 zeigen andere Bilder); Status und Submission-Stand: siehe [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punkte); Ring-Absatz: siehe [`screenshots/README.md`](screenshots/README.md); Ablauf, Hashes und Befund: [`cleanvm/2026-12-05-partner-center-vergleich.md`](cleanvm/2026-12-05-partner-center-vergleich.md) |
+| Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive am 2026-12-05 neu aufgenommen, Checker grün; zeigen Temperatur-Kachel und Zahnrad-Menü; der eingereichte Satz weicht vom lokalen Satz ab; Ring-Absatz: [`screenshots/README.md`](screenshots/README.md); Befund und Belege: [Screenshot-Abgleich](screenshots/README.md#abgleich-mit-submission-1-5-dezember-2026); Status und Submission-Stand: siehe [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punkte) |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
 | Sprachen | `de-DE` (Paket und Listing) |
@@ -434,7 +432,7 @@ Zertifizierung übermittelt** (`In certification`).
 | --- | --- |
 | Beschreibung | im Entwurf gespeichert (2.007 Zeichen, mit Temperatur-Kachel, Zahnrad-Menü und „Einstellungen“-Absatz); `store/listing.md` wortgleich – am 2026-12-05 abgeglichen |
 | Kurzbeschreibung | im Entwurf gespeichert (256 Zeichen, mit Temperatur); `store/listing.md` ebenfalls 256 Zeichen – am 2026-12-05 abgeglichen |
-| Screenshots | sechs Felder in Submission 1 (`DesktopScreenshot1`–`6`); Abgleich vom 2026-12-05: Slot 2 ist eine Dublette von `de-04`, die lokale `de-02` ist nicht eingereicht, Slots 1/3/5/6 zeigen andere Bilder; Beleg: [`cleanvm/2026-12-05-partner-center-vergleich.md`](cleanvm/2026-12-05-partner-center-vergleich.md); der Export von 15:13 ist überholt |
+| Screenshots | sechs Felder in Submission 1 (`DesktopScreenshot1`–`6`); der eingereichte Satz weicht vom lokalen Satz ab; Ergebnis und Belege: [Screenshot-Abgleich](screenshots/README.md#abgleich-mit-submission-1-5-dezember-2026); der Export von 15:13 ist überholt |
 | Produktfeatures | alle 20 gespeichert |
 | Keywords | alle 7 gespeichert |
 | Copyright | gespeichert |

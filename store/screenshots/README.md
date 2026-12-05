@@ -13,15 +13,56 @@ verlangt standardmäßig alle sechs Motive.
 Die sechs Aufnahmen wurden am 5. Dezember 2026 mit der Sideloading-Fassung
 1.3.1.0 neu aufgenommen und mit `CheckStoreScreenshots.ps1` geprüft. Sie zeigen
 die Temperatur-Kachel und das Zahnrad-Menü. Die Submission wurde am 5. Dezember
-2026 zur Zertifizierung übermittelt; sie enthält fünf der sechs neuen
-1.3.1.0-Aufnahmen. `de-02-jetzt-laeuft.png` fehlt in den sechs Screenshot-Feldern,
-`de-04-sperrbildschirm.png` liegt doppelt in Slot 2 und 4; der Export von 15:13
-ist überholt. Die Kachel-Vorschau der Listing-Seite rendert die Bilder leer;
-Reihenfolge und Inhalt deshalb nach der Zertifizierung auf der Store-Seite
-gegenprüfen.
+2026 zur Zertifizierung übermittelt; **ihr Inhalt weicht aber vom lokalen Satz
+ab** (Abgleich vom 5. Dezember 2026, siehe unten). Nur Slot 4 entspricht
+seiner lokalen Datei; Slot 2 ist eine Dublette von `de-04`, die lokale `de-02`
+ist nicht eingereicht, und die Slots 1, 3, 5 und 6 weichen von ihren lokalen
+Dateien ab. Eine
+Korrektur ist nicht freigegeben; sie erfordert einen neuen Upload und eine neue
+Einreichung. Die Kachel-Vorschau der Listing-Seite rendert die Bilder leer.
+
+Die Tachoringe sind in allen vier Aufnahmen mit sichtbarer System-Karte
+(`de-01`, `de-03`, `de-05`, `de-06`) zu sehen: Jede Kennzahl steht in einem
+Ring mit dem Wert als Text darin; die Bogenlänge zeigt den Wert an (bei 0 %
+null). In `de-01-board.png` zum Beispiel CPU 4 %, RAM 46 %, GPU 0 % und
+TEMP 17 °C. Für die Ringdarstellung
+sind diese vier Bilder damit nicht neu aufzunehmen. `de-02` zeigt nur „Jetzt
+läuft“; `de-04` zeigt die Sperrbildschirm-Einstellungen mit „Jetzt läuft“.
+Beide zeigen die System-Karte nicht und bleiben von der Ringänderung
+unberührt. Soll das Listing die System-Ringe auf dem Sperrbildschirm zeigen,
+`de-04` mit dem System-Widget statt „Jetzt läuft“ neu aufnehmen.
 
 Die Bilder aus `Assets\*Screenshot*.png` (Widget-Picker, 300 × 304) sind zu
 klein für das Store-Listing und zählen nicht.
+
+## Abgleich mit Submission 1 (5. Dezember 2026)
+
+Die sechs Assets aus Submission 1 (`1152921505702597734`) wurden am
+5. Dezember 2026 read-only über die `listingassets`-URLs des Exports von 17:28
+geladen; die Original-Bytes liegen in
+[`../cleanvm/partner-center-2026-12-05/`](../cleanvm/partner-center-2026-12-05/),
+Ablauf und vollständige Hashes in
+[`../cleanvm/2026-12-05-partner-center-vergleich.md`](../cleanvm/2026-12-05-partner-center-vergleich.md).
+Verglichen wurde byteweise (SHA256) und pixelweise. Es wurde nichts geändert und
+nichts hochgeladen. Die lokalen Dateien stammen vom 5. Dezember 2026:
+`de-01`, `de-03`, `de-05` und `de-06` wurden um 19:28–19:29 geschrieben,
+`de-02` um 14:51 und `de-04` um 14:43; dieser Stand wurde verglichen.
+
+| Slot | Asset-ID | Upload | Lokale Datei | Ergebnis |
+| --- | --- | --- | --- | --- |
+| 1 | `3056413172809088682` | 1920 × 1080, SHA256 `9a8cff29…` | `de-01-board.png` (1920 × 1080, `c65f3687…`) | anderes Bild, 100,00 % der Pixel abweichend |
+| 2 | `3019017212576722300` | 1366 × 900, SHA256 `4f3dfeeb…` | `de-02-jetzt-laeuft.png` (1920 × 1080, `960f32aa…`) | **falsches Motiv**: byte-identisch mit Slot 4, also `de-04`; die lokale `de-02` ist nicht eingereicht |
+| 3 | `3047467795406947142` | 1920 × 1080, SHA256 `ba9ac6ca…` | `de-03-system.png` (1920 × 1080, `e9c4c3a9…`) | anderes Bild, 2 Pixel gleich (99,9999 % abweichend) |
+| 4 | `3002250068129712789` | 1366 × 900, SHA256 `4f3dfeeb…` | `de-04-sperrbildschirm.png` (1366 × 900, `4f3dfeeb…`) | **byte- und pixelgleich** |
+| 5 | `3017646823999482745` | 1920 × 1032, SHA256 `798e5959…` | `de-05-desktop-host.png` (1920 × 1032, `1fa8f55b…`) | anderes Bild, 2 Pixel gleich (99,9999 % abweichend) |
+| 6 | `3062620960138045454` | 1920 × 1032, SHA256 `6b095a2c…` | `de-06-lautstaerke.png` (1920 × 1032, `3702056e…`) | anderes Bild, 2 Pixel gleich (99,9999 % abweichend) |
+
+Damit enthält Submission 1 nicht den lokalen Satz in der Reihenfolge `de-01` bis
+`de-06`: Slot 2 zeigt die Sperrbildschirm-Einstellungen statt „Jetzt läuft“, die
+lokale `de-02` ist nicht eingereicht, und fünf der sechs Uploads entsprechen nicht der für ihren
+Slot vorgesehenen lokalen Datei. Eine Korrektur ist nicht freigegeben. Nach
+einer Freigabe den vollständigen Satz hochladen und Submission 1 neu
+einreichen; vorher die lokalen Dateien erneut prüfen.
 
 ## Aufnahmegerät (geprüft am 5. Dezember 2026)
 
@@ -72,7 +113,7 @@ eingestellt sind; die Schritte gelten entsprechend.
 | `de-03-system.png` | „System“ mittel mit CPU, RAM, GPU, TEMP und, falls vorhanden, Akku | Board plus Desktop, ≥ 1366 × 768 |
 | `de-04-sperrbildschirm.png` | Sperrbildschirm-Einstellungen mit hinzugefügtem Widget | Inhaltsbereich der Einstellungen, ≥ 1366 × 768 |
 | `de-05-desktop-host.png` | Desktop-Host mit Wiedergabe- und Systemkarte | Vollbild 1920 × 1032 |
-| `de-06-lautstaerke.png` | Lautstärkeregler mit Prozentwert, Gerätenamen, Stumm | Vollbild, bei Bedarf zugeschnitten |
+| `de-06-lautstaerke.png` | Lautstärkeregler mit Prozentwert, Gerätenamen, Stumm; Desktop-Host mit beiden Karten | Vollbild, bei Bedarf zugeschnitten |
 
 In der Reihenfolge `01` bis `06` hochladen, damit das Listing mit dem Board
 beginnt. Bietet der Windows-Build keine Sperrbildschirm-Widgets, Motiv 4
