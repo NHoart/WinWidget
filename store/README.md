@@ -701,7 +701,7 @@ deshalb weiterhin nur auf dem Entwicklungsrechner prüfbar.
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | erledigt (2026-12-05): Laufzeit in Windows Sandbox nachgewiesen (Prozess, Log, gerenderte Karten, COM-Aktivierung, siehe „Sauberes Gerät: Laufzeitnachweis“); das Widget-Board selbst fehlt im Sandbox-Image, deshalb dort nicht prüfbar |
 | Board-Übertragung gegen 1.3.1.0 | nein | erledigt: Release Notes nach `Neu in 1.3.2` verschoben, das 1.3.1-Listing nennt die Funktion nicht; der 1.3.2.0-Build bleibt für die nächste Runde offen |
 | Einreichung zur Zertifizierung | nein | erledigt (2026-12-05): Submission 1 übermittelt; Partner Center führt sie weiterhin als `In certification` (Pre-processing). Das ist der Grund, warum die Screenshot-Prüfung offen bleibt |
-| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung, Kurzbeschreibung, die sechs Screenshot-Assets vom 4. Dezember in Submission 1, Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen gespeichert; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
+| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung, Kurzbeschreibung, fünf der sechs neuen 1.3.1.0-Aufnahmen in Submission 1 (`de-02` fehlt, `de-04` doppelt in Slot 2 und 4), Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen gespeichert; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
 
 ## Checkliste
 
