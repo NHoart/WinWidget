@@ -21,6 +21,10 @@ public partial class DesktopHostWindow : Window
     private const double DesktopMargin = 28;
     private const double CenterSnapDistance = 18;
 
+    // GA_ROOT walks the parent chain up to the top-level window, so a child of
+    // the desktop (the icon list) resolves to the desktop itself.
+    private const int GaRoot = 2;
+
     private readonly MediaWatcher _media = new();
     private readonly SystemMetricsService _metrics = new();
     private readonly DesktopLayer _desktopLayer = new();
@@ -1215,6 +1219,15 @@ public partial class DesktopHostWindow : Window
 
     private void UpdateDesktopVisibility(bool force = false)
     {
+        // The host's own window can hold the foreground right after it is
+        // shown; that is not another app taking over, so it must not flip the
+        // state. Counting it would hide and re-show the host about once a
+        // second while the desktop is visible.
+        if (IsOwnForeground())
+        {
+            return;
+        }
+
         bool visible = IsDesktopForeground() || DateTime.UtcNow < _showUntil;
         if (!force && _desktopVisible == visible)
         {
@@ -1224,6 +1237,9 @@ public partial class DesktopHostWindow : Window
         _desktopVisible = visible;
         Opacity = visible ? 1 : 0;
         _desktopLayer.SetDesktopVisible(visible);
+        Log.Info(visible
+            ? "Desktop visible: widgets shown."
+            : "Desktop hidden: widgets hidden.");
 
         if (visible)
         {
@@ -1247,6 +1263,26 @@ public partial class DesktopHostWindow : Window
         }
     }
 
+    /// <summary>
+    /// True when the host's own window holds the foreground. Showing the host
+    /// can move the foreground onto it about a second later; that is not an
+    /// app taking over, so the rule must not flip.
+    /// </summary>
+    private bool IsOwnForeground()
+    {
+        IntPtr own = _source?.Handle ?? IntPtr.Zero;
+        return own != IntPtr.Zero && GetForegroundWindow() == own;
+    }
+
+    /// <summary>
+    /// True when the desktop is the surface the user works with: the root
+    /// window of the foreground is the desktop (Progman) or a WorkerW
+    /// wallpaper layer. The taskbar does not count: it takes the foreground
+    /// while the user switches to another app there, although an app window is
+    /// still in front of the desktop. Counting it made the host appear
+    /// mid-switch, and since the host had also activated itself, it stayed
+    /// visible over the apps.
+    /// </summary>
     private bool IsDesktopForeground()
     {
         IntPtr foreground = GetForegroundWindow();
@@ -1255,15 +1291,17 @@ public partial class DesktopHostWindow : Window
             return false;
         }
 
-        if (foreground == GetShellWindow() || foreground == new WindowInteropHelper(this).Handle)
+        // The foreground window can be a child of the desktop, for example the
+        // icon list when the user clicks a desktop icon; its root decides.
+        IntPtr root = GetAncestor(foreground, GaRoot);
+        if (root == IntPtr.Zero)
         {
-            return true;
+            return false;
         }
 
         var className = new StringBuilder(256);
-        GetClassName(foreground, className, className.Capacity);
-        string value = className.ToString();
-        return value is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "SysListView32";
+        GetClassName(root, className, className.Capacity);
+        return DesktopSurface.IsDesktopClass(className.ToString());
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -1300,7 +1338,7 @@ public partial class DesktopHostWindow : Window
     private static extern IntPtr GetForegroundWindow();
 
     [DllImport("user32.dll")]
-    private static extern IntPtr GetShellWindow();
+    private static extern IntPtr GetAncestor(IntPtr hWnd, int flags);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetClassName(IntPtr hWnd, StringBuilder className, int maxCount);

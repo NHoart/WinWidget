@@ -1,6 +1,6 @@
 # Eigene Widgets für Windows 11
 
-Eine paketierte C#/.NET-10-App (WPF, Windows App SDK 2.6.4), die zwei eigene Widgets für das Windows-11-Widgets-Board und den Sperrbildschirm bereitstellt. Zusätzlich startet bei der Anmeldung ein schlanker Desktop-Host, der dieselben Karten direkt auf dem Desktop in sechs wählbaren Designs anzeigt und bedienbar macht; die Designs lassen sich optional auch auf Board und Sperrbildschirm übertragen. Die Sideloading-Fassung prüft außerdem einmal täglich GitHub-Releases und bietet eine neue Version im Desktop-Host zur Installation an (siehe [Updates (Sideloading)](#updates-sideloading)).
+Eine paketierte C#/.NET-10-App (WPF, Windows App SDK 2.6.4), die zwei eigene Widgets für das Windows-11-Widgets-Board und den Sperrbildschirm bereitstellt. Zusätzlich startet bei der Anmeldung ein schlanker Desktop-Host, der dieselben Karten direkt auf dem Desktop in sechs wählbaren Designs anzeigt und bedienbar macht (sichtbar, sobald der Desktop den Vordergrund hat – nach dem Anmelden per Klick auf die Desktopfläche oder Win+D; bei einer App im Vordergrund bleibt er ausgeblendet; ein echter Anmeldevorgang ist dabei nicht geprüft); die Designs lassen sich optional auch auf Board und Sperrbildschirm übertragen. Die Sideloading-Fassung prüft außerdem einmal täglich GitHub-Releases und bietet eine neue Version im Desktop-Host zur Installation an (siehe [Updates (Sideloading)](#updates-sideloading)).
 
 | Widget | Größen | Inhalt |
 | --- | --- | --- |
@@ -55,6 +55,7 @@ src/WidgetProvider/
     ThemePalette.cs            Setzt die Farbressourcen des Fensters zur Laufzeit
     BoardThemePublisher.cs     Erzeugt Hintergrund-PNG und board-theme.json samt Ringfarben
     DesktopLayer.cs            Tool-Fenster, Position und Z-Order
+    DesktopSurface.cs          Fensterklassen des Desktops (Progman, WorkerW)
     VolumeController.cs        Master-Lautstärke über Core Audio (WASAPI)
   Services/BoardTheme.cs       optionale Board-/Sperrbildschirm-Palette, Ringfarben und Card-Postprocessing
   Services/GaugePalette.cs     Akzent und Track der Board-Ringe (Design oder Windows-Akzent)
@@ -113,6 +114,12 @@ Nur kompilieren, ohne Paket:
 
 ```powershell
 dotnet build src\WidgetProvider\WidgetProvider.csproj -c Release
+```
+
+Tests (Desktop-Sichtbarkeit und Systemwerte-Layout):
+
+```powershell
+dotnet test tests\WidgetProvider.Tests\WidgetProvider.Tests.csproj
 ```
 
 Optionen des Build-Skripts:
@@ -259,7 +266,7 @@ Ohne GitHub Actions geht derselbe Ablauf lokal: `Build.ps1` (für den Release-Sc
 
 ## Microsoft Store
 
-Die Store-Fassung wurde am 5. Dezember 2026 zur Zertifizierung übermittelt (`In certification`); Submission 1 enthält das 1.3.1.0-Paket (SHA256 `6848d9b5…`), `Validated` und gespeichert. Sie unterscheidet sich in vier Punkten von der Sideloading-Fassung:
+Die Store-Fassung ist eingereicht: Das 1.3.1.0-Paket (SHA256 `6848d9b5…`) ist in Submission 1 hochgeladen, validiert und gespeichert (`Validated`) und wurde am 5. Dezember 2026 zur Zertifizierung übermittelt (`In certification`). Das frühere 1.3.0.0-Paket (SHA256 `d5d585b1…`) ist Historie und wurde ersetzt. Am 5. Dezember 2026 wurde 1.3.1.0 mit der Sichtbarkeits-Korrektur aus dem Arbeitsbaum neu gebaut (SHA256 `ca80fd83…`, `Verify-Appx.ps1` grün); dieses Paket enthält den Fix, das in Submission 1 liegende nicht – es ersetzt Submission 1 oder folgt als 1.3.2.0 nach der Zertifizierung. Sie unterscheidet sich in vier Punkten von der Sideloading-Fassung:
 
 - **Identität:** `Name` und `Publisher` kommen aus Partner Center und stehen in [`store/store.config.json`](store/store.config.json); der Store-Build setzt sie beim Packen ein.
 - **Signatur:** Store-Pakete werden nicht lokal signiert, der Store signiert sie.
@@ -311,7 +318,7 @@ Die Package Family ID kann je nach Publisher abweichen; `Get-AppxPackage -Name C
 - Ziehen an einer freien Kartenfläche (nicht auf den Buttons) verschiebt beide Karten. Der Griff ⠿ oben rechts an jeder Karte markiert die Fläche. Die Position wird in `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` gespeichert und beim Start wiederhergestellt.
 - Nahe der horizontalen Bildschirmmitte rastet der Host ein (Toleranz 18 DIP), ähnlich einer PowerPoint-Ausrichtungslinie. Die vertikale Position bleibt frei; der Host lässt sich anschließend entlang der Mittellinie verschieben. Das Einrasten bezieht sich auf die Arbeitsfläche des Hauptbildschirms.
 - Randlos, transparent, kein Taskleisten- oder Alt-Tab-Eintrag, `WS_EX_NOACTIVATE`: Klicks steuern die Widgets, ohne den Tastaturfokus zu übernehmen.
-- Sichtbar nur, wenn der Desktop den Vordergrund bildet (`Progman`, `WorkerW`, Taskleiste oder Shell). Bei jeder normalen App wird das Fenster versteckt und der System-Timer angehalten; die Prüfung läuft alle 250 ms. Ein ausdrücklicher Start über das Startmenü zeigt den Host acht Sekunden lang auch über anderen Apps.
+- Sichtbar nur, wenn der Desktop den Vordergrund bildet (`Progman` oder `WorkerW`). Die Taskleiste zählt nicht dazu: Beim Wechsel zu einer anderen App über die Taskleiste bleibt der Host verborgen, auch wenn die Taskleiste dabei den Vordergrund hat. Bei jeder normalen App wird das Fenster versteckt und der System-Timer angehalten; die Prüfung läuft alle 250 ms. Eingeblendet wird der Host ohne Aktivierung (`SWP_SHOWWINDOW` mit `SWP_NOACTIVATE`); Windows gibt ihm trotzdem kurze Zeit später den Vordergrund, deshalb überspringt die Regel den eigenen Host und lässt den Zustand unverändert. Ein ausdrücklicher Start über das Startmenü zeigt den Host acht Sekunden lang auch über anderen Apps.
 - Bei sichtbarem Desktop liegt das Fenster über der Desktopfläche. Sobald eine App in den Vordergrund kommt, wird es versteckt – es bleibt also nicht dauerhaft über Anwendungsfenstern.
 - Kein `WorkerW`-Kind und kein Wallpaper-Eingriff; die Desktop-Ebene wird über ein eigenes Tool-Fenster und Z-Order hergestellt.
 - Der Host kann Desktop-Symbole überdecken. Die Position wird beim Start aus `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` geladen und auf den sichtbaren virtuellen Bildschirm begrenzt. Zum Zurücksetzen die Datei löschen; dann erscheint der Host wieder oben rechts.
@@ -487,7 +494,7 @@ Eine `board-theme.json` aus einer älteren Fassung enthält `Accent` und `Track`
 
 ### Desktop-Widgets erscheinen nicht
 
-- Der Host wird nur bei sichtbarem Desktop angezeigt. Mit **Win + D** oder über die Taskleiste zum Desktop wechseln; bei geöffneten Apps ist das Ausblenden beabsichtigt.
+- Der Host wird nur bei sichtbarem Desktop angezeigt. Mit **Win + D** oder einem Klick auf die Desktopfläche zum Desktop wechseln; bei geöffneten Apps und beim Wechsel über die Taskleiste ist das Ausblenden beabsichtigt.
 - Prüfen, ob der Host-Prozess läuft:
 
   ```powershell

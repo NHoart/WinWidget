@@ -23,12 +23,14 @@ internal sealed class DesktopLayer
     private const uint SwpShowWindow = 0x0040;
     private const uint SwpNoMove = 0x0002;
     private const uint SwpNoSize = 0x0001;
-    private const int SwRestore = 9;
     private const int SwHide = 0;
     private static readonly IntPtr HwndTopmost = new(-1);
     private static readonly IntPtr HwndNotTopmost = new(-2);
 
     private IntPtr _window;
+    private Window? _target;
+    private double _widthDip;
+    private double _heightDip;
 
     public bool IsAttached => _window != IntPtr.Zero && IsWindow(_window);
 
@@ -40,11 +42,14 @@ internal sealed class DesktopLayer
             return false;
         }
 
+        _target = window;
+        _widthDip = widthDip;
+        _heightDip = heightDip;
+
         int exStyle = GetWindowLong(_window, GwlExStyle);
         SetWindowLong(_window, GwlExStyle, exStyle | WsExNoActivate | WsExToolWindow);
 
-        ShowWindow(_window, SwRestore);
-        Position(window, widthDip, heightDip);
+        Place();
         Log.Info("Desktop host window positioned on the desktop.");
         return IsAttached;
     }
@@ -57,24 +62,51 @@ internal sealed class DesktopLayer
             return;
         }
 
-        ShowWindow(_window, SwRestore);
-        Position(window, widthDip, heightDip);
+        _target = window;
+        _widthDip = widthDip;
+        _heightDip = heightDip;
+        Place();
     }
 
+    /// <summary>
+    /// Shows or hides the host. Showing happens only here, never in
+    /// <see cref="Attach"/> or <see cref="Reattach"/>, so a display change or
+    /// a shell restart cannot reveal the host while an app is foreground.
+    /// </summary>
     public void SetDesktopVisible(bool visible)
     {
-        if (!IsAttached)
-        {
-            return;
-        }
-
         if (!visible)
         {
-            ShowWindow(_window, SwHide);
+            // Hide even when the layer is not attached: a stale WS_VISIBLE
+            // window would stay hit-testable although Opacity is zero.
+            if (_window != IntPtr.Zero)
+            {
+                ShowWindow(_window, SwHide);
+
+                // Drop topmost while hidden, so the hidden host never stays
+                // above the taskbar or another topmost shell surface.
+                SetWindowPos(
+                    _window,
+                    HwndNotTopmost,
+                    0,
+                    0,
+                    0,
+                    0,
+                    SwpNoMove | SwpNoSize | SwpNoActivate);
+            }
+
             return;
         }
 
-        ShowWindow(_window, SwRestore);
+        if (!IsAttached || _target is null)
+        {
+            return;
+        }
+
+        // A single topmost show is the proven path on Windows 11: it keeps the
+        // host above the desktop surface. SWP_SHOWWINDOW replaces SW_RESTORE,
+        // which would activate the window and make it the foreground instead
+        // of the desktop.
         SetWindowPos(
             _window,
             HwndTopmost,
@@ -85,23 +117,31 @@ internal sealed class DesktopLayer
             SwpNoMove | SwpNoSize | SwpNoActivate | SwpShowWindow);
     }
 
-    private void Position(Window window, double widthDip, double heightDip)
+    /// <summary>
+    /// Applies position and z-order without changing visibility. The topmost
+    /// step only breaks this WPF tool window out of the desktop's z-order;
+    /// the immediate non-topmost step leaves the host behind the taskbar and
+    /// other topmost shell surfaces. Showing and hiding is up to
+    /// <see cref="SetDesktopVisible"/>.
+    /// </summary>
+    private void Place()
     {
-        if (!IsAttached)
+        if (!IsAttached || _target is null)
         {
             return;
         }
 
-        DpiScale dpi = VisualTreeHelper.GetDpi(window);
-        int width = Math.Max(1, (int)Math.Round(widthDip * dpi.DpiScaleX));
-        int height = Math.Max(1, (int)Math.Round(heightDip * dpi.DpiScaleY));
-        int left = (int)Math.Round(window.Left * dpi.DpiScaleX);
-        int top = (int)Math.Round(window.Top * dpi.DpiScaleY);
-
+        DpiScale dpi = VisualTreeHelper.GetDpi(_target);
+        int width = Math.Max(1, (int)Math.Round(_widthDip * dpi.DpiScaleX));
+        int height = Math.Max(1, (int)Math.Round(_heightDip * dpi.DpiScaleY));
+        int left = (int)Math.Round(_target.Left * dpi.DpiScaleX);
+        int top = (int)Math.Round(_target.Top * dpi.DpiScaleY);
         // Raising directly with HWND_TOP is ignored for this WPF tool window on
         // Windows 11: it stays below Progman and is therefore invisible. Making
         // it briefly topmost and immediately non-topmost reliably places it at
-        // the top of the normal z-order, above the desktop but below applications.
+        // the top of the normal z-order, above application windows but behind
+        // the taskbar and other topmost shell surfaces. This path never shows
+        // the window: showing is up to SetDesktopVisible.
         SetWindowPos(
             _window,
             HwndTopmost,
@@ -109,7 +149,7 @@ internal sealed class DesktopLayer
             top,
             width,
             height,
-            SwpNoActivate | SwpShowWindow | SwpFrameChanged);
+            SwpNoActivate | SwpFrameChanged);
 
         SetWindowPos(
             _window,
@@ -118,7 +158,7 @@ internal sealed class DesktopLayer
             top,
             width,
             height,
-            SwpNoActivate | SwpShowWindow | SwpFrameChanged);
+            SwpNoActivate | SwpFrameChanged);
     }
 
     [DllImport("user32.dll")]
