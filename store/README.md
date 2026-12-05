@@ -476,11 +476,10 @@ Anforderungen: mindestens ein Screenshot, höchstens zehn, PNG, 1366 × 768 bis
 3840 × 2160, maximal 50 MB, deutsche Oberfläche, keine Fensterrahmen anderer
 Apps oder Betriebssysteme und keine zusätzlichen Logos, Icons oder Werbetexte
 im Bild. Die Motiv- und Aufnahmehinweise stehen in
-[`screenshots/README.md`](screenshots/README.md) (Motiv- und Aufnahmereferenz;
-der Abschnitt „Stand nach der Korrektur“ nennt den aktuellen Upload-Stand mit
-den sechs Asset-IDs, der Abgleichsabschnitt dort beschreibt den Stand **vor**
-der Korrektur und ist durch den
-[Upload-Beleg](cleanvm/2026-12-05-upload.md) überholt).
+[`screenshots/README.md`](screenshots/README.md); der Abschnitt „Stand nach der
+Korrektur“ nennt den aktuellen Upload-Stand mit den sechs Asset-IDs, der
+Abgleichsabschnitt beschreibt den Stand **vor** der Korrektur und ist durch den
+[Upload-Beleg](cleanvm/2026-12-05-upload.md) überholt.
 
 Ablage: `store\screenshots\<sprache>\<sprache>-<NN>-<motiv>.png`. Die
 Picker-Bilder aus `Assets\*Screenshot*.png` sind 300 × 304 groß und damit zu
