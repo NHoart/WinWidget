@@ -22,8 +22,11 @@ ist Noah (github.com/NHoart); der Kontakt steht unter [Kontakt](#kontakt).
 
 ## Was gespeichert wird
 
-- Die zuletzt gewählte Position und die angezeigten Werte des Desktop-Hosts in
+- Die zuletzt gewählte Position, das gewählte Design, der optionale Board-Schalter
+  und die angezeigten Werte des Desktop-Hosts in
   `%LOCALAPPDATA%\CustomWidgets\desktop-host.json`.
+- Die aufgelöste Designpalette für die optionale Übertragung auf Windows-Board und
+  Sperrbildschirm in `%LOCALAPPDATA%\CustomWidgets\board-theme.json`.
 - Die Auswahl der im Widgets-Board angezeigten Systemwerte in
   `%LOCALAPPDATA%\CustomWidgets\system-widget.json`.
 - Der Zeitpunkt der letzten Update-Prüfung in

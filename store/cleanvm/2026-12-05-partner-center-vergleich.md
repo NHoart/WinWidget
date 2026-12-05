@@ -1,5 +1,11 @@
 # Partner-Center-Screenshots: read-only Abruf und Vergleich (2026-12-05 19:36)
 
+**Historischer Beleg:** Dieser Vergleich beschreibt den Stand **vor** der
+Screenshot-Korrektur. Der korrigierte Upload und die erneute Einreichung stehen
+in [`2026-12-05-upload.md`](2026-12-05-upload.md); der aktuelle Status steht
+ausschließlich im
+[Auftragsstand](../README.md#auftragsstand-fünf-punkte).
+
 Read-only-Abruf der sechs Screenshot-Assets aus Submission 1
 (`1152921505702597734`, Listing `1152922700031276661`) über die im Export
 `2026-12-05-listing-export.csv` verzeichneten `listingassets`-IDs. Abruf mit der
@@ -22,7 +28,10 @@ liegen unverändert in `partner-center-2026-12-05/`.
 ## Vergleich mit `store\screenshots\de`
 
 Vergleich byteweise (SHA256) und pixelweise (RGB, 0–255, bei gleichen Maßen;
-Anteil gleicher bzw. abweichender Pixel).
+Anteil gleicher bzw. abweichender Pixel). Reproduzierbar mit
+[`../../scripts/Compare-StoreScreenshots.ps1`](../../scripts/Compare-StoreScreenshots.ps1):
+read-only, prüft SHA256 und RGB-Pixel und erwartet das dokumentierte Ergebnis
+(6/6).
 
 | Feld | Lokale Datei | Lokal Bytes | Lokal Maße | Lokal SHA256 | Gleich | Abweichende Pixel |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -33,30 +42,30 @@ Anteil gleicher bzw. abweichender Pixel).
 | 5 | `de-05-desktop-host.png` | 130.269 | 1920×1032 | `1fa8f55b06b3c073986c6c1b269cb2367a10b952981b6d1015ca05b2d4beb0b3` | nein | 99,9999 % (2 Pixel gleich) |
 | 6 | `de-06-lautstaerke.png` | 129.447 | 1920×1032 | `3702056e0a440e95c003b976ee1b5bbf24e688b1856d18b644b1f057dabeb517` | nein | 99,9999 % (2 Pixel gleich) |
 
-## Befund
+## Befund (Stand vor der Korrektur)
 
-- **Feld 2 und Feld 4 sind byte-identisch** (gleiche Asset-Bytes, SHA256
-  `4f3dfeeb…`, 1366×900). Beide zeigen „Personalisierung › Sperrbildschirm“;
-  der eigene Screenshot des Widgets „Jetzt läuft“ fehlt dadurch im eingereichten
-  Satz, „Sperrbildschirm“ ist doppelt.
-- Nur Feld 4 entspricht der lokalen Datei. Felder 1, 3, 5 und 6 zeigen andere
-  Aufnahmen als die lokalen Dateien; 99,9999 % der Pixel unterscheiden sich
-  (gerundet 100,00 %), es sind also nicht dieselben Bilder in anderer
-  Komprimierung. Slot 1 hat kein gleiches Pixelpaar.
-- Feld 2 (1366×900) kann schon von den Maßen her nicht die lokale
+- **Feld 2 und Feld 4 waren byte-identisch** (gleiche Asset-Bytes, SHA256
+  `4f3dfeeb…`, 1366×900). Beide zeigten „Personalisierung › Sperrbildschirm“;
+  der eigene Screenshot des Widgets „Jetzt läuft“ fehlte dadurch im damals
+  eingereichten Satz, „Sperrbildschirm“ war doppelt.
+- Nur Feld 4 entsprach der lokalen Datei. Felder 1, 3, 5 und 6 zeigten andere
+  Aufnahmen als die lokalen Dateien; 99,9999 % der Pixel unterschieden sich
+  (gerundet 100,00 %), es waren also nicht dieselben Bilder in anderer
+  Komprimierung. Slot 1 hatte kein gleiches Pixelpaar.
+- Feld 2 (1366×900) konnte schon von den Maßen her nicht die lokale
   `de-02-jetzt-laeuft.png` (1920×1080) sein.
-- Die lokalen Dateien sind der zuletzt aufgenommene Satz aus dem Arbeitsbaum
+- Die lokalen Dateien waren der zuletzt aufgenommene Satz aus dem Arbeitsbaum
   (`de-01`, `de-03`, `de-05`, `de-06` geschrieben 19:28–19:29, `de-02` 14:51,
-  `de-04` 14:43); der eingereichte Satz entspricht nicht dem aktuellen lokalen
+  `de-04` 14:43); der eingereichte Satz entsprach nicht dem damaligen lokalen
   Stand (Upload-Zeitpunkt nicht gemessen).
-- Die frühere Angabe „keine fehlende oder doppelte Datei“ (Listing-API) ist
-  damit **widerlegt**: sechs Felder sind belegt, aber nur fünf verschiedene
-  Motive; die Reihenfolge `de-01` bis `de-06` ist nicht eingehalten.
+- Die frühere Angabe „keine fehlende oder doppelte Datei“ (Listing-API) war
+  damit **widerlegt**: sechs Felder waren belegt, aber nur fünf verschiedene
+  Motive; die Reihenfolge `de-01` bis `de-06` war nicht eingehalten.
 
 ## Grenzen
 
 - Abruf erfolgte über die angemeldete Browser-Sitzung auf
   `partner.microsoft.com`; ein Partner-Center-API-Token liegt nicht vor.
-- Die Store-Seite selbst ist noch nicht öffentlich (`In certification`); der
-  Live-Abgleich nach der Veröffentlichung bleibt offen.
+- Die Store-Seite war zum Abrufzeitpunkt nicht öffentlich (`In certification`);
+  der Live-Abgleich nach der Veröffentlichung bleibt offen.
 - Es wurde nichts hochgeladen oder korrigiert (Auftrag: read-only).

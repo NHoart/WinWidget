@@ -7,7 +7,9 @@
     <RootNamespace>CustomWidgets.WidgetProvider</RootNamespace>
     <AssemblyName>CustomWidgets.WidgetProvider</AssemblyName>
 
-    <!-- The Widgets Board only supports x64 and ARM64 packaged providers. -->
+    <!-- Microsoft recommends explicit architectures (no AnyCPU) for widget
+         providers. 1.3.0 ships x64 only; see the "Architektur: x64-only in
+         1.3.0" section in store/README.md for the ARM64 follow-up. -->
     <Platforms>x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

@@ -201,8 +201,9 @@ internal sealed class UpdateService : IDisposable
 
     /// <summary>
     /// Creates the updater for the running package. Store installations are
-    /// excluded: the Store updates them, and Store policy forbids an app from
-    /// updating itself.
+    /// excluded: the Store updates them, and a Store-signed package cannot
+    /// install an update signed with the development certificate, because the
+    /// Store re-signs the package with its own publisher identity.
     /// </summary>
     public static bool TryCreateForCurrentPackage(
         [NotNullWhen(true)] out UpdateService? service,
