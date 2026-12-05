@@ -27,6 +27,42 @@ by accounts with write access – that is, the maintainer.
 - App data stays local; no data is sent to third parties.
 - English is used for code, comments, commit messages and documentation.
 
+## Live board check
+
+The medium System widget has two layouts: three values and four values with
+temperature. To check the rendered card after a change, install the current
+build and run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\Test-BoardRendering.ps1
+```
+
+The script needs Windows 11 with the Widgets Board, the app installed, and the
+System widget pinned in medium size and visible on the board. CPU, RAM, GPU
+and an ACPI thermal zone must be available; without a thermal zone the
+four-value capture legitimately shows three values. The script writes the
+value selection, restarts the provider that serves the board (a running
+desktop host is left alone), opens the board, captures both layouts to
+`artifacts\board-check`, restores the previous selection and closes the
+board. The previous selection is kept as `system-widget.before.json` in the
+output directory.
+
+If the board shows no System card, add it via **+ → Eigene Widgets → System**
+and set it to medium. If **Eigene Widgets** does not appear in the picker yet,
+wait a few seconds and reopen the board with Win+W; Windows enumerates the
+provider on open. The script stops with that hint instead of capturing an
+empty board.
+
+The script checks that the provider starts; the PNGs are the actual check.
+Review `system-4values.png` and `system-3values.png`:
+
+- four values: four rings, the temperature/zone detail, GPU memory as `x GB`;
+- three values: three rings, GPU memory as `x GB VRAM`, no temperature;
+- about 300 px card width at 100% scaling, no clipped labels.
+
+The check needs an interactive desktop and is not part of CI. `-Values 3,4`
+controls the order; `-OutputDirectory` writes the captures elsewhere.
+
 ## Rights to submitted contributions
 
 By submitting a pull request (or a patch by other means) you grant the rights
