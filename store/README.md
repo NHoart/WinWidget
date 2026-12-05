@@ -641,6 +641,8 @@ Richtlinie `{0283ac0f-fff1-49ae-ada1-8a933130cad6}`,
 „did not meet the Enterprise signing level requirements“),
 `2026-12-05-phase-b.txt` (Installation, Aktivierung, Prozess, Log, Events) und
 `2026-12-05-sandbox-desktop.jpg` (Bildschirmfoto des laufenden Hosts).
+Welche Datei welche Aussage belegt, steht in
+[`cleanvm/INDEX.md`](cleanvm/INDEX.md).
 
 **Ursache des früheren stillen Nichtstarts.** Nicht die App, sondern die
 Anwendungssteuerung des sauberen Images: `HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy`
