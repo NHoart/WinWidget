@@ -370,12 +370,12 @@ wurde von Partner Center als „higher-versioned package“ ersetzt und entfernt
 
 ## Deutsch: gespeicherte Listing-Felder
 
-Stand: Submission 1 (`1152921505702597734`), 4. Dezember 2026, **Entwurf**
+Stand: Submission 1 (`1152921505702597734`), 5. Dezember 2026, **Entwurf**
 (nicht übermittelt).
 
 | Feld | Stand |
 | --- | --- |
-| Kurzbeschreibung | im Entwurf gespeichert (244 Zeichen); `store/listing.md` hat aktuell 266 Zeichen – Text vor Übermittlung abgleichen |
+| Kurzbeschreibung | im Entwurf gespeichert (256 Zeichen, mit Temperatur); `store/listing.md` ebenfalls 256 Zeichen – am 2026-12-05 abgeglichen |
 | Produktfeatures | alle 20 gespeichert |
 | Keywords | alle 7 gespeichert |
 | Copyright | gespeichert |
