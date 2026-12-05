@@ -1,0 +1,197 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261205170030
+Username: 7D12C99D-B17E-4\WDAGUtilityAccount
+RunAs User: 7D12C99D-B17E-4\WDAGUtilityAccount
+Configuration Name: 
+Machine: 7D12C99D-B17E-4 (Microsoft Windows NT 10.0.26100.0)
+Host Application: powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\share\diag2.ps1
+Process ID: 6800
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+
+== Install ==
+
+
+Name            : NhoartApps.EigeneWidgets
+Version         : 1.3.1.0
+Status          : Ok
+InstallLocation : C:\Program Files\WindowsApps\NhoartApps.EigeneWidgets_1.3.1.0
+                  _x64__3k56c0689t70p
+
+
+
+Start app entry:
+
+
+Name  : Eigene Widgets
+AppID : NhoartApps.EigeneWidgets_3k56c0689t70p!WidgetProvider
+
+== Package payload: WinAppSDK and Widgets DLLs ==
+
+Name                                                                  Length
+----                                                                  ------
+CustomWidgets.WidgetProvider.dll                                      338944
+Microsoft.Windows.AI.AICapabilities.dll                               123168
+Microsoft.Windows.AI.ContentSafety.dll                                114976
+Microsoft.Windows.AI.ContentSafety.Projection.dll                      37144
+Microsoft.Windows.AI.Foundation.Projection.dll                         25392
+Microsoft.Windows.AI.Imaging.dll                                      993560
+Microsoft.Windows.AI.Imaging.Projection.dll                            84256
+Microsoft.Windows.AI.MachineLearning.dll                              971504
+Microsoft.Windows.AI.MachineLearning.Projection.dll                    84616
+Microsoft.Windows.AI.Projection.dll                                    26944
+Microsoft.Windows.AI.Search.Experimental.dll                          842056
+Microsoft.Windows.AI.Text.dll                                         890648
+Microsoft.Windows.AI.Text.Projection.dll                              107808
+Microsoft.Windows.AI.Video.dll                                        591144
+Microsoft.Windows.AI.Video.Projection.dll                              41792
+Microsoft.Windows.ApplicationModel.Background.Projection.dll           25400
+Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.dll      96056
+Microsoft.Windows.ApplicationModel.DynamicDependency.Projection.dll    43832
+Microsoft.Windows.ApplicationModel.Resources.dll                      158008
+Microsoft.Windows.ApplicationModel.Resources.Projection.dll            68960
+Microsoft.Windows.ApplicationModel.WindowsAppRuntime.Projection.dll    51000
+Microsoft.Windows.AppLifecycle.Projection.dll                          40800
+Microsoft.Windows.AppNotifications.Builder.Projection.dll              68448
+Microsoft.Windows.AppNotifications.Projection.dll                      61752
+Microsoft.Windows.BadgeNotifications.Projection.dll                    24376
+Microsoft.Windows.Foundation.Projection.dll                            30008
+Microsoft.Windows.Management.Deployment.Projection.dll                172856
+Microsoft.Windows.Media.Capture.Projection.dll                         37688
+Microsoft.Windows.PushNotifications.Projection.dll                     44896
+Microsoft.Windows.SDK.NET.dll                                       26086944
+Microsoft.Windows.Search.dll                                         4212528
+Microsoft.Windows.Search.Projection.dll                               190256
+Microsoft.Windows.Security.AccessControl.Projection.dll                21304
+Microsoft.Windows.Storage.Pickers.Projection.dll                       68448
+Microsoft.Windows.Storage.Projection.dll                               38240
+Microsoft.Windows.System.Power.Projection.dll                          35128
+Microsoft.Windows.System.Projection.dll                                28472
+Microsoft.Windows.Widgets.dll                                        2463544
+Microsoft.Windows.Widgets.Projection.dll                              167264
+Microsoft.Windows.Workloads.dll                                       446752
+Microsoft.Windows.Workloads.Resources.dll                             173872
+Microsoft.Windows.Workloads.Resources_ec.dll                          181528
+Microsoft.WindowsAppRuntime.Bootstrap.dll                             394080
+Microsoft.WindowsAppRuntime.Bootstrap.Net.dll                          16696
+Microsoft.WindowsAppRuntime.dll                                      2639672
+WinRT.Runtime.dll                                                     528944
+exe:
+
+Name                             Length
+----                             ------
+createdump.exe                    71512
+CustomWidgets.WidgetProvider.exe 303104
+RestartAgent.exe                  77624
+
+== Shell activation via explorer ==
+CustomWidgets* processes: 0
+
+
+== Log folders after shell activation ==
+C:\Users\WDAGUtilityAccount\AppData\Local\CustomWidgets\logs -> False
+C:\Users\WDAGUtilityAccount\AppData\Local\Packages\NhoartApps.EigeneWidgets_3k56c0689t70p\LocalCache\Local\CustomWidgets\logs -> False
+
+== COM activation of the packaged class ==
+type resolved: True
+PS>TerminatingError(): "Exception calling "CreateInstance" with "1" argument(s): "Retrieving the COM class factory for component with CLSID {59D3A472-B0E7-45FC-865B-68863B7D3DC3} failed due to the following error: 800711c7 Eine Anwendungssteuerungsrichtlinie hat diese Datei blockiert. (Exception from HRESULT: 0x800711C7).""
+SECTION ERROR: Exception calling "CreateInstance" with "1" argument(s): "Retrieving the COM class factory for component with CLSID {59D3A472-B0E7-45FC-865B-68863B7D3DC3} failed due to the following error: 800711c7 Eine Anwendungssteuerungsrichtlinie hat diese Datei blockiert. (Exception from HRESULT: 0x800711C7)."
+
+== Direct run from a writable copy ==
+copy exists: True
+PS>TerminatingError(Start-Process): "This command cannot be run due to the error: Eine Anwendungssteuerungsrichtlinie hat diese Datei blockiert."
+>> TerminatingError(Start-Process): "This command cannot be run due to the error: Eine Anwendungssteuerungsrichtlinie hat diese Datei blockiert."
+SECTION ERROR: This command cannot be run due to the error: Eine Anwendungssteuerungsrichtlinie hat diese Datei blockiert.
+
+== Application event log (last 15 entries of any provider) ==
+
+TimeCreated           Id ProviderName                     LevelDisplayName Text                                                                                                                         
+-----------           -- ------------                     ---------------- ----                                                                                                                         
+05.12.2026 17:00:21 4097 Microsoft-Windows-CAPI2          Informationen    Die automatische Aktualisierung des Drittanbieterstammzertifikats wurde erfolgreich ausgeführt: Antragsteller: <CN=DigiCert  
+                                                                           Trusted Root G4, OU=www.digicert.com, O=DigiCert Inc, C=US> Sha1-Fingerabdruck: <DDFB16CD4931C973A2037D3FC83A4D7D775D05E4>.  
+05.12.2026 17:00:22 6003 Microsoft-Windows-Winlogon       Informationen    Der Winlogon-Benachrichtigungsabonnent <TrustedInstaller> war nicht verfügbar, um das kritische Benachrichtigungsereignis zu 
+                                                                           verarbeiten.                                                                                                                 
+05.12.2026 17:00:22 4112 Microsoft-Windows-CAPI2          Informationen    Erfolgreiche automatische Aktualisierung der unzulässigen Zertifikatliste mit Gültigkeitsdatum: ‎Montag, ‎19. ‎Oktober ‎2026 
+                                                                           02:53:30.                                                                                                                    
+05.12.2026 17:00:22 5617 Microsoft-Windows-WMI            Informationen    Die Subsysteme des Windows-Verwaltungsinstrumentationsdiensts wurden erfolgreich initialisiert.                              
+05.12.2026 17:00:23 4097 Microsoft-Windows-CAPI2          Informationen    Die automatische Aktualisierung des Drittanbieterstammzertifikats wurde erfolgreich ausgeführt: Antragsteller: <CN=DigiCert  
+                                                                           Global Root G2, OU=www.digicert.com, O=DigiCert Inc, C=US> Sha1-Fingerabdruck: <DF3C24F9BFD666761B268073FE06D1CC8D4F82A4>.   
+05.12.2026 17:00:26 4097 Microsoft-Windows-CAPI2          Informationen    Die automatische Aktualisierung des Drittanbieterstammzertifikats wurde erfolgreich ausgeführt: Antragsteller: <CN=DigiCert  
+                                                                           Global Root G3, OU=www.digicert.com, O=DigiCert Inc, C=US> Sha1-Fingerabdruck: <7E04DE896A3E666D00E687D33FFAD93BE83D349E>.   
+05.12.2026 17:00:35    4 Microsoft-Windows-AppModel-State Informationen    ApiSet Function:                                                                                                             
+                                                                           CreateStateChangeNotification:statechangenotification.cpp,226,80070002;[ReadStateName];statemanager.cpp,1158,80070002;       
+                                                                           returned with Result: -2147024894                                                                                            
+05.12.2026 17:00:35   23 Microsoft-Windows-AppModel-State Warnung          Die Reparatur von Statusspeicherorten wurde ausgelöst, da bei Vorgang InitializeDataChangedSignaler für Paket                
+                                                                           Microsoft.Windows.ShellExperienceHost_cw5n1h2txyewy der Fehler -2147024894 aufgetreten ist.                                  
+05.12.2026 17:00:35   24 Microsoft-Windows-AppModel-State Warnung          Bei der Reparatur der Statusspeicherorte für Vorgang InitializeDataChangedSignaler für Paket                                 
+                                                                           Microsoft.Windows.ShellExperienceHost_cw5n1h2txyewy mit Fehler -2147024894 wurde der Fehlercode 0 zurückgegeben.
+
+== AppModel-Runtime and TWinUI events ==
+--- Microsoft-Windows-AppModel-Runtime/Admin ---
+
+TimeCreated          Id LevelDisplayName Text                                                                                                                                                           
+-----------          -- ---------------- ----                                                                                                                                                           
+05.12.2026 17:00:35 207 Fehler           0x800711C7: Der Prozess für das Paket NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p kann nicht erstellt werden, da beim Starten ein Fehler aufgetreten   
+                                         ist. [LaunchProcess]                                                                                                                                           
+05.12.2026 17:00:35 219 Informationen    Der PSMFlags für Desktop-AppX-Prozess %1 mit der applicationID %2 ist %3.                                                                                      
+05.12.2026 17:00:35  39 Informationen    AppContainer "Microsoft.Windows.ShellExperienceHost_cw5n1h2txyewy" wurde erfolgreich erstellt.                                                                 
+05.12.2026 17:00:34 217 Informationen    Der Desktop-AppX-Container {FB1E9A0F-F0C4-11F1-98F3-00155DA31AA9} für das Paket NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p wurde zerstört.            
+05.12.2026 17:00:34 210 Informationen    Der Desktop-AppX-Container {FB1E9A0F-F0C4-11F1-98F3-00155DA31AA9} wurde für das Paket NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p erstellt.            
+05.12.2026 17:00:34 207 Fehler           0x800711C7: Der Prozess für das Paket NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p kann nicht erstellt werden, da beim Starten ein Fehler aufgetreten   
+                                         ist. [LaunchProcess]                                                                                                                                           
+05.12.2026 17:00:34 219 Informationen    Der PSMFlags für Desktop-AppX-Prozess %1 mit der applicationID %2 ist %3.                                                                                      
+05.12.2026 17:00:33  39 Informationen    AppContainer "NhoartApps.EigeneWidgets_3k56c0689t70p" wurde erfolgreich erstellt.                                                                              
+05.12.2026 17:00:25 217 Informationen    Der Desktop-AppX-Container {FB1E7C84-F0C4-11F1-98F3-00155DA31AA9} für das Paket MicrosoftWindows.Client.CBS_1000.26100.385.0_x64__cw5n1h2txyewy wurde zerstört.
+05.12.2026 17:00:25 211 Informationen    Der Prozess 6808 wurde dem Desktop-AppX-Container fb1e7c84-f0c4-11f1-98f3-00155da31aa9 für das Paket                                                           
+                                         MicrosoftWindows.Client.CBS_1000.26100.385.0_x64__cw5n1h2txyewy hinzugefügt.                                                                                   
+05.12.2026 17:00:25 210 Informationen    Der Desktop-AppX-Container {FB1E7C84-F0C4-11F1-98F3-00155DA31AA9} wurde für das Paket MicrosoftWindows.Client.CBS_1000.26100.385.0_x64__cw5n1h2txyewy erstellt.
+05.12.2026 17:00:22  40 Informationen    AppContainer "onecore\ds\security\gina\profile\profext\appcontainer.cpp Line:1863 Usermode Font Driver Host microsoft.windows.fontdrvhost" wurde nicht         
+                                         erstellt, da er bereits vorhanden ist.
+--- Microsoft-Windows-TWinUI/Operational ---
+
+TimeCreated           Id LevelDisplayName Text                                                                                                                                                          
+-----------           -- ---------------- ----                                                                                                                                                          
+05.12.2026 17:00:34 1621 Informationen    Aktivierung der App „NhoartApps.EigeneWidgets_3k56c0689t70p!WidgetProvider“ versucht. Ausführungsstatus: Attempted activation of the app, 0, Der Vorgang      
+                                          wurde erfolgreich beendet..                                                                                                                                   
+02.12.2026 14:42:29  105 Informationen
+--- Microsoft-Windows-AppXDeploymentServer/Operational ---
+
+TimeCreated           Id LevelDisplayName Text                                                                                                                                                          
+-----------           -- ---------------- ----                                                                                                                                                          
+05.12.2026 17:00:35  613 Informationen    Leistungszusammenfassung des Bereitstellungsvorgangs Register für Paket NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p:                                  
+05.12.2026 17:00:35  400 Informationen    Der Bereitstellungsvorgang "Register" mit Zielvolume "C:" für das Paket "NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p" von " (AppxManifest.xml) "      
+                                          wurde erfolgreich abgeschlossen.                                                                                                                              
+05.12.2026 17:00:35  728 Warnung          Fehler 0x80070015: Der Dienst zum Vorabstarten für die Installation/Deinstallation der App NhoartApps.EigeneWidgets_3k56c0689t70p!WidgetProvider kann nicht   
+                                          benachrichtigt werden.                                                                                                                                        
+05.12.2026 17:00:35  617 Ausführlich      Der Status für das Paket NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p und den Benutzer S-1-5-21-2047949552-857980807-821054962-504 wurde erfolgreich   
+                                          aktualisiert (Clear=0x300, Set=0x0).                                                                                                                          
+05.12.2026 17:00:35  617 Ausführlich      Der Status für das Paket NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p und den Benutzer S-1-5-21-2047949552-857980807-821054962-504 wurde erfolgreich   
+                                          aktualisiert (Clear=0x10000C00, Set=0x0).                                                                                                                     
+05.12.2026 17:00:35  617 Ausführlich      Der Status für das Paket NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p und den Benutzer S-1-5-21-2047949552-857980807-821054962-504 wurde erfolgreich   
+                                          aktualisiert (Clear=0x20, Set=0x0).                                                                                                                           
+05.12.2026 17:00:35  617 Ausführlich      Der Status für das Paket NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p und den Benutzer S-1-5-21-2047949552-857980807-821054962-504 wurde erfolgreich   
+                                          aktualisiert (Clear=0x20, Set=0x0).                                                                                                                           
+05.12.2026 17:00:35 5507 Ausführlich      NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p : C:\Program                                                                                              
+                                          Files\WindowsApps\NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p\microsoft.system.package.metadata\Resources.????????.pri : No shared merged files found 
+05.12.2026 17:00:35 5507 Ausführlich      NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p : C:\Program Files\WindowsApps\NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p\microsoft.system.packag
+                                          e.metadata\S-1-5-21-2047949552-857980807-821054962-504-MergedResources-*.pri : No user-specific merged files found                                            
+05.12.2026 17:00:35 5507 Ausführlich      NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p : C:\Program                                                                                              
+                                          Files\WindowsApps\NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p\microsoft.system.package.metadata\Resources.????????.pri : No shared merged files found 
+05.12.2026 17:00:35 5507 Ausführlich      NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p : C:\Program Files\WindowsApps\NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p\microsoft.system.packag
+                                          e.metadata\S-1-5-21-2047949552-857980807-821054962-504-MergedResources-*.pri : No user-specific merged files found                                            
+05.12.2026 17:00:35  617 Ausführlich      Der Status für das Paket NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p und den Benutzer S-1-5-21-2047949552-857980807-821054962-504 wurde erfolgreich   
+                                          aktualisiert (Clear=0x0, Set=0x20).
+
+== done ==
+**********************
+Windows PowerShell transcript end
+End time: 20261205170046
+**********************

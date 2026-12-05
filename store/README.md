@@ -641,9 +641,10 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 Windows Sandbox, Build 26100, frisches Image, test-signiertes 1.3.1.0-Paket
 (Selbstsignatur auf `CN=4C6F0CE5-5A19-4199-945D-0218158D3762`, Zertifikat in
 `TrustedPeople` und `Root`). Belege liegen in `store\cleanvm\`:
-`2026-12-05-phase-a.txt` (Zustand vor dem Start), `2026-12-05-phase-b.txt`
-(Aktivierung, Prozess, Log, Events) und `2026-12-05-sandbox-desktop.jpg`
-(Bildschirmfoto des laufenden Hosts).
+`2026-12-05-blocked-run.txt` (der blockierte Startversuch mit Ereignis 207 und
+CodeIntegrity-Pfad), `2026-12-05-phase-a.txt` (Zustand vor dem Abschalten),
+`2026-12-05-phase-b.txt` (Installation, Aktivierung, Prozess, Log, Events) und
+`2026-12-05-sandbox-desktop.jpg` (Bildschirmfoto des laufenden Hosts).
 
 **Ursache des früheren stillen Nichtstarts.** Nicht die App, sondern die
 Anwendungssteuerung des sauberen Images: `HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy`
