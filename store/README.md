@@ -9,8 +9,10 @@ Store-Paket 1.3.1.0 (SHA256 `6848d9b5…`); es hat beim Speichern das Paket
 liegen lokal vor, sind geprüft und zeigen noch die Oberfläche vor der
 Temperatur-Kachel (Systemmotiv ohne Temperatur) und vor dem Zahnrad-Menü
 (Stift und separater Design-Button); ihr Upload in Partner Center ist nicht
-lokal verifiziert. Die deutsche Beschreibung ist im Entwurf
-hinterlegt. Preise und Verfügbarkeit, Eigenschaften, Altersfreigabe und
+lokal verifiziert. Die deutsche Beschreibung ist im Entwurf hinterlegt; `store/listing.md` enthält
+die Temperatur inzwischen und wird vor der Übermittlung mit dem
+Partner-Center-Entwurf abgeglichen. Preise und Verfügbarkeit, Eigenschaften,
+Altersfreigabe und
 Submission Options sind im Entwurf vollständig ausgefüllt; „Zur Zertifizierung
 übermitteln“ wurde nicht ausgelöst. Die Namensreservierung verfällt am
 **4. März 2027**, wenn das Produkt bis dahin nicht eingereicht ist.
@@ -370,7 +372,7 @@ Stand: Submission 1 (`1152921505702597734`), 4. Dezember 2026, **Entwurf**
 
 | Feld | Stand |
 | --- | --- |
-| Kurzbeschreibung | im Entwurf gespeichert (244 Zeichen); `store/listing.md` hat aktuell dieselbe Länge (244 Zeichen) – Text vor Übermittlung abgleichen |
+| Kurzbeschreibung | im Entwurf gespeichert (244 Zeichen); `store/listing.md` hat aktuell 266 Zeichen – Text vor Übermittlung abgleichen |
 | Produktfeatures | alle 20 gespeichert |
 | Keywords | alle 7 gespeichert |
 | Copyright | gespeichert |
@@ -604,7 +606,7 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 | Store-Paket bauen | nein | erledigt (1.3.1.0, Identität `6872d42`, `Verify-Appx.ps1` grün); aus keinem Commit reproduzierbar (Build 21:43 vor `b964907`, Theme-Dateien uncommittet) |
 | Neuen Store-Build in Partner Center hochladen und validieren | nein | erledigt (1.3.1.0 in Submission 1 hochgeladen, `Validated` und gespeichert; ersetzt 1.3.0.0) |
 | Windows App Certification Kit | empfohlen, nicht blockierend | erledigt für 1.3.1.0: Overall `PASS`, DPI `PASS`; optionale FAILs #58/#88 (siehe `artifacts\wack\WACK-1.3.1.0-store.xml`) |
-| Beschreibung um die Temperatur ergänzen | nein (vor Übermittlung empfohlen) | offen; `store/listing.md` nennt die Temperatur nicht; der gespeicherte Entwurfstext wurde in diesem Lauf nicht geprüft |
+| Beschreibung um die Temperatur ergänzen | nein (vor Übermittlung empfohlen) | `store/listing.md` enthält die Temperatur inzwischen (Kurzbeschreibung, Beschreibung und Features); der gespeicherte Partner-Center-Entwurf muss vor der Übermittlung abgeglichen werden |
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | du |
 | Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung, Kurzbeschreibung, sechs Screenshots lokal geprüft (Upload in Partner Center nicht lokal verifiziert), Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen gespeichert; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
 

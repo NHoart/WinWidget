@@ -19,8 +19,8 @@ Eigene Widgets
 ## Kurzbeschreibung (max. 270 Zeichen)
 
 Zwei eigene Widgets für Windows 11: „Jetzt läuft“ zeigt Titel, Interpret und
-Cover der Wiedergabe, „System“ zeigt CPU, Arbeitsspeicher, GPU (mittlere Größe)
-und Akku. Dazu ein schlanker Desktop-Host mit Wiedergabesteuerung und
+Cover der Wiedergabe, „System“ zeigt CPU, Arbeitsspeicher, GPU (mittlere Größe),
+Temperatur und Akku. Dazu ein schlanker Desktop-Host mit Wiedergabesteuerung und
 Lautstärkeregler.
 
 ## Beschreibung
@@ -35,10 +35,11 @@ eingebettet. Es gibt keinen Server und keinen Upload; die Store-Fassung enthält
 keinen Netzwerkcode und keinen Updater.
 
 System:
-CPU-Auslastung, belegter und gesamter Arbeitsspeicher, in der mittleren Größe die
-GPU-Auslastung mit belegtem Grafikspeicher sowie der Akkustand mit Ladezustand
-und Netzbetrieb. Auf Geräten ohne Akku entfällt die Akku-Zeile automatisch; CPU
-und Arbeitsspeicher nutzen dann die volle Breite.
+CPU-Auslastung, belegter und gesamter Arbeitsspeicher, die Temperatur der
+ACPI-Thermalzone sowie der Akkustand mit Ladezustand und Netzbetrieb; in der
+mittleren Größe kommt die GPU-Auslastung mit belegtem Grafikspeicher hinzu. Auf
+Geräten ohne Akku entfällt die Akku-Zeile automatisch; CPU und Arbeitsspeicher
+nutzen dann die volle Breite.
 
 Beide Widgets unterstützen die kleine Größe und sind damit für den
 Sperrbildschirm geeignet, wenn Windows dort Widgets anbietet. Sie passen sich
@@ -67,7 +68,7 @@ Lautstärkepegel werden ausschließlich lokal gelesen und angezeigt.
 Widget „Jetzt läuft“ für das Windows-11-Widgets-Board
 Titel, Interpret und Album der laufenden Wiedergabe
 Cover direkt im Widget, ohne Netzwerkzugriff
-Widget „System“ mit CPU-, RAM- und in der mittleren Größe GPU-Auslastung
+Widget „System“ mit CPU-, RAM-, GPU-Auslastung und Temperatur
 Akkustand mit Ladezustand und Netzbetrieb
 Ohne Akku entfällt die Akku-Zeile automatisch
 Beide Widgets in klein und mittel, klein ist sperrbildschirm-tauglich
@@ -81,7 +82,7 @@ Ereignisgesteuerte Medienaktualisierung statt Sekunden-Polling
 Systemwerte nur bei sichtbarem Desktop, sonst pausiert der Timer
 Keine Konten, keine Cloud, keine Telemetrie, keine Werbung
 GPU-Auslastung (mittlere Größe) mit belegtem Grafikspeicher
-Einstellungssymbol: CPU, RAM, GPU und Akku einzeln ein- und ausblenden, im Desktop-Host zusätzlich das Design wählen; beide merken sich ihre Auswahl getrennt
+Einstellungssymbol: CPU, RAM, GPU, Temperatur und Akku einzeln ein- und ausblenden, im Desktop-Host zusätzlich das Design wählen; beide merken sich ihre Auswahl getrennt
 Randlos ohne Taskleisten- und Alt-Tab-Eintrag; Klicks bedienen die Widgets ohne Fokuswechsel
 Sauberer Leerzustand „Keine Wiedergabe“, wenn kein Player läuft
 
