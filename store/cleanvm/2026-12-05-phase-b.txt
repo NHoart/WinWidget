@@ -1,0 +1,160 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261205170532
+Username: DCEC509D-BD28-4\WDAGUtilityAccount
+RunAs User: DCEC509D-BD28-4\WDAGUtilityAccount
+Configuration Name: 
+Machine: DCEC509D-BD28-4 (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\share\phaseB.ps1
+Process ID: 6900
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+
+== Session ==
+user: WDAGUtilityAccount
+
+
+VerifiedAndReputablePolicyState : 0
+
+== Install as the interactive user ==
+
+
+PSParentPath : Microsoft.PowerShell.Security\Certificate::LocalMachine\TrustedP
+               eople
+Thumbprint   : A9A53008CABBA7416131F7FADD60780FE0D19BCB
+
+
+PSParentPath : Microsoft.PowerShell.Security\Certificate::LocalMachine\Root
+Thumbprint   : A9A53008CABBA7416131F7FADD60780FE0D19BCB
+
+
+Name              : NhoartApps.EigeneWidgets
+Version           : 1.3.1.0
+Status            : Ok
+InstallLocation   : C:\Program Files\WindowsApps\NhoartApps.EigeneWidgets_1.3.1
+                    .0_x64__3k56c0689t70p
+PackageFamilyName : NhoartApps.EigeneWidgets_3k56c0689t70p
+
+
+
+
+== Start menu launch (desktop host) ==
+provider processes: 1
+
+
+ProcessId   : 7228
+Name        : CustomWidgets.WidgetProvider.exe
+CommandLine : "C:\Program Files\WindowsApps\NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p\CustomWidgets.WidgetProvider.exe"
+screenshot: 1520x823
+
+== Log after the desktop-host launch ==
+C:\Users\WDAGUtilityAccount\AppData\Local\CustomWidgets\logs -> False
+C:\Users\WDAGUtilityAccount\AppData\Local\Packages\NhoartApps.EigeneWidgets_3k56c0689t70p\LocalCache\Local\CustomWidgets\logs -> True
+
+Name         Length LastWriteTime      
+----         ------ -------------      
+provider.log    667 05.12.2026 17:05:37
+--- C:\Users\WDAGUtilityAccount\AppData\Local\Packages\NhoartApps.EigeneWidgets_3k56c0689t70p\LocalCache\Local\CustomWidgets\logs\provider.log ---
+2026-12-05 17:05:35.924 +01:00 [INFO] Starting desktop host.
+2026-12-05 17:05:36.687 +01:00 [INFO] Audio endpoint bound: Remoteaudio ({3.0.0.00000001}.{6C26BA7D-F0B2-4225-B422-8168C5261E45})
+2026-12-05 17:05:36.689 +01:00 [INFO] Desktop volume synced: 100 % (muted: False).
+2026-12-05 17:05:36.971 +01:00 [INFO] Desktop host shown after an explicit launch.
+2026-12-05 17:05:36.972 +01:00 [INFO] Desktop host window loaded.
+2026-12-05 17:05:36.988 +01:00 [INFO] Desktop host window positioned on the desktop.
+2026-12-05 17:05:37.000 +01:00 [INFO] Global media session manager initialized.
+2026-12-05 17:05:37.488 +01:00 [INFO] Thermal zone counters opened.
+
+== COM activation (the Widgets Board path) ==
+COM object created: True
+provider processes: 2
+
+
+ProcessId   : 7228
+Name        : CustomWidgets.WidgetProvider.exe
+CommandLine : "C:\Program Files\WindowsApps\NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p\CustomWidgets.WidgetProvider.exe" 
+
+ProcessId   : 7808
+Name        : CustomWidgets.WidgetProvider.exe
+CommandLine : "C:\Program Files\WindowsApps\NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p\CustomWidgets.WidgetProvider.exe" -RegisterProcessAsComServer -Embedding
+
+== Log after COM activation ==
+C:\Users\WDAGUtilityAccount\AppData\Local\CustomWidgets\logs -> False
+C:\Users\WDAGUtilityAccount\AppData\Local\Packages\NhoartApps.EigeneWidgets_3k56c0689t70p\LocalCache\Local\CustomWidgets\logs -> True
+
+Name         Length LastWriteTime      
+----         ------ -------------      
+provider.log   1408 05.12.2026 17:05:47
+--- C:\Users\WDAGUtilityAccount\AppData\Local\Packages\NhoartApps.EigeneWidgets_3k56c0689t70p\LocalCache\Local\CustomWidgets\logs\provider.log ---
+2026-12-05 17:05:35.924 +01:00 [INFO] Starting desktop host.
+2026-12-05 17:05:36.687 +01:00 [INFO] Audio endpoint bound: Remoteaudio ({3.0.0.00000001}.{6C26BA7D-F0B2-4225-B422-8168C5261E45})
+2026-12-05 17:05:36.689 +01:00 [INFO] Desktop volume synced: 100 % (muted: False).
+2026-12-05 17:05:36.971 +01:00 [INFO] Desktop host shown after an explicit launch.
+2026-12-05 17:05:36.972 +01:00 [INFO] Desktop host window loaded.
+2026-12-05 17:05:36.988 +01:00 [INFO] Desktop host window positioned on the desktop.
+2026-12-05 17:05:37.000 +01:00 [INFO] Global media session manager initialized.
+2026-12-05 17:05:37.488 +01:00 [INFO] Thermal zone counters opened.
+2026-12-05 17:05:47.151 +01:00 [INFO] Widget provider initialized.
+2026-12-05 17:05:47.184 +01:00 [ERROR] Could not query running widgets during startup.
+System.Runtime.InteropServices.COMException (0x80040154): Klasse nicht registriert
+
+Klasse nicht registriert
+
+   at WinRT.ExceptionHelpers.<ThrowExceptionForHR>g__Throw|38_0(Int32 hr)
+   at WinRT.ExceptionHelpers.ThrowExceptionForHR(Int32 hr)
+   at ABI.Microsoft.Windows.Widgets.Providers.IWidgetManagerStaticsMethods.GetDefault(IObjectReference _obj)
+   at Microsoft.Windows.Widgets.Providers.WidgetManager.GetDefault()
+   at CustomWidgets.WidgetProvider.WidgetProvider.RecoverRunningWidgets()
+2026-12-05 17:05:47.211 +01:00 [INFO] Global media session manager initialized.
+
+== Windows event log: provider process creation ==
+
+TimeCreated          Id LevelDisplayName Text                                                                                                                                                           
+-----------          -- ---------------- ----                                                                                                                                                           
+05.12.2026 17:05:47 211 Informationen    Der Prozess 7808 wurde dem Desktop-AppX-Container af0929f9-f0c5-11f1-98f4-00155da31533 für das Paket NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p       
+                                         hinzugefügt.                                                                                                                                                   
+05.12.2026 17:05:36  39 Informationen    AppContainer "Microsoft.Windows.ShellExperienceHost_cw5n1h2txyewy" wurde erfolgreich erstellt.                                                                 
+05.12.2026 17:05:35 201 Informationen    Der Prozess 7228 für die Anwendung NhoartApps.EigeneWidgets_3k56c0689t70p!WidgetProvider in Paket NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p wurde    
+                                         erstellt. [LaunchProcess]                                                                                                                                      
+05.12.2026 17:05:35 211 Informationen    Der Prozess 7228 wurde dem Desktop-AppX-Container af0929f9-f0c5-11f1-98f4-00155da31533 für das Paket NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p       
+                                         hinzugefügt.                                                                                                                                                   
+05.12.2026 17:05:35 210 Informationen    Der Desktop-AppX-Container {AF0929F9-F0C5-11F1-98F4-00155DA31533} wurde für das Paket NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p erstellt.            
+05.12.2026 17:05:35 219 Informationen    Der PSMFlags für Desktop-AppX-Prozess %1 mit der applicationID %2 ist %3.                                                                                      
+05.12.2026 17:05:35  39 Informationen    AppContainer "NhoartApps.EigeneWidgets_3k56c0689t70p" wurde erfolgreich erstellt.                                                                              
+05.12.2026 17:05:27 217 Informationen    Der Desktop-AppX-Container {A6EFF91C-F0C5-11F1-98F4-00155DA31533} für das Paket MicrosoftWindows.Client.CBS_1000.26100.385.0_x64__cw5n1h2txyewy wurde zerstört.
+05.12.2026 17:05:27 211 Informationen    Der Prozess 6276 wurde dem Desktop-AppX-Container a6eff91c-f0c5-11f1-98f4-00155da31533 für das Paket                                                           
+                                         MicrosoftWindows.Client.CBS_1000.26100.385.0_x64__cw5n1h2txyewy hinzugefügt.                                                                                   
+05.12.2026 17:05:27 210 Informationen    Der Desktop-AppX-Container {A6EFF91C-F0C5-11F1-98F4-00155DA31533} wurde für das Paket MicrosoftWindows.Client.CBS_1000.26100.385.0_x64__cw5n1h2txyewy erstellt.
+05.12.2026 17:05:21  40 Informationen    AppContainer "onecore\ds\security\gina\profile\profext\appcontainer.cpp Line:1863 Usermode Font Driver Host microsoft.windows.fontdrvhost" wurde nicht         
+                                         erstellt, da er bereits vorhanden ist.                                                                                                                         
+05.12.2026 17:05:18  40 Informationen    AppContainer "onecore\ds\security\gina\profile\profext\appcontainer.cpp Line:1863 Usermode Font Driver Host microsoft.windows.fontdrvhost" wurde nicht         
+                                         erstellt, da er bereits vorhanden ist.                                                                                                                         
+05.12.2026 17:05:02 217 Informationen    Der Desktop-AppX-Container {9FBE88A7-F0C5-11F1-98F3-00155DA31CB6} für das Paket MicrosoftWindows.Client.CBS_1000.26100.385.0_x64__cw5n1h2txyewy wurde zerstört.
+05.12.2026 17:05:01 211 Informationen    Der Prozess 6748 wurde dem Desktop-AppX-Container 9fbe88a7-f0c5-11f1-98f3-00155da31cb6 für das Paket                                                           
+                                         MicrosoftWindows.Client.CBS_1000.26100.385.0_x64__cw5n1h2txyewy hinzugefügt.                                                                                   
+05.12.2026 17:05:01 210 Informationen    Der Desktop-AppX-Container {9FBE88A7-F0C5-11F1-98F3-00155DA31CB6} wurde für das Paket MicrosoftWindows.Client.CBS_1000.26100.385.0_x64__cw5n1h2txyewy erstellt.
+
+== Windows event log: application errors ==
+
+TimeCreated         ProviderName Text                                                                                                                                                                   
+-----------         ------------ ----                                                                                                                                                                   
+05.12.2026 17:05:09 VSS          Volumeschattenkopie-Dienstfehler: Beim Aufrufen von Routine "CoCreateInstance" ist ein unerwarteter Fehler aufgetreten. hr = 0x8007045b, Der Computer wird             
+                                 heruntergefahren.                                                                                                                                                      
+05.12.2026 17:05:09 VSS          Volumenschattenkopie-Dienst-Informationen: Der COM-Server mit CLSID {4e14fba2-2e22-11d1-9964-00c04fbbb345} und dem Namen "CEventSystem" kann nicht gestartet werden.   
+                                 [0x8007045b, Der Computer wird heruntergefahren.                                                                                                                       
+05.12.2026 17:05:09 VSS          Volumeschattenkopie-Dienstfehler: Beim Aufrufen von Routine "CoCreateInstance" ist ein unerwarteter Fehler aufgetreten. hr = 0x8007045b, Der Computer wird             
+                                 heruntergefahren.                                                                                                                                                      
+05.12.2026 17:05:09 VSS          Volumenschattenkopie-Dienst-Informationen: Der COM-Server mit CLSID {4e14fba2-2e22-11d1-9964-00c04fbbb345} und dem Namen "CEventSystem" kann nicht gestartet werden.   
+                                 [0x8007045b, Der Computer wird heruntergefahren.
+
+== done ==
+**********************
+Windows PowerShell transcript end
+End time: 20261205170555
+**********************
