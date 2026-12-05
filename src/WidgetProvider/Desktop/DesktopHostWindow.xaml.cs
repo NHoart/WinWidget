@@ -312,44 +312,41 @@ public partial class DesktopHostWindow : Window
         _hasBattery = snapshot.HasBattery;
 
         string cpu = Percent(snapshot.CpuPercent);
-        CpuValue.Text = cpu;
+        CpuGauge.Value = snapshot.CpuPercent;
         CpuToggleValue.Text = cpu;
-        CpuBar.Value = snapshot.CpuPercent ?? 0;
 
         string ram = Percent(snapshot.MemoryPercent);
-        RamValue.Text = ram;
+        RamGauge.Value = snapshot.MemoryPercent;
         RamToggleValue.Text = ram;
-        RamBar.Value = snapshot.MemoryPercent ?? 0;
 
         string gpu = Percent(snapshot.GpuPercent);
-        GpuValue.Text = gpu;
+        GpuGauge.Value = snapshot.GpuPercent;
         GpuToggleValue.Text = gpu;
         GpuDetail.Text = snapshot.GpuMemoryUsedBytes is ulong gpuMemory
             ? $"{Gigabytes(gpuMemory)} GB VRAM"
             : string.Empty;
-        GpuBar.Value = snapshot.GpuPercent ?? 0;
 
-        // The ACPI thermal zone reports one decimal; the tile shows whole
-        // degrees like the other values and keeps the raw reading for the bar.
+        // The ACPI thermal zone reports one decimal; the gauge shows whole
+        // degrees like the other values and keeps the raw reading for the ring,
+        // whose scale runs from 0 to 100 °C.
         string temperature = snapshot.TemperatureCelsius is double celsius
             ? celsius.ToString("0", German) + " °C"
             : "–";
-        TemperatureValue.Text = temperature;
+        TemperatureGauge.Value = snapshot.TemperatureCelsius;
         TemperatureToggleValue.Text = temperature;
         TemperatureDetail.Text = "Thermalzone";
-        TemperatureBar.Value = snapshot.TemperatureCelsius ?? 0;
 
         string battery = snapshot.BatteryPercent is int batteryPercent
             ? batteryPercent.ToString(German) + " %"
             : "–";
         BatteryToggleValue.Text = battery;
 
+        SetGaugeAccessibilityNames(cpu, ram, gpu, temperature, battery);
         ApplyMetricLayout();
 
         if (snapshot.HasBattery)
         {
-            BatteryValue.Text = battery;
-            BatteryBar.Value = snapshot.BatteryPercent ?? 0;
+            BatteryGauge.Value = snapshot.BatteryPercent;
             BatteryDetail.Text = snapshot.Battery switch
             {
                 BatteryState.Charging => "Lädt",
@@ -360,6 +357,24 @@ public partial class DesktopHostWindow : Window
         }
 
         UpdatedText.Text = $"Aktualisiert um {snapshot.UpdatedAt.ToLocalTime().ToString("HH:mm", German)}";
+    }
+
+    /// <summary>
+    /// The gauges paint their reading, so it is not text a screen reader can
+    /// pick up; their automation peer exposes the name with the value instead.
+    /// </summary>
+    private void SetGaugeAccessibilityNames(
+        string cpu,
+        string ram,
+        string gpu,
+        string temperature,
+        string battery)
+    {
+        AutomationProperties.SetName(CpuGauge, $"CPU-Auslastung: {cpu}");
+        AutomationProperties.SetName(RamGauge, $"Arbeitsspeicher: {ram}");
+        AutomationProperties.SetName(GpuGauge, $"GPU-Auslastung: {gpu}");
+        AutomationProperties.SetName(TemperatureGauge, $"Temperatur: {temperature}");
+        AutomationProperties.SetName(BatteryGauge, $"Akkustand: {battery}");
     }
 
     /// <summary>
@@ -391,14 +406,30 @@ public partial class DesktopHostWindow : Window
         {
             SystemMetricsGrid.Columns = columns;
 
-            // Five values only stay on one line at the smaller type size; four
-            // or fewer keep the large figures.
-            Style valueStyle = (Style)FindResource(compact ? "StatValueDense" : "StatValue");
-            CpuValue.Style = valueStyle;
-            RamValue.Style = valueStyle;
-            GpuValue.Style = valueStyle;
-            TemperatureValue.Style = valueStyle;
-            BatteryValue.Style = valueStyle;
+            // Rings shrink so five fit side by side and grow into the free
+            // width when fewer values are visible. This is the only place that
+            // sets their size, so the XAML tiles need no default.
+            double gaugeSize = columns switch
+            {
+                >= 5 => 66,
+                4 => 78,
+                3 => 88,
+                2 => 94,
+                _ => 98
+            };
+
+            foreach (MetricGauge gauge in new[]
+            {
+                CpuGauge,
+                RamGauge,
+                GpuGauge,
+                TemperatureGauge,
+                BatteryGauge
+            })
+            {
+                gauge.Width = gaugeSize;
+                gauge.Height = gaugeSize;
+            }
         }
 
         MetricsEmptyState.Visibility = Shown(!anyVisible);
@@ -427,7 +458,7 @@ public partial class DesktopHostWindow : Window
             _hasTemperature ? "PrimaryTextBrush" : "TertiaryTextBrush");
         TemperatureSettingDetail.Text = _hasTemperature
             ? "ACPI-Thermalzone"
-            : "Keine Thermalzone gefunden";
+            : "Keine nutzbare Thermalzone";
 
         BatteryToggle.IsEnabled = _hasBattery;
         BatteryRow.Cursor = _hasBattery ? Cursors.Hand : Cursors.Arrow;
@@ -447,10 +478,10 @@ public partial class DesktopHostWindow : Window
     }
 
     /// <summary>
-    /// The CPU and memory detail lines switch to the short form with the same
-    /// <see cref="SystemMetricsLayout"/> rule the type size uses. Called from the
-    /// layout as well, so toggling a value updates them immediately instead of
-    /// waiting for the next 15 s sample.
+    /// The CPU and memory detail lines switch to the short form at five visible
+    /// values, where the columns are narrow. Called from the layout as well, so
+    /// toggling a value updates them immediately instead of waiting for the
+    /// next 15 s sample.
     /// </summary>
     private void ApplyStatDetails(bool compact)
     {
@@ -469,7 +500,7 @@ public partial class DesktopHostWindow : Window
             : "Nicht verfügbar";
     }
 
-    /// <summary>Number of stat tiles the current selection shows.</summary>
+    /// <summary>Number of value columns the current selection shows.</summary>
     private int VisibleColumnCount() =>
         (_settings.ShowCpu ? 1 : 0) +
         (_settings.ShowRam ? 1 : 0) +

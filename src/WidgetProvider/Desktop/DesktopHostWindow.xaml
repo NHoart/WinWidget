@@ -1,6 +1,7 @@
 <Window x:Class="CustomWidgets.WidgetProvider.Desktop.DesktopHostWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:desktop="clr-namespace:CustomWidgets.WidgetProvider.Desktop"
         Title="Eigene Widgets"
         Width="900"
         Height="340"
@@ -229,27 +230,11 @@
             <Setter Property="Margin" Value="8,0,2,0" />
         </Style>
 
-        <Style x:Key="StatValue" TargetType="{x:Type TextBlock}">
-            <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI" />
-            <Setter Property="FontSize" Value="26" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-            <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
-            <Setter Property="Margin" Value="0,0,0,10" />
-        </Style>
-
         <Style x:Key="StatLabel" TargetType="{x:Type TextBlock}">
             <Setter Property="FontSize" Value="10" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{DynamicResource TertiaryTextBrush}" />
             <Setter Property="Margin" Value="0,0,0,7" />
-        </Style>
-
-        <!-- Fünf Wertspalten lassen rund 74 px je Wert; "100 %" und "100 °C"
-             bleiben nur in der kleineren Schrift einzeilig. -->
-        <Style x:Key="StatValueDense" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource StatValue}">
-            <Setter Property="FontSize" Value="21" />
         </Style>
 
         <Style x:Key="StatDetail" TargetType="{x:Type TextBlock}">
@@ -258,26 +243,13 @@
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
 
-        <Style x:Key="MetricBar" TargetType="{x:Type ProgressBar}">
-            <Setter Property="Height" Value="3" />
-            <Setter Property="Minimum" Value="0" />
-            <Setter Property="Maximum" Value="100" />
-            <Setter Property="Margin" Value="0,0,0,8" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type ProgressBar}">
-                        <Grid>
-                            <Border x:Name="PART_Track"
-                                    CornerRadius="1.5"
-                                    Background="{DynamicResource TrackBrush}" />
-                            <Border x:Name="PART_Indicator"
-                                    HorizontalAlignment="Left"
-                                    CornerRadius="1.5"
-                                    Background="{DynamicResource AccentBrush}" />
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        <!-- Die Ringe beziehen ihre Farben aus dem aktiven Design; ihre Größe
+             setzt die Kartenlogik je nach Anzahl sichtbarer Werte. -->
+        <Style x:Key="MetricGaugeStyle" TargetType="{x:Type desktop:MetricGauge}">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Track" Value="{DynamicResource TrackBrush}" />
+            <Setter Property="Progress" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="ValueForeground" Value="{DynamicResource PrimaryTextBrush}" />
         </Style>
 
         <Style x:Key="SwitchToggle" TargetType="{x:Type ToggleButton}">
@@ -780,37 +752,68 @@
                     <UniformGrid x:Name="SystemMetricsGrid"
                                  Grid.Row="1"
                                  Columns="4"
-                                 Margin="0,12,0,4"
+                                 Margin="0,10,0,4"
                                  VerticalAlignment="Center">
-                        <StackPanel x:Name="CpuStat" Margin="0,0,10,0">
-                            <TextBlock Text="CPU" Style="{StaticResource StatLabel}" />
-                            <TextBlock x:Name="CpuValue" Text="–" Style="{StaticResource StatValue}" />
-                            <ProgressBar x:Name="CpuBar" Style="{StaticResource MetricBar}" Value="0" />
-                            <TextBlock x:Name="CpuDetail" Style="{StaticResource StatDetail}" />
+                        <StackPanel x:Name="CpuStat" Margin="2,0">
+                            <TextBlock Text="CPU"
+                                       Style="{StaticResource StatLabel}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,6" />
+                            <desktop:MetricGauge x:Name="CpuGauge"
+                                                 Style="{StaticResource MetricGaugeStyle}" />
+                            <TextBlock x:Name="CpuDetail"
+                                       Style="{StaticResource StatDetail}"
+                                       TextAlignment="Center"
+                                       Margin="0,7,0,0" />
                         </StackPanel>
-                        <StackPanel x:Name="RamStat" Margin="0,0,10,0">
-                            <TextBlock Text="RAM" Style="{StaticResource StatLabel}" />
-                            <TextBlock x:Name="RamValue" Text="–" Style="{StaticResource StatValue}" />
-                            <ProgressBar x:Name="RamBar" Style="{StaticResource MetricBar}" Value="0" />
-                            <TextBlock x:Name="RamDetail" Style="{StaticResource StatDetail}" />
+                        <StackPanel x:Name="RamStat" Margin="2,0">
+                            <TextBlock Text="RAM"
+                                       Style="{StaticResource StatLabel}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,6" />
+                            <desktop:MetricGauge x:Name="RamGauge"
+                                                 Style="{StaticResource MetricGaugeStyle}" />
+                            <TextBlock x:Name="RamDetail"
+                                       Style="{StaticResource StatDetail}"
+                                       TextAlignment="Center"
+                                       Margin="0,7,0,0" />
                         </StackPanel>
-                        <StackPanel x:Name="GpuStat" Margin="0,0,10,0">
-                            <TextBlock Text="GPU" Style="{StaticResource StatLabel}" />
-                            <TextBlock x:Name="GpuValue" Text="–" Style="{StaticResource StatValue}" />
-                            <ProgressBar x:Name="GpuBar" Style="{StaticResource MetricBar}" Value="0" />
-                            <TextBlock x:Name="GpuDetail" Style="{StaticResource StatDetail}" />
+                        <StackPanel x:Name="GpuStat" Margin="2,0">
+                            <TextBlock Text="GPU"
+                                       Style="{StaticResource StatLabel}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,6" />
+                            <desktop:MetricGauge x:Name="GpuGauge"
+                                                 Style="{StaticResource MetricGaugeStyle}" />
+                            <TextBlock x:Name="GpuDetail"
+                                       Style="{StaticResource StatDetail}"
+                                       TextAlignment="Center"
+                                       Margin="0,7,0,0" />
                         </StackPanel>
-                        <StackPanel x:Name="TemperatureStat" Margin="0,0,10,0">
-                            <TextBlock Text="TEMP" Style="{StaticResource StatLabel}" />
-                            <TextBlock x:Name="TemperatureValue" Text="–" Style="{StaticResource StatValue}" />
-                            <ProgressBar x:Name="TemperatureBar" Style="{StaticResource MetricBar}" Value="0" />
-                            <TextBlock x:Name="TemperatureDetail" Style="{StaticResource StatDetail}" />
+                        <StackPanel x:Name="TemperatureStat" Margin="2,0">
+                            <TextBlock Text="TEMP"
+                                       Style="{StaticResource StatLabel}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,6" />
+                            <desktop:MetricGauge x:Name="TemperatureGauge"
+                                                 Style="{StaticResource MetricGaugeStyle}"
+                                                 Unit="°C" />
+                            <TextBlock x:Name="TemperatureDetail"
+                                       Style="{StaticResource StatDetail}"
+                                       TextAlignment="Center"
+                                       Margin="0,7,0,0" />
                         </StackPanel>
-                        <StackPanel x:Name="BatteryStat">
-                            <TextBlock Text="AKKU" Style="{StaticResource StatLabel}" />
-                            <TextBlock x:Name="BatteryValue" Text="–" Style="{StaticResource StatValue}" />
-                            <ProgressBar x:Name="BatteryBar" Style="{StaticResource MetricBar}" Value="0" />
-                            <TextBlock x:Name="BatteryDetail" Style="{StaticResource StatDetail}" />
+                        <StackPanel x:Name="BatteryStat" Margin="2,0">
+                            <TextBlock Text="AKKU"
+                                       Style="{StaticResource StatLabel}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,6" />
+                            <desktop:MetricGauge x:Name="BatteryGauge"
+                                                 Style="{StaticResource MetricGaugeStyle}" />
+                            <TextBlock x:Name="BatteryDetail"
+                                       Style="{StaticResource StatDetail}"
+                                       TextAlignment="Center"
+                                       Margin="0,7,0,0" />
                         </StackPanel>
                     </UniformGrid>
 

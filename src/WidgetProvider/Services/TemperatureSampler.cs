@@ -1,10 +1,13 @@
+using System.Globalization;
+
 namespace CustomWidgets.WidgetProvider.Services;
 
 /// <summary>
 /// One thermal reading. <see cref="Available"/> is false while no plausible
 /// value has ever been read: no "Thermal Zone Information" counter set, no ACPI
-/// zone instance, or only zones that report a sentinel for a missing sensor.
-/// The System tiles then disappear instead of showing a permanent dash.
+/// zone instance, only zones that report a sentinel for a missing sensor, or a
+/// zone that only repeats a fixed placeholder. The System tiles then disappear
+/// instead of showing a permanent dash or a number that is not a measurement.
 /// </summary>
 internal readonly record struct TemperatureSample(bool Available, double? Celsius)
 {
@@ -17,8 +20,9 @@ internal readonly record struct TemperatureSample(bool Available, double? Celsiu
 /// process gets without a kernel driver or a vendor SDK. The counters report
 /// degrees Kelvin; the hottest plausible zone is used. Zones that report a
 /// sentinel for a missing sensor (-40 °C, -18 °C or 0 K) are ignored so a
-/// missing sensor never becomes a wrong value. A single collect is enough, so
-/// the reading adds no delay to the CPU/GPU sample window.
+/// missing sensor never becomes a wrong value. Whether a zone may be shown as
+/// a measurement is decided by <see cref="ThermalReadingPolicy"/>. A single
+/// collect is enough, so the reading adds no delay to the CPU/GPU sample window.
 /// </summary>
 internal sealed class TemperatureSampler : IDisposable
 {
@@ -34,10 +38,12 @@ internal sealed class TemperatureSampler : IDisposable
 
     private readonly object _gate = new();
     private readonly PdhCounterSession _session = new("Thermal zone counter");
+    private readonly ThermalReadingPolicy _policy = new();
 
     private IntPtr _highPrecisionCounter;
     private IntPtr _plainCounter;
     private bool _hasReading;
+    private bool _zonesLogged;
     private bool _disposed;
 
     public TemperatureSample Sample()
@@ -54,14 +60,14 @@ internal sealed class TemperatureSampler : IDisposable
                 EnsureInitialized();
                 if (!_session.IsOpen)
                 {
-                    return new TemperatureSample(_hasReading, null);
+                    return Result(_hasReading, null);
                 }
 
                 if (!_session.Collect())
                 {
                     // Keep a tile that has shown a value before, with a dash;
                     // the next sample usually recovers.
-                    return new TemperatureSample(_hasReading, null);
+                    return Result(_hasReading, null);
                 }
 
                 List<(string Instance, double Value)> values = _session.Read(_highPrecisionCounter);
@@ -74,11 +80,14 @@ internal sealed class TemperatureSampler : IDisposable
 
                 if (values.Count == 0)
                 {
-                    return new TemperatureSample(_hasReading, null);
+                    return Result(_hasReading, null);
                 }
 
+                LogZonesOnce(values);
+
                 double? hottest = null;
-                foreach ((string _, double raw) in values)
+                string? hottestZone = null;
+                foreach ((string instance, double raw) in values)
                 {
                     if (ToCelsius(raw) is not double celsius)
                     {
@@ -88,23 +97,26 @@ internal sealed class TemperatureSampler : IDisposable
                     if (hottest is null || celsius > hottest.Value)
                     {
                         hottest = celsius;
+                        hottestZone = instance;
                     }
                 }
 
-                if (hottest is double reading)
+                if (hottest is not double reading || hottestZone is null)
                 {
-                    _hasReading = true;
-                    return new TemperatureSample(true, reading);
+                    // Only sentinel zones (no real sensor): keep the tile hidden
+                    // instead of showing a permanent dash.
+                    return Result(_hasReading, null);
                 }
 
-                // Only sentinel zones (no real sensor): keep the tile hidden
-                // instead of showing a permanent dash.
-                return new TemperatureSample(_hasReading, null);
+                _hasReading = true;
+                return _policy.Accept(hottestZone, reading, DateTime.UtcNow)
+                    ? new TemperatureSample(true, reading)
+                    : TemperatureSample.Unavailable;
             }
             catch (Exception ex)
             {
                 Log.Warn($"Temperature sampling failed: {ex.GetType().Name}: {ex.Message}");
-                return new TemperatureSample(_hasReading, null);
+                return Result(_hasReading, null);
             }
         }
     }
@@ -124,6 +136,41 @@ internal sealed class TemperatureSampler : IDisposable
             _plainCounter = IntPtr.Zero;
         }
     }
+
+    /// <summary>
+    /// A hidden placeholder stays hidden while the counters are briefly
+    /// unreadable; otherwise the tile would flash back with a dash.
+    /// </summary>
+    private TemperatureSample Result(bool available, double? celsius) =>
+        _policy.IsPlaceholder
+            ? TemperatureSample.Unavailable
+            : new TemperatureSample(available, celsius);
+
+    /// <summary>
+    /// Names the zones once per process, so a support log shows what the
+    /// temperature was actually measured from and in which unit.
+    /// </summary>
+    private void LogZonesOnce(List<(string Instance, double Value)> values)
+    {
+        if (_zonesLogged)
+        {
+            return;
+        }
+
+        _zonesLogged = true;
+
+        IEnumerable<string> zones = values.Select(value => ToCelsius(value.Value) is double celsius
+            ? $"{value.Instance} = {Kelvin(celsius + KelvinOffset)} ({Celsius(celsius)})"
+            : $"{value.Instance} = {value.Value.ToString("0.0", CultureInfo.InvariantCulture)} (implausible)");
+
+        Log.Info("Thermal zones: " + string.Join(", ", zones));
+    }
+
+    private static string Kelvin(double value) =>
+        value.ToString("0.0", CultureInfo.InvariantCulture) + " K";
+
+    private static string Celsius(double value) =>
+        value.ToString("0.0", CultureInfo.InvariantCulture) + " °C";
 
     /// <summary>
     /// Opens the counters and retries a failed attempt after five minutes. On a

@@ -16,6 +16,9 @@ Workflow brechen ab, wenn der Abschnitt fehlt oder leer ist.
 - Im Board wechseln die Detailzeilen von CPU und Arbeitsspeicher ab drei
   sichtbaren Werten auf ihre kurze Form, die GPU-Zeile lässt bei vier Werten
   „VRAM“ weg. Bei fünf Werten zeigt nur die CPU eine Detailzeile.
+- Meldet die ACPI-Thermalzone dauerhaft denselben Wert, blendet die
+  System-Karte die Temperatur aus, statt eine feste Zahl als Messwert
+  anzuzeigen; der Log nennt Zone und Wert.
 
 ### Neu in 1.3.1
 
