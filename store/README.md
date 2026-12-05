@@ -18,8 +18,9 @@ Submission Options sind im Entwurf vollständig ausgefüllt; „Zur Zertifizieru
 **4. März 2027**, wenn das Produkt bis dahin nicht eingereicht ist.
 
 Der Partner-Center-Stand in diesem Dokument (Submission 1 mit 1.3.1.0,
-`Validated`, im Entwurf) wurde am 4. Dezember 2026 gelesen. Listing-Felder und
-Screenshots wurden in diesem Lauf nicht erneut geprüft.
+`Validated`, im Entwurf) wurde am 4. Dezember 2026 gelesen; Beschreibung und
+Features wurden am 5. Dezember 2026 auf den 1.3.1-Stand gebracht und über
+`Export listings` bestätigt. Die Screenshots wurden nicht erneut geprüft.
 
 | | |
 | --- | --- |
@@ -606,7 +607,7 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 | Store-Paket bauen | nein | erledigt (1.3.1.0, Identität `6872d42`, `Verify-Appx.ps1` grün); aus keinem Commit reproduzierbar (Build 21:43 vor `b964907`, Theme-Dateien uncommittet) |
 | Neuen Store-Build in Partner Center hochladen und validieren | nein | erledigt (1.3.1.0 in Submission 1 hochgeladen, `Validated` und gespeichert; ersetzt 1.3.0.0) |
 | Windows App Certification Kit | empfohlen, nicht blockierend | erledigt für 1.3.1.0: Overall `PASS`, DPI `PASS`; optionale FAILs #58/#88 (siehe `artifacts\wack\WACK-1.3.1.0-store.xml`) |
-| Beschreibung um die Temperatur ergänzen | nein (vor Übermittlung empfohlen) | `store/listing.md` enthält die Temperatur inzwischen (Kurzbeschreibung, Beschreibung und Features); der gespeicherte Partner-Center-Entwurf muss vor der Übermittlung abgeglichen werden |
+| Beschreibung und Features auf 1.3.1 nachziehen | nein | erledigt (2026-12-05): Beschreibung um Temperatur-Kachel und Zahnrad-Menü ergänzt (2.007 Zeichen), `Feature4` nennt die Temperatur, `Feature18` das Einstellungssymbol; im Entwurf gespeichert und über `Export listings` bestätigt; nichts übermittelt |
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | du |
 | Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung, Kurzbeschreibung, sechs Screenshots lokal geprüft (Upload in Partner Center nicht lokal verifiziert), Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen gespeichert; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
 
