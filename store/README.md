@@ -32,7 +32,10 @@ Listing-Seite rendern in diesem Browser aber leer (`activeAssets` bleibt
 `null`), und der Ordner-Import scheitert auch mit dem unveränderten Export
 („We couldn’t process this .csv file“). Reihenfolge und Inhalt der sechs Bilder
 – und ob es die neuen Aufnahmen sind – sind deshalb erst auf der Store-Seite
-nach der Zertifizierung visuell gegenzuprüfen.
+nach der Zertifizierung visuell gegenzuprüfen. Am 2026-12-05 erneut geprüft:
+Partner Center zeigt im Produkt-Überblick weiter `In certification`
+(Pre-processing, „Modify publishing time“), die Store-Seite ist also noch nicht
+öffentlich. Bis dahin bleibt dieser Punkt der einzige extern blockierte Rest.
 
 Der Partner-Center-Stand in diesem Dokument (Submission 1 mit 1.3.1.0,
 `Validated`, im Entwurf) wurde am 4. Dezember 2026 gelesen; Beschreibung und
@@ -687,7 +690,7 @@ deshalb weiterhin nur auf dem Entwicklungsrechner prüfbar.
 | --- | --- | --- |
 | Partner-Center-Konto und Produktname | nein | erledigt (reserviert 2026-12-04; Einreichung bis 2027-03-04, sonst verfällt der Name) |
 | `store.config.json` mit Identität, Anzeigename, Store-ID | nein | erledigt (Store-ID `9MXZ7T3CXJ60`; mit `6872d42` committet) |
-| Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | nein | teilweise erledigt: sechs Motive am 2026-12-05 neu aufgenommen (Temperatur-Kachel und Zahnrad-Menü), Checker grün; der Upload der neuen Aufnahmen steht noch aus (im Entwurf sechs Assets aus dem 4. Dezember, `DesktopScreenshot1`–`6`; Kachel-Vorschau rendert leer), Reihenfolge und Inhalt erst auf der Store-Seite prüfbar |
+| Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | ja, extern blockiert | **einziger verbleibender Restpunkt:** In Submission 1 liegen sechs Assets (`DesktopScreenshot1`–`6` laut Export, Kachel-Vorschau rendert leer); ob das die neuen Aufnahmen vom 2026-12-05 sind und in welcher Reihenfolge, lässt sich erst auf der veröffentlichten Store-Seite prüfen. Danach gegen `store\screenshots\de` abgleichen und bei falschem Titelbild oder Duplikat im nächsten Submission korrigieren |
 | Preise/Verfügbarkeit, Eigenschaften, Altersfreigabe, Submission Options | ja (vor Übermittlung) | erledigt (vollständig und mit Submission 1 übermittelt; kostenlos für alle 240 Märkte, IARC 3+/USK 0, Begründung und Zertifizierungsnotizen gespeichert) |
 | Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
 | Freigabe `runFullTrust` | ja (Zertifizierung) | Begründung vorbereitet; die Freigabe gilt erst nach der Zertifizierung als erteilt |
@@ -698,7 +701,7 @@ deshalb weiterhin nur auf dem Entwicklungsrechner prüfbar.
 | Beschreibung und Features auf 1.3.1 nachziehen | nein | erledigt (2026-12-05): Beschreibung um Temperatur-Kachel und Zahnrad-Menü ergänzt (2.007 Zeichen), `Feature4` nennt die Temperatur, `Feature18` das Einstellungssymbol; im Entwurf gespeichert, über `Export listings` bestätigt und mit Submission 1 übermittelt |
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | erledigt (2026-12-05): Laufzeit in Windows Sandbox nachgewiesen (Prozess, Log, gerenderte Karten, COM-Aktivierung, siehe „Sauberes Gerät: Laufzeitnachweis“); das Widget-Board selbst fehlt im Sandbox-Image, deshalb dort nicht prüfbar |
 | Board-Übertragung gegen 1.3.1.0 | nein | erledigt: Release Notes nach `Neu in 1.3.2` verschoben, das 1.3.1-Listing nennt die Funktion nicht; der 1.3.2.0-Build bleibt für die nächste Runde offen |
-| Einreichung zur Zertifizierung | nein | erledigt (2026-12-05): Submission 1 übermittelt, `In certification`; Ergebnis abwarten |
+| Einreichung zur Zertifizierung | nein | erledigt (2026-12-05): Submission 1 übermittelt; Partner Center führt sie weiterhin als `In certification` (Pre-processing). Das ist der Grund, warum die Screenshot-Prüfung offen bleibt |
 | Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung, Kurzbeschreibung, sechs Screenshot-Assets aus dem 4. Dezember im Entwurf, Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen gespeichert; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
 
 ## Checkliste
