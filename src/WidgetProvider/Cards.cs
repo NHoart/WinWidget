@@ -267,28 +267,7 @@ internal static class Cards
 
         // The 3/4/5 thresholds live in SystemMetricsLayout; the rings scale
         // their own type with the ring height instead of the value flag.
-        bool compactValues = small ? valueCount >= 3 : valueCount >= 4;
-        bool dense = !small && SystemMetricsLayout.IsCompact(valueCount);
-        bool compactFourColumns = !small && compactValues;
-        bool compactDetails = !small && valueCount >= 3;
-        int gaugeHeight = small
-            ? 40
-            : valueCount switch
-            {
-                >= 5 => 52,
-                4 => 60,
-                3 => 72,
-                2 => 84,
-                _ => 90
-            };
-        string valueSize = small
-            ? "small"
-            : valueCount switch
-            {
-                <= 2 => "extraLarge",
-                3 => "large",
-                _ => "medium"
-            };
+        SystemMetricsFormat format = SystemMetricsLayout.For(small, valueCount);
 
         // The unit sits in the label above the ring, so the reading itself can
         // stay a single, centered host text line at every gauge size.
@@ -301,7 +280,7 @@ internal static class Cards
                 snapshot.CpuPercent,
                 small
                     ? null
-                    : compactDetails
+                    : format.CompactDetails
                         ? $"{snapshot.LogicalProcessors} Kerne"
                         : $"{snapshot.LogicalProcessors} logische Kerne"));
         }
@@ -310,14 +289,14 @@ internal static class Cards
         {
             // "RAM" keeps the small card's three value columns from wrapping,
             // and the four/five-value medium card needs the short label as well.
-            string? ramDetail = small || dense
+            string? ramDetail = small || format.Dense
                 ? null
-                : compactDetails
+                : format.CompactDetails
                     ? CompactMemoryDetail(snapshot)
                     : memoryDetail;
 
             tiles.Add(MetricTile.FromPercent(
-                small || compactFourColumns ? "RAM" : "Arbeitsspeicher",
+                small || format.CompactColumns ? "RAM" : "Arbeitsspeicher",
                 "RAM %",
                 snapshot.MemoryPercent,
                 ramDetail));
@@ -329,10 +308,10 @@ internal static class Cards
         if (showGpu)
         {
             string gpuDetail = string.Empty;
-            if (!dense && snapshot.GpuMemoryUsedBytes is ulong gpuMemory)
+            if (!format.Dense && snapshot.GpuMemoryUsedBytes is ulong gpuMemory)
             {
                 string used = Gigabytes(gpuMemory);
-                gpuDetail = compactFourColumns ? $"{used} GB" : $"{used} GB VRAM";
+                gpuDetail = format.CompactColumns ? $"{used} GB" : $"{used} GB VRAM";
             }
 
             tiles.Add(MetricTile.FromPercent(
@@ -348,7 +327,7 @@ internal static class Cards
         {
             tiles.Add(MetricTile.FromTemperature(
                 snapshot.TemperatureCelsius,
-                small || dense ? null : compactFourColumns ? "Zone" : "Thermalzone"));
+                small || format.Dense ? null : format.CompactColumns ? "Zone" : "Thermalzone"));
         }
 
         // A device without a battery never gets a battery column; the saved
@@ -365,12 +344,12 @@ internal static class Cards
 
             tiles.Add(MetricTile.FromBattery(
                 snapshot.BatteryPercent,
-                small || dense ? null : batteryDetail));
+                small || format.Dense ? null : batteryDetail));
         }
 
         int columnWidth = small
-            ? Math.Max(gaugeHeight, (CardContentWidth - SmallGearWidth) / Math.Max(1, tiles.Count))
-            : Math.Max(gaugeHeight, CardContentWidth / Math.Max(1, tiles.Count));
+            ? Math.Max(format.GaugeHeight, (CardContentWidth - SmallGearWidth) / Math.Max(1, tiles.Count))
+            : Math.Max(format.GaugeHeight, CardContentWidth / Math.Max(1, tiles.Count));
 
         var requests = new GaugeImageRequest[tiles.Count];
         for (int i = 0; i < tiles.Count; i++)
@@ -378,7 +357,7 @@ internal static class Cards
             requests[i] = new GaugeImageRequest(
                 tiles[i].Reading,
                 columnWidth,
-                gaugeHeight,
+                format.GaugeHeight,
                 palette);
         }
 
@@ -390,12 +369,12 @@ internal static class Cards
         for (int i = 0; i < tiles.Count; i++)
         {
             columns.Add(useRings
-                ? GaugeStat(tiles[i], images[i]!, gaugeHeight, valueSize, small)
+                ? GaugeStat(tiles[i], images[i]!, format.GaugeHeight, format.ValueSize, small)
                 : Stat(
                     tiles[i].DisplayValue,
                     tiles[i].Label,
                     tiles[i].Detail,
-                    compactValues));
+                    format.CompactValues));
         }
 
         if (small)
