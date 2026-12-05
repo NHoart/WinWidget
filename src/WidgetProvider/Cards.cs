@@ -5,8 +5,6 @@ using CustomWidgets.WidgetProvider.Services;
 using Microsoft.Windows.Widgets;
 using Microsoft.Windows.Widgets.Providers;
 
-using CustomWidgets.WidgetProvider.Desktop;
-
 namespace CustomWidgets.WidgetProvider;
 
 /// <summary>
@@ -831,7 +829,7 @@ internal static class Cards
             int? reading = Round(value);
             return new MetricTile(
                 SystemMetricLabels.Thermal,
-                SystemMetricLabels.Thermal + " °C",
+                SystemMetricLabels.ThermalWithUnit,
                 FormatReading(reading, "°C"),
                 reading,
                 detail);
