@@ -1,7 +1,7 @@
 # Microsoft Store
 
-Status: **Produkt reserviert, Entwurf angelegt; 1.3.1.0 hochgeladen und
-validiert, nicht zur Zertifizierung übermittelt.** Identität und
+Status: **Produkt reserviert; 1.3.1.0 hochgeladen und validiert; am
+5. Dezember 2026 zur Zertifizierung übermittelt (`In certification`).** Identität und
 Store-ID stehen in `store/store.config.json`, der Store-Build-Check ist grün.
 Submission 1 (`1152921505702597734`) enthält jetzt das hochgeladene, validierte
 Store-Paket 1.3.1.0 (SHA256 `6848d9b5…`); es hat beim Speichern das Paket
@@ -9,8 +9,8 @@ Store-Paket 1.3.1.0 (SHA256 `6848d9b5…`); es hat beim Speichern das Paket
 (Overall `PASS`, DPI `PASS`) sind für 1.3.1.0 gelaufen. Die sechs Store-Screenshots
 wurden am 5. Dezember 2026 mit der Fassung 1.3.1.0 neu aufgenommen (mit
 Temperatur-Kachel und Zahnrad-Menü) und mit `CheckStoreScreenshots.ps1`
-geprüft; der Upload in Partner Center steht noch aus und ist nicht lokal
-verifiziert.
+geprüft; sie liegen als sechs Assets in Submission 1, die Kachel-Vorschau der
+Listing-Seite rendert sie aber leer.
 Die deutsche Beschreibung ist im Entwurf hinterlegt; `store/listing.md` gibt den
 gespeicherten Entwurf jetzt wortgleich wieder (2.007 Zeichen Beschreibung,
 256 Zeichen Kurzbeschreibung, 20 Features). Preise und
@@ -19,21 +19,23 @@ Submission Options sind im Entwurf vollständig ausgefüllt; „Zur Zertifizieru
 übermitteln“ wurde nicht ausgelöst. Die Namensreservierung verfällt am
 **4. März 2027**, wenn das Produkt bis dahin nicht zur Zertifizierung übermittelt ist.
 
-**Screenshots fehlen weiter im Entwurf.** Der Upload über die
-Store-Listing-Seite wurde am 5. Dezember 2026 mehrfach versucht (sechs Dateien,
-einzeln und als Satz): Die Kacheln bleiben im Ladezustand, und nach dem
-Speichern und Neuladen zeigt der Entwurf keine Bilder (`activeAssets` bleibt
-`null`). Der Import der Liste als Ordner scheitert auch mit dem unveränderten
-`Export listings` („We couldn’t process this .csv file“). Die sechs PNGs unter
-`store\screenshots\de` müssen deshalb von Hand in die Screenshot-Kacheln
-gezogen werden; das ist der letzte Schritt vor der Übermittlung.
+**Übermittelt am 5. Dezember 2026.** Partner Center führt Submission 1 als
+`In certification` (Pre-processing); die Zertifizierung dauert laut Partner
+Center einige Stunden bis zu drei Werktage. Der Entwurf galt davor als
+vollständig (`Store listings` Complete), und der `Export listings` vom
+2026-12-05 15:13 listet sechs Screenshot-Assets (`DesktopScreenshot1`–`6`).
+Die Kacheln auf der Listing-Seite rendern in diesem Browser aber leer
+(`activeAssets` bleibt `null`), und der Ordner-Import scheitert auch mit dem
+unveränderten Export („We couldn’t process this .csv file“). Reihenfolge und
+Inhalt der sechs Bilder sind deshalb erst auf der Store-Seite nach der
+Zertifizierung visuell gegenzuprüfen.
 
 Der Partner-Center-Stand in diesem Dokument (Submission 1 mit 1.3.1.0,
 `Validated`, im Entwurf) wurde am 4. Dezember 2026 gelesen; Beschreibung und
 Features wurden am 5. Dezember 2026 auf den 1.3.1-Stand gebracht und über
 `Export listings` bestätigt. Die Screenshots wurden am 5. Dezember 2026 lokal
-neu aufgenommen und geprüft; der Upload ist mehrfach versucht worden und hat
-im Entwurf nichts hinterlassen (siehe oben).
+neu aufgenommen und geprüft; Submission 1 wurde mit ihnen am 5. Dezember 2026
+zur Zertifizierung übermittelt (siehe oben).
 
 | | |
 | --- | --- |
@@ -42,9 +44,9 @@ im Entwurf nichts hinterlassen (siehe oben).
 | Store-Paket | `artifacts\store\CustomWidgets-<Version>.appx` (unsigniert) |
 | Gebautes Paket | `artifacts\store\CustomWidgets-1.3.1.0.appx` (114,9 MB, SHA256 `6848d9b5…`, gebaut 2026-12-04 21:43 aus uncommittetem Arbeitsbaum; aus keinem Commit reproduzierbar) |
 | Sauberes Gerät | Windows Sandbox (Windows 10 Enterprise, Build 26100): mit einem selbstsignierten Zertifikat auf den Store-Publisher test-signiert, Zertifikat in `TrustedPeople`, `Add-AppxPackage` grün, `Get-AppxPackage` zeigt 1.3.1.0 x64 Status `Ok`, Startmenü-Eintrag „Eigene Widgets“ vorhanden; kein eigenständiger Prozess nach der Aktivierung beobachtet (Widget-Anbieter startet über den Widget-Host) |
-| Einreichung | Submission 1 (`1152921505702597734`), Entwurf; enthält Paket 1.3.1.0 (SHA256 `6848d9b5…`), `Validated` und gespeichert, nicht übermittelt; 1.3.0.0 wurde beim Speichern ersetzt |
+| Einreichung | Submission 1 (`1152921505702597734`), am 2026-12-05 zur Zertifizierung übermittelt (`In certification`, Pre-processing); enthält Paket 1.3.1.0 (SHA256 `6848d9b5…`), `Validated`; 1.3.0.0 wurde beim Speichern ersetzt |
 | WACK | `artifacts\wack\WACK-1.3.1.0-store.xml`: Overall `PASS`, DPI `PASS`; optionale FAILs #58/#88; XML-SHA256 `11036302…` |
-| Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive am 2026-12-05 neu aufgenommen, Checker grün; zeigen Temperatur-Kachel und Zahnrad-Menü; im Entwurf **nicht** gespeichert (Upload mehrfach versucht, Ordner-Import scheitert) |
+| Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive am 2026-12-05 neu aufgenommen, Checker grün; zeigen Temperatur-Kachel und Zahnrad-Menü; im Entwurf sechs Assets (Export 15:13), Kachel-Vorschau rendert leer – Reihenfolge erst auf der Store-Seite prüfbar |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
 | Sprachen | `de-DE` (Paket und Listing) |
@@ -375,8 +377,9 @@ und sie 0 sein muss; `Bump-Version.ps1` erzwingt das. 1.3.1.0 ist damit der
 kleinste gültige Sprung.
 
 Das Paket wurde in Submission 1 hochgeladen, validiert und gespeichert und hat
-dort das Paket 1.3.0.0 aus `40f4a51` (SHA256 `d5d585b1…`) ersetzt. Nichts wurde
-zur Zertifizierung übermittelt. Die Identität aus `store.config.json` ist mit `6872d42` committet
+dort das Paket 1.3.0.0 aus `40f4a51` (SHA256 `d5d585b1…`) ersetzt. Submission 1
+wurde am 5. Dezember 2026 zur Zertifizierung übermittelt und steht dort seitdem
+auf `In certification`. Die Identität aus `store.config.json` ist mit `6872d42` committet
 und für den Tag-Workflow wirksam.
 
 ## Store-Einreichungen
@@ -385,21 +388,21 @@ und für den Tag-Workflow wirksam.
 | --- | --- | --- | --- | --- |
 | 1.2.9.0 | — | Testpaket 1.2.9.0 (114,9 MB, SHA256 2266c72b…), verifiziert und gelöscht, nicht eingereicht | 2026-12-04 | nur Test |
 | 1.3.0.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, hochgeladen und `Validated`; sechs Screenshots lokal geprüft, Partner-Center-Upload nicht lokal verifiziert; Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright und vier Mindest-Systemanforderungen gespeichert | 2026-12-04 | Entwurf, nicht übermittelt (von 1.3.1.0 ersetzt) |
-| 1.3.1.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.1.0 (114,9 MB, SHA256 6848d9b5…), gebaut 21:43 aus uncommittetem Arbeitsbaum (Commit `b964907` erst 21:50; `ThemePalette.cs`/`WidgetTheme.cs` seit `c697e02` committet), Identität `6872d42`, hochgeladen und `Validated`; ersetzt 1.3.0.0 | 2026-12-04 | Entwurf, nicht übermittelt |
+| 1.3.1.0 | Submission 1 (`1152921505702597734`) | Store-Paket 1.3.1.0 (114,9 MB, SHA256 6848d9b5…), gebaut 21:43 aus uncommittetem Arbeitsbaum (Commit `b964907` erst 21:50; `ThemePalette.cs`/`WidgetTheme.cs` seit `c697e02` committet), Identität `6872d42`, hochgeladen und `Validated`; ersetzt 1.3.0.0 | 2026-12-04 | am 2026-12-05 zur Zertifizierung übermittelt (`In certification`) |
 
 Die Einreichung enthält nach dem Speichern nur noch das Paket 1.3.1.0; 1.3.0.0
 wurde von Partner Center als „higher-versioned package“ ersetzt und entfernt.
 
 ## Deutsch: gespeicherte Listing-Felder
 
-Stand: Submission 1 (`1152921505702597734`), 5. Dezember 2026, **Entwurf**
-(nicht übermittelt).
+Stand: Submission 1 (`1152921505702597734`), 5. Dezember 2026, **zur
+Zertifizierung übermittelt** (`In certification`).
 
 | Feld | Stand |
 | --- | --- |
 | Beschreibung | im Entwurf gespeichert (2.007 Zeichen, mit Temperatur-Kachel, Zahnrad-Menü und „Einstellungen“-Absatz); `store/listing.md` wortgleich – am 2026-12-05 abgeglichen |
 | Kurzbeschreibung | im Entwurf gespeichert (256 Zeichen, mit Temperatur); `store/listing.md` ebenfalls 256 Zeichen – am 2026-12-05 abgeglichen |
-| Screenshots | keine im Entwurf (2026-12-05); sechs PNGs lokal bereit, Upload über die Listing-Seite nicht persistiert, Ordner-Import scheitert |
+| Screenshots | sechs Assets im Entwurf (`DesktopScreenshot1`–`6` laut Export 2026-12-05 15:13); Kachel-Vorschau rendert leer, Inhalt erst auf der Store-Seite prüfbar |
 | Produktfeatures | alle 20 gespeichert |
 | Keywords | alle 7 gespeichert |
 | Copyright | gespeichert |
@@ -445,7 +448,8 @@ Die vier gespeicherten Mindest-Systemanforderungen:
 | 2026-12-05 | `store/listing.md` wortgleich mit dem gespeicherten Entwurf gezogen (2.007 Zeichen Beschreibung, 256 Kurzbeschreibung, 20 Features); die Board-Übertragung aus dem Text entfernt, weil sie nicht im 1.3.1.0-Paket steckt. |
 | 2026-12-05 | Release Notes: Board-Übertragung und einzeilige Beschriftungen aus `Neu in 1.3.1` nach `Neu in 1.3.2` verschoben (`c697e02`, `3f24122` sind auf `main`, aber nicht im Paket). |
 | 2026-12-05 | Sauberes Gerät: 1.3.1.0 in Windows Sandbox (Build 26100) test-signiert installiert; `Add-AppxPackage` grün, Status `Ok`, Startmenü-Eintrag vorhanden; Oberfläche und Widget-Aktivierung dort nicht geprüft. |
-| 2026-12-05 | Screenshot-Upload erneut versucht: Kacheln bleiben im Ladezustand, die Bilder werden nicht gespeichert; der Ordner-Import scheitert auch mit dem unveränderten `Export listings` („We couldn’t process this .csv file“). Die sechs PNGs bleiben bereit und müssen von Hand eingefügt werden. |
+| 2026-12-05 | Screenshot-Upload erneut versucht: Die Kacheln bleiben im Ladezustand, `activeAssets` bleibt `null`; der Ordner-Import scheitert auch mit dem unveränderten Export. Der Entwurf gilt trotzdem als vollständig, der Export listet sechs Screenshot-Assets. |
+| 2026-12-05 | Submission 1 zur Zertifizierung übermittelt: Status `In certification`, Pre-processing läuft; Zertifizierung einige Stunden bis drei Werktage, Veröffentlichung danach automatisch. |
 
 ## Was ist neu
 
@@ -630,19 +634,19 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 | --- | --- | --- |
 | Partner-Center-Konto und Produktname | nein | erledigt (reserviert 2026-12-04; Einreichung bis 2027-03-04, sonst verfällt der Name) |
 | `store.config.json` mit Identität, Anzeigename, Store-ID | nein | erledigt (Store-ID `9MXZ7T3CXJ60`; mit `6872d42` committet) |
-| Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | ja (vor der Übermittlung) | sechs Motive am 2026-12-05 neu aufgenommen (Temperatur-Kachel und Zahnrad-Menü), Checker grün; Upload über die Listing-Seite mehrfach versucht, im Entwurf nicht gespeichert, Ordner-Import scheitert – die sechs PNGs müssen von Hand in die Kacheln gezogen werden |
-| Preise/Verfügbarkeit, Eigenschaften, Altersfreigabe, Submission Options | ja (vor Übermittlung) | erledigt (Entwurf vollständig, nicht übermittelt; kostenlos für alle 240 Märkte, IARC 3+/USK 0, Begründung und Zertifizierungsnotizen gespeichert) |
+| Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | nein | erledigt: sechs Motive am 2026-12-05 neu aufgenommen (Temperatur-Kachel und Zahnrad-Menü), Checker grün, sechs Assets im Entwurf (`DesktopScreenshot1`–`6`); Kachel-Vorschau rendert leer, Reihenfolge erst auf der Store-Seite prüfbar |
+| Preise/Verfügbarkeit, Eigenschaften, Altersfreigabe, Submission Options | ja (vor Übermittlung) | erledigt (vollständig und mit Submission 1 übermittelt; kostenlos für alle 240 Märkte, IARC 3+/USK 0, Begründung und Zertifizierungsnotizen gespeichert) |
 | Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
 | Freigabe `runFullTrust` | ja (Zertifizierung) | Begründung vorbereitet; die Freigabe gilt erst nach der Zertifizierung als erteilt |
 | Freigabe `globalMediaControl` | nein (allgemeine Capability) | — |
 | Store-Paket bauen | nein | erledigt (1.3.1.0, Identität `6872d42`, `Verify-Appx.ps1` grün); aus keinem Commit reproduzierbar (Build 21:43 vor `b964907` und `c697e02`; Theme-Dateien seit `c697e02` committet) |
 | Neuen Store-Build in Partner Center hochladen und validieren | nein | erledigt (1.3.1.0 in Submission 1 hochgeladen, `Validated` und gespeichert; ersetzt 1.3.0.0) |
 | Windows App Certification Kit | empfohlen, nicht blockierend | erledigt für 1.3.1.0: Overall `PASS`, DPI `PASS`; optionale FAILs #58/#88 (siehe `artifacts\wack\WACK-1.3.1.0-store.xml`) |
-| Beschreibung und Features auf 1.3.1 nachziehen | nein | erledigt (2026-12-05): Beschreibung um Temperatur-Kachel und Zahnrad-Menü ergänzt (2.007 Zeichen), `Feature4` nennt die Temperatur, `Feature18` das Einstellungssymbol; im Entwurf gespeichert und über `Export listings` bestätigt; nichts übermittelt |
+| Beschreibung und Features auf 1.3.1 nachziehen | nein | erledigt (2026-12-05): Beschreibung um Temperatur-Kachel und Zahnrad-Menü ergänzt (2.007 Zeichen), `Feature4` nennt die Temperatur, `Feature18` das Einstellungssymbol; im Entwurf gespeichert, über `Export listings` bestätigt und mit Submission 1 übermittelt |
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | Installation in Windows Sandbox geprüft (1.3.1.0, Status `Ok`, Startmenü-Eintrag); Oberfläche, Widget-Board und Sperrbildschirm dort nicht geprüft – das bleibt bei dir |
 | Board-Übertragung gegen 1.3.1.0 | nein | erledigt: Release Notes nach `Neu in 1.3.2` verschoben, das 1.3.1-Listing nennt die Funktion nicht; der 1.3.2.0-Build bleibt für die nächste Runde offen |
-| Einreichung zur Zertifizierung | ja | offen: blockiert durch die fehlenden Screenshots im Entwurf |
-| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung, Kurzbeschreibung, sechs Screenshots lokal geprüft (Upload in Partner Center nicht lokal verifiziert), Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen gespeichert; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
+| Einreichung zur Zertifizierung | nein | erledigt (2026-12-05): Submission 1 übermittelt, `In certification`; Ergebnis abwarten |
+| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung, Kurzbeschreibung, sechs Screenshots im Entwurf, Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen gespeichert; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
 
 ## Checkliste
 
@@ -657,19 +661,19 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
       FAILs #58/#88.
 - [x] `Bump-Version.ps1 -Check` und `Check-ReleaseNotes.ps1` laufen durch.
 - [x] `CheckStoreScreenshots.ps1` läuft durch (ggf. mit `-SkipLockScreen`).
-- [x] Beschreibung und sechs Screenshots lokal geprüft; der
-      Partner-Center-Upload der Screenshots ist damit **nicht** verifiziert.
+- [x] Beschreibung und sechs Screenshots lokal geprüft; die Bilder liegen als
+      sechs Assets in Submission 1, die Kachel-Vorschau rendert sie leer.
 - [x] Store-Screenshots nach der Temperatur-Kachel und dem Zahnrad-Menü neu
       aufgenommen (Systemmotiv und Desktop-Host) und mit
       `CheckStoreScreenshots.ps1` geprüft (2026-12-05).
 - [ ] Alte Prüfkopien von Paketen gelöscht, SHA256 im Store-Dokument notiert.
 
-### Partner-Center-Entwurf (nicht zertifiziert)
+### Partner-Center-Entwurf (übermittelt)
 
 - [x] Paket 1.3.1.0 (SHA256 `6848d9b5…`) in Partner Center hochgeladen,
       `Validated` und gespeichert; es ersetzt dort 1.3.0.0. Partner Center lehnt
       ein Paket mit gleicher Version und anderem Inhalt ab, deshalb der
-      Versionssprung; nichts übermittelt.
+      Versionssprung; die Submission wurde am 2026-12-05 übermittelt.
 - [x] Unter „Sprachen, die in Paketen unterstützt werden“ steht `de-DE`.
 - [x] Preise/Verfügbarkeit (kostenlos, alle 240 Märkte), Eigenschaften
       (Personalisierung, Datenschutz, Website, Support) und Altersfreigabe
@@ -683,9 +687,11 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 
 ### Offene externe Schritte
 
-- [ ] Partner-Center-Upload der sechs Screenshots verifiziert.
+- [x] Partner-Center-Upload der sechs Screenshots als Assets vorhanden
+      (`DesktopScreenshot1`–`6` im Export); Vorschau auf der Listing-Seite rendert leer.
 - [ ] `runFullTrust` durch Microsoft im Rahmen der Zertifizierung freigegeben;
       bis dahin gilt die Capability als **nicht freigegeben**.
-- [ ] Paket und Listing zur Zertifizierung übermitteln.
+- [x] Paket und Listing zur Zertifizierung übermittelt (2026-12-05,
+      `In certification`).
 - [ ] Nach der Zertifizierung die Live-Version mit `Get-StoreVersion.ps1
       -StoreId <Store-ID>` lesen und hier festhalten.

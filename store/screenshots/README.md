@@ -12,8 +12,10 @@ verlangt standardmäßig alle sechs Motive.
 
 Die sechs Aufnahmen wurden am 5. Dezember 2026 mit der Sideloading-Fassung
 1.3.1.0 neu aufgenommen und mit `CheckStoreScreenshots.ps1` geprüft. Sie zeigen
-die Temperatur-Kachel und das Zahnrad-Menü; der Upload in Partner Center steht
-noch aus und ist nicht lokal verifiziert.
+die Temperatur-Kachel und das Zahnrad-Menü und liegen als sechs Assets in
+Submission 1, die am 5. Dezember 2026 zur Zertifizierung übermittelt wurde.
+Die Kachel-Vorschau der Listing-Seite rendert die Bilder leer; Reihenfolge und
+Inhalt deshalb nach der Zertifizierung auf der Store-Seite gegenprüfen.
 
 Die Bilder aus `Assets\*Screenshot*.png` (Widget-Picker, 300 × 304) sind zu
 klein für das Store-Listing und zählen nicht.
