@@ -6,7 +6,7 @@ zur Zertifizierung übermittelt (`In certification`).** Identität und Store-ID
 stehen in `store/store.config.json`, der Store-Build-Check ist grün.
 
 Submission 1 (`1152921505702597734`) enthält das validierte Store-Paket
-1.3.1.0 (SHA256 `6848d9b5…`, 114,9 MB); es hat beim Speichern 1.3.0.0 aus
+1.3.1.0 (siehe [Paketstand](#paketstand)); es hat beim Speichern 1.3.0.0 aus
 `40f4a51` (SHA256 `d5d585b1…`) ersetzt. Am 5. Dezember 2026 wurde die
 Zertifizierung abgebrochen, um die sechs Store-Screenshots zu ersetzen. Alle
 sechs Felder `DesktopScreenshot1`–`6` tragen jetzt die lokalen Dateien
@@ -15,13 +15,10 @@ sechs Felder `DesktopScreenshot1`–`6` tragen jetzt die lokalen Dateien
 Submission 1 erneut übermittelt und steht wieder auf `In certification`.
 Paket, Listing-Texte und Submission-Optionen blieben unverändert.
 
-Das am 5. Dezember 2026 neu gebaute Paket mit der Sichtbarkeits-Korrektur
-(`artifacts\store\CustomWidgets-1.3.1.0.appx`, 115 MB, SHA256 `ca80fd83…`,
-`Verify-Appx.ps1` grün) ist **nicht** in Submission 1. Für eine spätere
-Einreichung ist ein Versions-Bump auf 1.3.2.0 und ein neuer Build nötig; das
-vorhandene `ca80fd83…`-Artefakt trägt 1.3.1.0. `Verify-Appx.ps1`
-und WACK liefen für beide 1.3.1.0-Builds; Belege, Zeiten und die zwei
-optionalen FAILs #58/#88: WACK-Zeile in der Tabelle.
+Welches Paket eingereicht ist, welches lokal liegt und was eine spätere
+Einreichung braucht, steht im [Paketstand](#paketstand). `Verify-Appx.ps1` und
+WACK liefen für beide 1.3.1.0-Builds; Belege, Zeiten und die zwei optionalen
+FAILs #58/#88: WACK-Zeile in der Tabelle.
 
 Die deutsche Beschreibung liegt in Submission 1; `store/listing.md` gibt den
 gespeicherten Text wortgleich wieder (2.007 Zeichen Beschreibung, 256 Zeichen
@@ -37,10 +34,10 @@ die übrigen Abschnitte liefern Details und Historie.
 | Paketversion | 1.3.1.0 |
 | Store-ID | `9MXZ7T3CXJ60` |
 | Store-Paket | `artifacts\store\CustomWidgets-<Version>.appx` (unsigniert) |
-| Gebautes Paket | `artifacts\store\CustomWidgets-1.3.1.0.appx` enthält den Neubau vom 2026-12-05: 115 MB, SHA256 `ca80fd83…`, `Verify-Appx.ps1` grün, mit der Korrektur (kein Einblenden mehr beim App-Wechsel über die Taskleiste), aus keinem Commit reproduzierbar. Das in Submission 1 liegende Paket 1.3.1.0 (114,9 MB, SHA256 `6848d9b5…`, gebaut 2026-12-04 21:43 aus uncommittetem Arbeitsbaum, ohne die Sichtbarkeits-Korrektur) wurde beim Neubau lokal durch die gleichnamige Datei ersetzt und liegt nicht mehr vor; für 1.3.2.0 sind Versions-Bump und Neubau nötig |
+| Gebautes Paket | siehe [Paketstand](#paketstand) |
 | Sauberes Gerät | Windows Sandbox (Build 26100), 2026-12-05: Laufzeit des Desktop-Hosts nachgewiesen – test-signiertes 1.3.1.0 installiert (Status `Ok`), Anbieter startet über den Startmenü-Eintrag als Prozess, schreibt `provider.log` und rendert beide Karten (Belege in `store\cleanvm\`); der frühere stille Nichtstart war Smart App Control (`0x800711C7`), nicht die App |
-| Einreichung | Submission 1 (`1152921505702597734`), am 2026-12-05 nach der Screenshot-Korrektur erneut zur Zertifizierung übermittelt (`In certification`, Pre-processing); enthält Paket 1.3.1.0 (SHA256 `6848d9b5…`), `Validated`; 1.3.0.0 wurde beim Speichern ersetzt. Das neu gebaute Paket mit dem Fix (`ca80fd83…`) ist nicht in Submission 1; für 1.3.2.0 sind Versions-Bump und Neubau nötig |
-| WACK | `artifacts\wack\WACK-1.3.1.0-store.xml` (21:43-Build, `6848d9b5…`, erzeugt 2026-12-04 21:45:35, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58 (Richtigkeit allgemeiner Metadaten) / #88 (Blockierte ausführbare Dateien), XML-SHA256 `110363021f29b7ba9ca3e4bff2aef788c265241bd9f1debb68cf5c9cc3007f53`, Report-ID `3a6f57f57c0e5326399346e72e19fee8` · `artifacts\wack\WACK-1.3.1.0-store-ca80fd83.xml` (Submission-Kandidat `ca80fd83…`, erzeugt 2026-12-05 19:36:58, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58/#88, XML-SHA256 `6f802e2bb3c93f552288f77de828eb76fc444105eb6a374a17414671cf1e6768`, Report-ID `a3af84e81c20db3ec50e3821056e5300` · beide `VALIDATION_TYPE=CommandLine` |
+| Einreichung | Submission 1 (`1152921505702597734`), am 2026-12-05 nach der Screenshot-Korrektur erneut zur Zertifizierung übermittelt (`In certification`, Pre-processing); Paket: siehe [Paketstand](#paketstand); 1.3.0.0 wurde beim Speichern ersetzt |
+| WACK | `artifacts\wack\WACK-1.3.1.0-store.xml` (21:43-Build, `6848d9b5…`, erzeugt 2026-12-04 21:45:35, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58 (Richtigkeit allgemeiner Metadaten) / #88 (Blockierte ausführbare Dateien), XML-SHA256 `110363021f29b7ba9ca3e4bff2aef788c265241bd9f1debb68cf5c9cc3007f53`, Report-ID `3a6f57f57c0e5326399346e72e19fee8` · `artifacts\wack\WACK-1.3.1.0-store-ca80fd83.xml` (lokaler Build `ca80fd83…`, erzeugt 2026-12-05 19:36:58, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58/#88, XML-SHA256 `6f802e2bb3c93f552288f77de828eb76fc444105eb6a374a17414671cf1e6768`, Report-ID `a3af84e81c20db3ec50e3821056e5300` · beide `VALIDATION_TYPE=CommandLine` |
 | Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive am 2026-12-05 neu aufgenommen, Checker grün; zeigen die Temperatur-Kachel mit `TEMP` und das Zahnrad-Menü; am 2026-12-05 in Submission 1 ersetzt und byteweise geprüft (sechs neue IDs der Export-URLs, SHA256 gleich lokal). Die App beschriftet die Kachel seit dem Label-Commit `ACPI °C`; die vier Aufnahmen mit sichtbarer System-Karte sind deshalb vor der nächsten Submission neu aufzunehmen ([Screenshot-README](screenshots/README.md)): [Upload-Beleg](cleanvm/2026-12-05-upload.md) |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
@@ -50,6 +47,19 @@ die übrigen Abschnitte liefern Details und Historie.
 | Startmenü | Eintrag vorhanden (kein `AppListEntry="none"`) |
 | Workflow | [`.github/workflows/windows-store.yml`](../.github/workflows/windows-store.yml) |
 | Release Notes | [`.github/windows-release-notes.md`](../.github/windows-release-notes.md) |
+
+## Paketstand
+
+Diese Tabelle ist die einzige Stelle, die den Paketstand zusammenfasst: welches
+Paket in Submission 1 liegt und welches lokal vorhanden ist. Die übrigen
+Abschnitte verweisen hierher; Belege und Historieneinträge bleiben vollständig.
+
+| Feld | Stand |
+| --- | --- |
+| In Submission 1 (`1152921505702597734`) | 1.3.1.0, SHA256 `6848d9b5…`, 114,9 MB (120.532.931 Bytes), gebaut 2026-12-04 21:43 aus uncommittetem Arbeitsbaum, ohne Sichtbarkeits-Korrektur; `Validated`; aus keinem Commit reproduzierbar |
+| Lokal | `artifacts\store\CustomWidgets-1.3.1.0.appx`: 1.3.1.0, SHA256 `ca80fd83…`, 115 MB (120.548.993 Bytes), Datei-Mtime 2026-12-05 19:23:08, mit der Sichtbarkeits-Korrektur (kein Einblenden mehr beim App-Wechsel über die Taskleiste), `Verify-Appx.ps1` grün, WACK Overall `PASS`; der Neubau hat die eingereichte Datei ersetzt (sie liegt lokal nicht mehr vor); **nicht** in Submission 1; aus keinem Commit reproduzierbar |
+| Nächste Einreichung | Das lokale Artefakt trägt 1.3.1.0; für 1.3.2.0 sind ein Versions-Bump und ein Neubau nötig |
+| Belege | WACK-Befunde, Zeiten und Report-IDs: WACK-Zeile in der Tabelle oben; eingereichtes Paket: [Store-Einreichungen](#store-einreichungen); lokale Datei: [Status-Beleg](cleanvm/2026-12-05-status-check.txt) |
 
 ## Architektur: x64-only in 1.3.x
 
@@ -350,20 +360,21 @@ Die Store-Fassung lässt sich ohne lokale Testsigatur nicht installieren, weil
 sie unsigniert ist. Geprüft sind Manifest, Identität, Sprachen und das Fehlen
 von Updater und Banner; die Oberfläche entspricht der Sideload-Fassung.
 
-Der in Submission 1 liegende Store-Build 1.3.1.0 wurde am 4. Dezember 2026 um
-21:43 aus einem uncommitteten Arbeitsbaum und der Identität aus `6872d42`
-gebaut und mit `Verify-Appx.ps1` ohne `-TestIdentity` geprüft: 114,9 MB
-(120.532.931 Bytes),
+Der eingereichte Store-Build 1.3.1.0 (siehe [Paketstand](#paketstand)) wurde
+am 4. Dezember 2026 um 21:43 aus einem uncommitteten Arbeitsbaum und der
+Identität aus `6872d42` gebaut und mit `Verify-Appx.ps1` ohne `-TestIdentity`
+geprüft: 114,9 MB (120.532.931 Bytes),
 SHA256 `6848d9b5546655950e6bdc7dc64d3ea2e512f4a616b0af99393e6e2c6ab157b2`,
 Identität `NhoartApps.EigeneWidgets`, Signatur `NotSigned`. WACK lief für den
-21:43-Build und nach dem Neubau erneut für den Submission-Kandidaten
+21:43-Build und nach dem Neubau erneut für den lokalen Build
 (`ca80fd83…`); Werte, Belege, Zeiten und Report-IDs: WACK-Zeile in der
 Tabelle. Die WACK-Reports nennen die Paket-SHA nicht; die Zuordnung folgt über
 Version 1.3.1.0 und die Report-Zeit (21:45:35 bzw. 19:36:58). Die einzige noch
-vorhandene 1.3.1.0-Store-Paketdatei (`artifacts\store\CustomWidgets-1.3.1.0.appx`,
-Mtime 2026-12-05 19:23:08, SHA256 `ca80fd83…` laut
-[Status-Beleg](cleanvm/2026-12-05-status-check.txt)) ist der
-`ca80fd83…`-Build; die Reports nennen die Paketidentität
+vorhandene 1.3.1.0-Store-Paketdatei (siehe [Paketstand](#paketstand)) ist der
+`ca80fd83…`-Build: `artifacts\store\CustomWidgets-1.3.1.0.appx`, Mtime
+2026-12-05 19:23:08, SHA256 `ca80fd83…` laut
+[Status-Beleg](cleanvm/2026-12-05-status-check.txt); die Reports nennen die
+Paketidentität
 `NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p`; `artifacts\` ist
 gitignoriert. Der Lauf ist mit `appcert.exe reset` und
 `appcert.exe test -appxpackagepath <Paket> -reportoutputpath <Report>` in einer
@@ -376,9 +387,7 @@ weiterer Anlauf am 2026-12-05 um 19:43 brach mit Exit `-1` ab und
 Report existierte bereits, ein hängender Prozess war nicht mehr sichtbar). Für
 einen neuen Lauf einen eigenen Reportpfad verwenden. WACK ist eine statische
 Zertifizierungsprüfung, kein Installations- oder Laufzeittest; den Laufzeittest
-deckt der separate Nachweis auf einem sauberen Gerät ab. Das eingereichte Paket
-liegt lokal nicht mehr vor (der Neubau hat die gleichnamige Datei ersetzt);
-`artifacts\` ist gitignoriert und nicht im Repository. Der Commit `b964907`
+deckt der separate Nachweis auf einem sauberen Gerät ab. Der Commit `b964907`
 entstand erst um 21:50, also nach dem Build; `ThemePalette.cs` und
 `WidgetTheme.cs` sind inzwischen mit `c697e02` committet, der Build bleibt aber
 vor beiden Commits. Das Paket ist damit aus keinem Commit reproduzierbar.
@@ -751,7 +760,7 @@ die Tabellen hier und die Checkliste verweisen dorthin. Der Laufzeitnachweis ste
 | Preise/Verfügbarkeit, Eigenschaften, Altersfreigabe, Submission Options | nein | erledigt (vollständig und mit Submission 1 übermittelt; kostenlos für alle 240 Märkte, IARC 3+/USK 0, Begründung und Zertifizierungsnotizen gespeichert) |
 | Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
 | Freigabe `globalMediaControl` | nein (allgemeine Capability) | erledigt: keine Freigabe nötig (siehe [`README.md`](../README.md)) |
-| Store-Paket bauen | nein | erledigt (1.3.1.0, Identität `6872d42`, `Verify-Appx.ps1` grün); aus keinem Commit reproduzierbar (Build 21:43 vor `b964907` und `c697e02`; Theme-Dateien seit `c697e02` committet). Am 2026-12-05 mit der Sichtbarkeits-Korrektur neu gebaut (SHA256 `ca80fd83…`) |
+| Store-Paket bauen | nein | erledigt (siehe [Paketstand](#paketstand)); Belege: WACK-Zeile in der Tabelle, [Geprüfte Pakete](#geprüfte-pakete) |
 | Neuen Store-Build in Partner Center hochladen und validieren | nein | erledigt (1.3.1.0 in Submission 1 hochgeladen, `Validated` und gespeichert; ersetzt 1.3.0.0) |
 | Windows App Certification Kit | empfohlen, nicht blockierend | erledigt für beide 1.3.1.0-Builds; Werte, Belege, Zeiten und Report-IDs: WACK-Zeile in der Tabelle |
 | Beschreibung und Features auf 1.3.1 nachziehen | nein | erledigt (2026-12-05): Beschreibung um Temperatur-Kachel und Zahnrad-Menü ergänzt (2.007 Zeichen), `Feature4` nennt die Temperatur, `Feature18` das Einstellungssymbol; in Submission 1 gespeichert, über `Export listings` bestätigt und mit Submission 1 übermittelt |
@@ -791,9 +800,10 @@ Status der fünf Punkte: [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punk
 
 ### Partner-Center-Submission (übermittelt)
 
-- [x] Paket 1.3.1.0 (SHA256 `6848d9b5…`) in Partner Center hochgeladen,
-      `Validated` und gespeichert; es ersetzt dort 1.3.0.0. Partner Center lehnt
-      ein Paket mit gleicher Version und anderem Inhalt ab, deshalb der
+- [x] Paket 1.3.1.0 (SHA256 `6848d9b5…`; siehe [Paketstand](#paketstand)) in
+      Partner Center hochgeladen, `Validated` und gespeichert; es ersetzt dort
+      1.3.0.0. Partner Center lehnt ein Paket mit gleicher Version und anderem
+      Inhalt ab, deshalb der
       Versionssprung; die Submission wurde am 2026-12-05 nach der
       Screenshot-Korrektur erneut übermittelt.
 - [x] Unter „Sprachen, die in Paketen unterstützt werden“ steht `de-DE`.
