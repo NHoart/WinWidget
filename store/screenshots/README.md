@@ -22,14 +22,14 @@ beschreibt den Stand **vor** der Korrektur und ist historisch.
 Die Tachoringe sind in allen vier Aufnahmen mit sichtbarer System-Karte
 (`de-01`, `de-03`, `de-05`, `de-06`) zu sehen: Jede Kennzahl steht in einem
 Ring mit dem Wert als Text darin; die Bogenlänge zeigt den Wert an (bei 0 %
-null). In `de-01-board.png` zum Beispiel CPU 4 %, RAM 46 %, GPU 0 % und
-ACPI 17 °C. Die abgelegten PNGs zeigen in der System-Karte noch `TEMP`: Sie
-stammen von der Aufnahme am 5. Dezember 2026, die Beschriftung `ACPI °C` kam
-erst mit dem Commit der Temperatur-Quelle danach. Vor der nächsten Submission
-die vier Aufnahmen mit sichtbarer System-Karte (`de-01`, `de-03`, `de-05`,
-`de-06`) neu aufnehmen und mit `CheckStoreScreenshots.ps1` prüfen. Für die
-Ringdarstellung
-sind diese vier Bilder damit nicht neu aufzunehmen. `de-02` zeigt nur „Jetzt
+null). Für die Ringdarstellung sind diese vier Bilder damit nicht neu
+aufzunehmen. Die abgelegten PNGs zeigen in der System-Karte allerdings noch
+`TEMP` (in `de-01-board.png` zum Beispiel CPU 4 %, RAM 46 %, GPU 0 % und
+`TEMP 17 °C`): Sie stammen von der Aufnahme am 5. Dezember 2026, die App
+beschriftet seit dem Commit der Temperatur-Quelle `ACPI °C`. Submission 1
+trägt deshalb noch `TEMP`; vor der nächsten Submission die vier Aufnahmen mit
+sichtbarer System-Karte (`de-01`, `de-03`, `de-05`, `de-06`) neu aufnehmen
+und mit `CheckStoreScreenshots.ps1` prüfen. `de-02` zeigt nur „Jetzt
 läuft“; `de-04` zeigt die Sperrbildschirm-Einstellungen mit „Jetzt läuft“.
 Beide zeigen die System-Karte nicht und bleiben von der Ringänderung
 unberührt. Soll das Listing die System-Ringe auf dem Sperrbildschirm zeigen,
