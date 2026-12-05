@@ -11,12 +11,12 @@ wurden am 5. Dezember 2026 mit der Fassung 1.3.1.0 neu aufgenommen (mit
 Temperatur-Kachel und Zahnrad-Menü) und mit `CheckStoreScreenshots.ps1`
 geprüft; sie liegen als sechs Assets in Submission 1, die Kachel-Vorschau der
 Listing-Seite rendert sie aber leer.
-Die deutsche Beschreibung ist im Entwurf hinterlegt; `store/listing.md` gibt den
-gespeicherten Entwurf jetzt wortgleich wieder (2.007 Zeichen Beschreibung,
+Die deutsche Beschreibung liegt in Submission 1; `store/listing.md` gibt den
+gespeicherten Text wortgleich wieder (2.007 Zeichen Beschreibung,
 256 Zeichen Kurzbeschreibung, 20 Features). Preise und
 Verfügbarkeit, Eigenschaften, Altersfreigabe und
-Submission Options sind im Entwurf vollständig ausgefüllt; „Zur Zertifizierung
-übermitteln“ wurde nicht ausgelöst. Die Namensreservierung verfällt am
+Submission Options sind in Submission 1 vollständig ausgefüllt; „Zur
+Zertifizierung übermitteln“ wurde am 5. Dezember 2026 ausgelöst. Die Namensreservierung verfällt am
 **4. März 2027**, wenn das Produkt bis dahin nicht zur Zertifizierung übermittelt ist.
 
 **Übermittelt am 5. Dezember 2026.** Partner Center führt Submission 1 als
