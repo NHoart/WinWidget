@@ -61,7 +61,7 @@ Abschnitte verweisen hierher; Belege und Historieneinträge bleiben vollständig
 | In Submission 1 (`1152921505702597734`) | 1.3.1.0, SHA256 `6848d9b5…`, 114,9 MB (120.532.931 Bytes), gebaut 2026-12-04 21:43 aus uncommittetem Arbeitsbaum, ohne Sichtbarkeits-Korrektur; `Validated`; aus keinem Commit reproduzierbar |
 | Lokal | `artifacts\store\CustomWidgets-1.3.1.0.appx`: 1.3.1.0, SHA256 `ca80fd83…`, 115 MB (120.548.993 Bytes), Datei-Mtime 2026-12-05 19:23:08, mit der Sichtbarkeits-Korrektur (kein Einblenden mehr beim App-Wechsel über die Taskleiste), `Verify-Appx.ps1` grün, WACK Overall `PASS`; der Neubau hat die eingereichte Datei ersetzt (sie liegt lokal nicht mehr vor); **nicht** in Submission 1; aus keinem Commit reproduzierbar |
 | Nächste Einreichung | Das lokale Artefakt trägt 1.3.1.0; für 1.3.2.0 sind ein Versions-Bump und ein Neubau nötig |
-| Belege | WACK-Befunde, Zeiten und Report-IDs: WACK-Zeile in der Tabelle oben; eingereichtes Paket: [Store-Einreichungen](#store-einreichungen); lokale Datei: [Status-Beleg](cleanvm/2026-12-05-status-check.txt) |
+| Belege | WACK-Befunde, Zeiten und Report-IDs: WACK-Zeile in der Tabelle oben; eingereichtes Paket: [Store-Einreichungen](#store-einreichungen); lokale Datei: [Status-Beleg](cleanvm/2026-12-05-status-check.txt); Reproduzierbarkeit/Commits: [Geprüfte Pakete](#geprüfte-pakete) |
 
 ## Architektur: x64-only in 1.3.x
 
@@ -356,7 +356,7 @@ Nur zum Testen der Verpackung gibt es `-AllowPlaceholderIdentity` (oder
 Prüfkopien sind temporär und werden nach der Prüfung gelöscht; sie werden nicht
 als Einreichung dokumentiert. Für das Store-Paket werden Dateiname, SHA256,
 Workflow-Lauf, Commit und Datum bei der Einreichung in der Tabelle unten
-festgehalten; die Quellen sind dann das Workflow-Artefakt (30 Tage) und das bei
+festgehalten; die Quellen sind dann das Workflow-Artefakt (30 Tage) und das
 später bei Partner Center hochgeladene Paket.
 
 Die Store-Fassung lässt sich ohne lokale Testsigatur nicht installieren, weil
@@ -394,6 +394,9 @@ deckt der separate Nachweis auf einem sauberen Gerät ab. Der Commit `b964907`
 entstand erst um 21:50, also nach dem Build; `ThemePalette.cs` und
 `WidgetTheme.cs` sind inzwischen mit `c697e02` committet, der Build bleibt aber
 vor beiden Commits. Das Paket ist damit aus keinem Commit reproduzierbar.
+Der lokale Neubau entstand am 2026-12-05 um 19:23; der Sichtbarkeits-Commit
+`e81ce73` folgte erst um 21:32, der Fix war beim Build also uncommittet. Auch
+dieser Build ist damit aus keinem Commit reproduzierbar.
 Die Version ist 1.3.1.0, weil der Store die vierte Versionsstelle reserviert
 und sie 0 sein muss; `Bump-Version.ps1` erzwingt das. 1.3.1.0 ist damit der
 kleinste gültige Sprung.
