@@ -791,7 +791,7 @@
                                        Margin="0,7,0,0" />
                         </StackPanel>
                         <StackPanel x:Name="TemperatureStat" Margin="2,0">
-                            <TextBlock Text="ACPI"
+                            <TextBlock Text="{x:Static desktop:SystemMetricLabels.Thermal}"
                                        Style="{StaticResource StatLabel}"
                                        HorizontalAlignment="Center"
                                        Margin="0,0,0,6" />
