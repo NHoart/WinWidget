@@ -47,6 +47,7 @@ public partial class DesktopHostWindow : Window
 
     private HwndSource? _source;
     private bool? _desktopVisible;
+    private bool _shownAboveApps;
     private DateTime _showUntil;
     private int _taskbarCreatedMessage;
     private bool _mediaRefreshInProgress;
@@ -1225,18 +1226,32 @@ public partial class DesktopHostWindow : Window
         // second while the desktop is visible.
         if (IsOwnForeground())
         {
+            // The host may hold the foreground itself right after a launch.
+            // Keep its state, but return to the desktop z-order once the
+            // launch window is over, so it stops covering the taskbar.
+            if (_desktopVisible == true && _shownAboveApps && DateTime.UtcNow >= _showUntil)
+            {
+                _shownAboveApps = false;
+                _desktopLayer.SetDesktopVisible(true, aboveApps: false);
+            }
+
             return;
         }
 
-        bool visible = IsDesktopForeground() || DateTime.UtcNow < _showUntil;
-        if (!force && _desktopVisible == visible)
+        bool desktop = IsDesktopForeground();
+        // The explicit launch keeps the host above other apps for eight
+        // seconds; afterwards it returns to the desktop-only z-order.
+        bool aboveApps = !desktop && DateTime.UtcNow < _showUntil;
+        bool visible = desktop || aboveApps;
+        if (!force && _desktopVisible == visible && (!visible || _shownAboveApps == aboveApps))
         {
             return;
         }
 
         _desktopVisible = visible;
+        _shownAboveApps = aboveApps;
         Opacity = visible ? 1 : 0;
-        _desktopLayer.SetDesktopVisible(visible);
+        _desktopLayer.SetDesktopVisible(visible, aboveApps);
         Log.Info(visible
             ? "Desktop visible: widgets shown."
             : "Desktop hidden: widgets hidden.");

@@ -74,7 +74,13 @@ internal sealed class DesktopLayer
     /// <see cref="Attach"/> or <see cref="Reattach"/>, so a display change or
     /// a shell restart cannot reveal the host while an app is foreground.
     /// </summary>
-    public void SetDesktopVisible(bool visible)
+    /// <param name="visible">Whether the host is shown.</param>
+    /// <param name="aboveApps">
+    /// Shows the host for the explicit launch: only a topmost window stays
+    /// above the app that has the foreground. The desktop path leaves it at
+    /// the top of the normal z-order instead.
+    /// </param>
+    public void SetDesktopVisible(bool visible, bool aboveApps = false)
     {
         if (!visible)
         {
@@ -104,6 +110,26 @@ internal sealed class DesktopLayer
 
         if (!IsAttached || _target is null)
         {
+            return;
+        }
+
+        if (aboveApps)
+        {
+            // The explicit launch shows the host for eight seconds even while
+            // another app is foreground; only topmost stays above that app.
+            bool raised = SetWindowPos(
+                _window,
+                HwndTopmost,
+                0,
+                0,
+                0,
+                0,
+                SwpNoMove | SwpNoSize | SwpNoActivate | SwpShowWindow);
+            if (!raised)
+            {
+                Log.Warn("Desktop host could not be shown above apps.");
+            }
+
             return;
         }
 
