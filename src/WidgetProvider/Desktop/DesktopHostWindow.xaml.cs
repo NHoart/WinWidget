@@ -449,7 +449,7 @@ public partial class DesktopHostWindow : Window
     }
 
     /// <summary>
-    /// The CPU and memory detail lines switch to the short form at five visible
+    /// The CPU and memory detail lines switch to the short form at four visible
     /// values, where the columns are narrow. Called from the layout as well, so
     /// toggling a value updates them immediately instead of waiting for the
     /// next 15 s sample.

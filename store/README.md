@@ -40,7 +40,7 @@ die übrigen Abschnitte liefern Details und Historie; den Paketstand fasst
 | Sauberes Gerät | Windows Sandbox (Build 26100), 2026-12-05: Laufzeit des Desktop-Hosts nachgewiesen – test-signiertes 1.3.1.0 installiert (Status `Ok`), Anbieter startet über den Startmenü-Eintrag als Prozess, schreibt `provider.log` und rendert beide Karten (Belege in `store\cleanvm\`); der frühere stille Nichtstart war Smart App Control (`0x800711C7`), nicht die App |
 | Einreichung | Submission 1 (`1152921505702597734`), am 2026-12-05 nach der Screenshot-Korrektur erneut zur Zertifizierung übermittelt (`In certification`, Pre-processing); Paket: siehe [Paketstand](#paketstand); 1.3.0.0 wurde beim Speichern ersetzt |
 | WACK | `artifacts\wack\WACK-1.3.1.0-store.xml` (21:43-Build, `6848d9b5…`, erzeugt 2026-12-04 21:45:35, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58 (Richtigkeit allgemeiner Metadaten) / #88 (Blockierte ausführbare Dateien), XML-SHA256 `110363021f29b7ba9ca3e4bff2aef788c265241bd9f1debb68cf5c9cc3007f53`, Report-ID `3a6f57f57c0e5326399346e72e19fee8` · `artifacts\wack\WACK-1.3.1.0-store-ca80fd83.xml` (lokaler Build `ca80fd83…`, damals Submission-Kandidat, erzeugt 2026-12-05 19:36:58, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58/#88, XML-SHA256 `6f802e2bb3c93f552288f77de828eb76fc444105eb6a374a17414671cf1e6768`, Report-ID `a3af84e81c20db3ec50e3821056e5300` · beide `VALIDATION_TYPE=CommandLine` |
-| Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive am 2026-12-05 neu aufgenommen, Checker grün; zeigen die damalige Temperatur-Kachel mit `TEMP` und das Zahnrad-Menü; am 2026-12-05 in Submission 1 ersetzt und byteweise geprüft (sechs neue IDs der Export-URLs, SHA256 gleich lokal). Die App enthält seit dem 5. Dezember 2026 keine Temperaturanzeige mehr; die vier Aufnahmen mit sichtbarer System-Karte sind deshalb vor der nächsten Submission neu aufzunehmen ([Screenshot-README](screenshots/README.md)): [Upload-Beleg](cleanvm/2026-12-05-upload.md) |
+| Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive am 2026-12-05 neu aufgenommen, Checker grün; zeigen die damalige Temperatur-Kachel mit `TEMP` und das Zahnrad-Menü; am 2026-12-05 in Submission 1 ersetzt und byteweise geprüft (sechs neue IDs der Export-URLs, SHA256 gleich lokal). Die nächste Fassung enthält keine Temperaturanzeige mehr (Submission 1/1.3.1 zeigt sie noch); die vier Aufnahmen mit sichtbarer System-Karte sind deshalb vor der nächsten Submission neu aufzunehmen ([Screenshot-README](screenshots/README.md)): [Upload-Beleg](cleanvm/2026-12-05-upload.md) |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
 | Sprachen | `de-DE` (Paket und Listing) |
@@ -431,7 +431,7 @@ Zertifizierung übermittelt** (`In certification`).
 | --- | --- |
 | Beschreibung | in Submission 1 gespeichert (2.007 Zeichen, mit Temperatur-Kachel, Zahnrad-Menü und „Einstellungen“-Absatz); `store/listing.md` trägt seit dem 5. Dezember 2026 die Fassung für die nächste Submission ohne Temperatur – am 2026-12-05 abgeglichen |
 | Kurzbeschreibung | in Submission 1 gespeichert (256 Zeichen, mit Temperatur); `store/listing.md` trägt die kürzere Fassung ohne Temperatur für die nächste Submission – am 2026-12-05 abgeglichen |
-| Screenshots | sechs Felder in Submission 1 (`DesktopScreenshot1`–`6`) tragen die lokalen Dateien `de-01`–`de-06` (Temperatur `TEMP`; die App enthält seit dem 5. Dezember 2026 keine Temperaturanzeige mehr, die vier Aufnahmen mit sichtbarer System-Karte sind vor der nächsten Submission neu aufzunehmen: [Screenshot-README](screenshots/README.md)); Export und sechs SHA256-Abgleiche: [Upload-Beleg](cleanvm/2026-12-05-upload.md) |
+| Screenshots | sechs Felder in Submission 1 (`DesktopScreenshot1`–`6`) tragen die lokalen Dateien `de-01`–`de-06` (Temperatur `TEMP`; die nächste Fassung enthält keine Temperaturanzeige mehr, 1.3.1 zeigt sie noch; die vier Aufnahmen mit sichtbarer System-Karte sind vor der nächsten Submission neu aufzunehmen: [Screenshot-README](screenshots/README.md)); Export und sechs SHA256-Abgleiche: [Upload-Beleg](cleanvm/2026-12-05-upload.md) |
 | Produktfeatures | alle 20 gespeichert |
 | Keywords | alle 7 gespeichert |
 | Copyright | gespeichert |
@@ -654,6 +654,9 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 >    options.
 
 ## Sauberes Gerät: Laufzeitnachweis (2026-12-05)
+
+> Stand 1.3.1.0. Die im Screenshot sichtbare Temperatur-Kachel ist inzwischen
+> aus der App entfernt; der Nachweis belegt die damalige Fassung.
 
 Windows Sandbox, Build 26100, frisches Image, test-signiertes 1.3.1.0-Paket
 (Selbstsignatur auf `CN=4C6F0CE5-5A19-4199-945D-0218158D3762`, Zertifikat in

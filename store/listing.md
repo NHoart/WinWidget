@@ -19,7 +19,7 @@ Eigene Widgets
 ## Kurzbeschreibung (max. 270 Zeichen)
 
 Zwei eigene Widgets für Windows 11: „Jetzt läuft“ zeigt Titel, Interpret und
-Cover der Wiedergabe, „System“ zeigt CPU, Arbeitsspeicher, GPU (mittlere Größe),
+Cover der Wiedergabe, „System“ zeigt CPU, Arbeitsspeicher, GPU (mittlere Größe)
 und Akku. Dazu ein schlanker Desktop-Host mit Wiedergabesteuerung und
 Lautstärkeregler.
 

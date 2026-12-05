@@ -8,13 +8,15 @@
     desktop host is left alone), opens the board and captures it for each value
     count. The previous selection is restored and the board is closed.
 
-    Review the PNGs: four values show four rings, the temperature/zone detail
-    and GPU memory as "x GB"; three values show three rings, GPU memory as
-    "x GB VRAM" and no temperature. Prerequisites and the recovery hint for a
-    missing System card are in CONTRIBUTING.md ("Live board check").
+    Review the PNGs: four values show four rings, the battery state and GPU
+    memory as "x GB"; three values show three rings, GPU memory as "x GB VRAM"
+    and no battery. Four values need a battery; without one the script skips
+    that capture. Prerequisites and the recovery hint for a missing System card
+    are in CONTRIBUTING.md ("Live board check").
 
 .PARAMETER Values
-    Value counts to capture, in order. Default: 4, 3.
+    Value counts to capture, in order. Default: 4, 3. Four values need a
+    battery; without one only the three-value layout is captured.
 
 .PARAMETER OutputDirectory
     Directory for the PNGs and the settings backup. Relative paths resolve
@@ -162,14 +164,13 @@ function Stop-BoardProvider {
 }
 
 function Set-ValueSelection([int]$Count) {
-    # Battery is hidden so the card shows exactly three or four values on
-    # devices with a battery as well.
+    # The four-value layout is CPU, RAM, GPU and the battery; the three-value
+    # layout hides the battery, so it also works on devices without one.
     $selection = [ordered]@{
-        ShowCpu         = $true
-        ShowRam         = $true
-        ShowGpu         = $true
-        ShowTemperature = ($Count -eq 4)
-        ShowBattery     = $false
+        ShowCpu     = $true
+        ShowRam     = $true
+        ShowGpu     = $true
+        ShowBattery = ($Count -eq 4)
     }
 
     $json = $selection | ConvertTo-Json
@@ -248,6 +249,17 @@ if (-not $package) {
 
 if ($Values.Count -eq 0) {
     throw 'Specify at least one value count (3 or 4).'
+}
+
+$batteryAvailable = $null -ne (Get-CimInstance -ClassName Win32_Battery -ErrorAction SilentlyContinue |
+    Select-Object -First 1)
+if (-not $batteryAvailable -and ($Values -contains 4)) {
+    $Values = @($Values | Where-Object { $_ -ne 4 })
+    Write-Warning 'No battery found; skipping the four-value layout (CPU, RAM, GPU, Akku).'
+}
+
+if ($Values.Count -eq 0) {
+    throw 'The four-value layout needs a battery; without one only the three-value layout is available.'
 }
 
 $manifestPath = Join-Path $repoRoot 'src\WidgetProvider\Package.appxmanifest'
@@ -329,5 +341,5 @@ finally {
 }
 
 Write-Host ''
-Write-Host 'Review: 4 values = four rings + temperature/zone + "x GB"; 3 values = three rings + "x GB VRAM".'
+Write-Host 'Review: 4 values = four rings + battery state + "x GB"; 3 values = three rings + "x GB VRAM", no battery.'
 Write-Host 'The previous value selection has been restored.'

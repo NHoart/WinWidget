@@ -42,6 +42,8 @@ src/WidgetProvider/
   Program.cs                   Desktop-Host (ohne Argumente) oder COM-Server
   WidgetProvider.cs            IWidgetProvider-Implementierung und Widget-Lebenszyklus
   Cards.cs                     Adaptive-Card-JSON für beide Widgets und Größen
+  SystemMetricLabels.cs        Gemeinsame Beschriftungen für Karte und Desktop-Host
+  SystemMetricsLayout.cs       Schwellen, Ringhöhe und Schriftgröße der System-Karte
   Log.cs                       Dateilogger unter %LOCALAPPDATA%\CustomWidgets\logs
   WidgetIds.cs                 Widget-IDs für Manifest und Code
   Com/WidgetProviderFactory.cs COM-Klassenfabrik

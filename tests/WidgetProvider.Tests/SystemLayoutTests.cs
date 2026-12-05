@@ -140,6 +140,14 @@ public sealed class SystemCardFormatTests
     }
 
     [Fact]
+    public void SmallCardKeepsItsValuesAndGearInOneRow()
+    {
+        // CPU and RAM plus the settings gear; the battery adds a third value.
+        Assert.Equal(3, SmallCardColumnCount(withBattery: false));
+        Assert.Equal(4, SmallCardColumnCount(withBattery: true));
+    }
+
+    [Fact]
     public void SmallCardShowsCpuRamAndOnlyThePresentBattery()
     {
         List<string> withoutBattery = CardTexts(Snapshot(withBattery: false), small: true);
@@ -182,6 +190,54 @@ public sealed class SystemCardFormatTests
         var texts = new List<string>();
         CollectTexts(document.RootElement, texts);
         return texts;
+    }
+
+    private static int SmallCardColumnCount(bool withBattery)
+    {
+        string json = Cards.SystemWidget(
+            Snapshot(withBattery),
+            WidgetSize.Small,
+            SystemMetricSelection.All,
+            editing: false,
+            Palette);
+
+        using JsonDocument document = JsonDocument.Parse(json);
+        return FindColumnSet(document.RootElement).GetProperty("columns").GetArrayLength();
+    }
+
+    private static JsonElement FindColumnSet(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            if (element.TryGetProperty("type", out JsonElement type) &&
+                type.ValueKind == JsonValueKind.String &&
+                type.GetString() == "ColumnSet")
+            {
+                return element;
+            }
+
+            foreach (JsonProperty property in element.EnumerateObject())
+            {
+                JsonElement found = FindColumnSet(property.Value);
+                if (found.ValueKind != JsonValueKind.Undefined)
+                {
+                    return found;
+                }
+            }
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+        {
+            foreach (JsonElement item in element.EnumerateArray())
+            {
+                JsonElement found = FindColumnSet(item);
+                if (found.ValueKind != JsonValueKind.Undefined)
+                {
+                    return found;
+                }
+            }
+        }
+
+        return default;
     }
 
     private static void CollectTexts(JsonElement element, List<string> texts)

@@ -30,7 +30,7 @@ by accounts with write access – that is, the maintainer.
 ## Live board check
 
 The medium System widget has two layouts: three values and four values with
-temperature. To check the rendered card after a change, install the current
+the battery. To check the rendered card after a change, install the current
 build and run:
 
 ```powershell
@@ -38,9 +38,10 @@ powershell -ExecutionPolicy Bypass -File .\scripts\Test-BoardRendering.ps1
 ```
 
 The script needs Windows 11 with the Widgets Board, the app installed, and the
-System widget pinned in medium size and visible on the board. CPU, RAM, GPU
-and an ACPI thermal zone must be available; without a thermal zone the
-four-value capture legitimately shows three values. The script writes the
+System widget pinned in medium size and visible on the board. CPU, RAM and
+GPU must be available; the four-value capture additionally needs a battery.
+Without a battery the script skips that capture and checks the three-value
+layout only. The script writes the
 value selection, restarts the provider that serves the board (a running
 desktop host is left alone), opens the board, captures both layouts to
 `artifacts\board-check`, restores the previous selection and closes the
@@ -56,8 +57,8 @@ empty board.
 The script checks that the provider starts; the PNGs are the actual check.
 Review `system-4values.png` and `system-3values.png`:
 
-- four values: four rings, the temperature/zone detail, GPU memory as `x GB`;
-- three values: three rings, GPU memory as `x GB VRAM`, no temperature;
+- four values: four rings, the battery state, GPU memory as `x GB`;
+- three values: three rings, GPU memory as `x GB VRAM`, no battery;
 - about 300 px card width at 100% scaling, no clipped labels.
 
 The check needs an interactive desktop and is not part of CI. `-Values 3,4`
