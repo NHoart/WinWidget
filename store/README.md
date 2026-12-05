@@ -658,9 +658,8 @@ gelistete Paket wird von Microsoft signiert und ist davon nicht betroffen.
 **Nachweis nach dem Abschalten** (`VerifiedAndReputablePolicyState = 0` plus
 Neustart):
 
-- `Add-AppxPackage` als angemeldeter Benutzer: Status `Ok` (der erste
-  Versuch endete mit `0x800B0109`; das Testzertifikat muss in `TrustedPeople`
-  **und** `Root` liegen),
+- `Add-AppxPackage` als angemeldeter Benutzer: Status `Ok`; das
+  Testzertifikat muss in `TrustedPeople` **und** `Root` liegen,
   `NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p`.
 - Start über den Startmenü-Eintrag (`shell:AppsFolder\…!WidgetProvider`):
   Prozess 7228 läuft, Ereignis 201 „Der Prozess 7228 … wurde erstellt“.
