@@ -272,8 +272,9 @@ internal static class Cards
         bool dense = !small && SystemMetricsLayout.IsCompact(valueCount);
 
         // Four medium columns leave 67 px each: "Arbeitsspeicher" and
-        // "Thermalzone" wrap there, so the labels take their short forms.
-        bool compactLabels = !small && compactValues;
+        // "Thermalzone" wrap, and "1,2 GB VRAM" no longer fits, so the labels
+        // and the GPU detail take their short forms.
+        bool compactFourColumns = !small && compactValues;
 
         // The detail lines are longer than the labels. From three columns on,
         // "logische Kerne" and "14,9 von 15,6 GB" no longer fit their column.
@@ -305,7 +306,7 @@ internal static class Cards
 
             columns.Add(Stat(
                 ram,
-                small || compactLabels ? "RAM" : "Arbeitsspeicher",
+                small || compactFourColumns ? "RAM" : "Arbeitsspeicher",
                 ramDetail,
                 compactValues));
         }
@@ -315,9 +316,12 @@ internal static class Cards
         // The tile disappears when no GPU counters exist; the preference is kept.
         if (showGpu)
         {
-            string gpuDetail = !dense && snapshot.GpuMemoryUsedBytes is ulong gpuMemory
-                ? $"{Gigabytes(gpuMemory)} GB VRAM"
-                : string.Empty;
+            string gpuDetail = string.Empty;
+            if (!dense && snapshot.GpuMemoryUsedBytes is ulong gpuMemory)
+            {
+                string used = Gigabytes(gpuMemory);
+                gpuDetail = compactFourColumns ? $"{used} GB" : $"{used} GB VRAM";
+            }
 
             columns.Add(Stat(Percent(snapshot.GpuPercent), "GPU", gpuDetail, compactValues));
         }
@@ -329,7 +333,7 @@ internal static class Cards
             columns.Add(Stat(
                 Temperature(snapshot.TemperatureCelsius),
                 "TEMP",
-                small || dense ? null : compactLabels ? "Zone" : "Thermalzone",
+                small || dense ? null : compactFourColumns ? "Zone" : "Thermalzone",
                 compactValues));
         }
 

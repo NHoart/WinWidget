@@ -13,8 +13,9 @@ Workflow brechen ab, wenn der Abschnitt fehlt oder leer ist.
 - Bei vier sichtbaren Systemwerten bleiben die Beschriftungen im Board
   einzeilig: „Arbeitsspeicher“ wird zu „RAM“, die Thermalzonen-Detailzeile zu
   „Zone“.
-- Die Detailzeilen von CPU und Arbeitsspeicher wechseln ab drei sichtbaren
-  Werten auf ihre kurze Form, damit sie im 300-px-Board einzeilig bleiben.
+- Im Board wechseln die Detailzeilen von CPU und Arbeitsspeicher ab drei
+  sichtbaren Werten auf ihre kurze Form, die GPU-Zeile lässt bei vier Werten
+  „VRAM“ weg. Bei fünf Werten zeigt nur die CPU eine Detailzeile.
 
 ### Neu in 1.3.1
 
