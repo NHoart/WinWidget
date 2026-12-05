@@ -6,10 +6,11 @@ Submission 1 (`1152921505702597734`) enthält jetzt das hochgeladene, validierte
 Store-Paket 1.3.1.0 (SHA256 `6848d9b5…`); es hat beim Speichern das Paket
 1.3.0.0 aus `40f4a51` (SHA256 `d5d585b1…`) ersetzt. `Verify-Appx.ps1` und WACK
 (Overall `PASS`, DPI `PASS`) sind für 1.3.1.0 gelaufen. Die sechs Store-Screenshots
-liegen lokal vor, sind geprüft und zeigen noch die Oberfläche vor der
-Temperatur-Kachel (Systemmotiv ohne Temperatur) und vor dem Zahnrad-Menü
-(Stift und separater Design-Button); ihr Upload in Partner Center ist nicht
-lokal verifiziert. Die deutsche Beschreibung ist im Entwurf hinterlegt; `store/listing.md` enthält
+wurden am 5. Dezember 2026 mit der Fassung 1.3.1.0 neu aufgenommen (mit
+Temperatur-Kachel und Zahnrad-Menü) und mit `CheckStoreScreenshots.ps1`
+geprüft; der Upload in Partner Center steht noch aus und ist nicht lokal
+verifiziert.
+Die deutsche Beschreibung ist im Entwurf hinterlegt; `store/listing.md` enthält
 die Temperatur inzwischen und wird vor der Übermittlung mit dem
 Partner-Center-Entwurf abgeglichen. Preise und Verfügbarkeit, Eigenschaften,
 Altersfreigabe und
@@ -20,7 +21,8 @@ Submission Options sind im Entwurf vollständig ausgefüllt; „Zur Zertifizieru
 Der Partner-Center-Stand in diesem Dokument (Submission 1 mit 1.3.1.0,
 `Validated`, im Entwurf) wurde am 4. Dezember 2026 gelesen; Beschreibung und
 Features wurden am 5. Dezember 2026 auf den 1.3.1-Stand gebracht und über
-`Export listings` bestätigt. Die Screenshots wurden nicht erneut geprüft.
+`Export listings` bestätigt. Die Screenshots wurden am 5. Dezember 2026 lokal
+neu aufgenommen und geprüft; ihr Upload in Partner Center steht noch aus.
 
 | | |
 | --- | --- |
@@ -30,7 +32,7 @@ Features wurden am 5. Dezember 2026 auf den 1.3.1-Stand gebracht und über
 | Gebautes Paket | `artifacts\store\CustomWidgets-1.3.1.0.appx` (114,9 MB, SHA256 `6848d9b5…`, gebaut 2026-12-04 21:43 aus uncommittetem Arbeitsbaum; aus keinem Commit reproduzierbar) |
 | Einreichung | Submission 1 (`1152921505702597734`), Entwurf; enthält Paket 1.3.1.0 (SHA256 `6848d9b5…`), `Validated` und gespeichert, nicht übermittelt; 1.3.0.0 wurde beim Speichern ersetzt |
 | WACK | `artifacts\wack\WACK-1.3.1.0-store.xml`: Overall `PASS`, DPI `PASS`; optionale FAILs #58/#88; XML-SHA256 `11036302…` |
-| Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive, Checker grün; zeigen noch den Stand vor der Temperatur-Kachel und vor dem Zahnrad-Menü (noch Stift); Upload in Partner Center nicht lokal verifiziert |
+| Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive am 2026-12-05 neu aufgenommen, Checker grün; zeigen Temperatur-Kachel und Zahnrad-Menü; Upload in Partner Center noch nicht erfolgt/nicht lokal verifiziert |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
 | Sprachen | `de-DE` (Paket und Listing) |
@@ -415,6 +417,7 @@ Die vier gespeicherten Mindest-Systemanforderungen:
 | 2026-12-04 | Architektur für 1.3.0 bewusst auf x64 festgelegt: kein zusätzliches ARM64-Paket, ARM64 nicht zugesagt; Kriterien und Umsetzung für eine spätere ARM64-Version dokumentiert. Nichts eingereicht. |
 | 2026-12-04 | Store-Paket 1.3.0.0 aus `2713d70` neu gebaut, mit `Verify-Appx.ps1` geprüft und WACK Overall `PASS`; damals nicht hochgeladen. |
 | 2026-12-04 | Paketversion auf 1.3.1.0 erhöht: 1.3.0.1 ist nicht zulässig, weil der Store die vierte Versionsstelle reserviert; 1.3.1.0 ist der kleinste gültige Sprung. Paket neu gebaut (SHA256 `6848d9b5…`), `Verify-Appx.ps1` grün, WACK Overall `PASS`; in Submission 1 hochgeladen, `Validated` und gespeichert, ersetzt dort 1.3.0.0; nichts übermittelt. |
+| 2026-12-05 | Sechs Store-Screenshots mit der Sideloading-Fassung 1.3.1.0 neu aufgenommen (Board, Jetzt läuft, System mit Temperatur-Kachel, Sperrbildschirm-Einstellungen, Desktop-Host, Lautstärke/Stumm); `CheckStoreScreenshots.ps1` grün; nichts in Partner Center hochgeladen. |
 
 ## Was ist neu
 
@@ -599,7 +602,7 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 | --- | --- | --- |
 | Partner-Center-Konto und Produktname | nein | erledigt (reserviert 2026-12-04; Einreichung bis 2027-03-04, sonst verfällt der Name) |
 | `store.config.json` mit Identität, Anzeigename, Store-ID | nein | erledigt (Store-ID `9MXZ7T3CXJ60`; mit `6872d42` committet) |
-| Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | ja (vor der Übermittlung) | sechs Motive vorhanden, Checker grün, Upload in Partner Center nicht lokal verifiziert; die Motive zeigen aber die Oberfläche vor der Temperatur-Kachel (Systemmotiv ohne Temperatur) und vor dem Zahnrad-Menü (noch Stift) und müssen vor der Übermittlung neu aufgenommen werden |
+| Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | ja (vor der Übermittlung) | sechs Motive am 2026-12-05 neu aufgenommen (Temperatur-Kachel und Zahnrad-Menü), Checker grün; Upload in Partner Center noch nicht erfolgt/nicht lokal verifiziert |
 | Preise/Verfügbarkeit, Eigenschaften, Altersfreigabe, Submission Options | ja (vor Übermittlung) | erledigt (Entwurf vollständig, nicht übermittelt; kostenlos für alle 240 Märkte, IARC 3+/USK 0, Begründung und Zertifizierungsnotizen gespeichert) |
 | Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
 | Freigabe `runFullTrust` | ja (Zertifizierung) | Begründung vorbereitet; die Freigabe gilt erst nach der Zertifizierung als erteilt |
@@ -626,8 +629,9 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 - [x] `CheckStoreScreenshots.ps1` läuft durch (ggf. mit `-SkipLockScreen`).
 - [x] Beschreibung und sechs Screenshots lokal geprüft; der
       Partner-Center-Upload der Screenshots ist damit **nicht** verifiziert.
-- [ ] Store-Screenshots nach der Temperatur-Kachel und dem Zahnrad-Menü neu
-      aufnehmen (Systemmotiv und Desktop-Host), bevor übermittelt wird.
+- [x] Store-Screenshots nach der Temperatur-Kachel und dem Zahnrad-Menü neu
+      aufgenommen (Systemmotiv und Desktop-Host) und mit
+      `CheckStoreScreenshots.ps1` geprüft (2026-12-05).
 - [ ] Alte Prüfkopien von Paketen gelöscht, SHA256 im Store-Dokument notiert.
 
 ### Partner-Center-Entwurf (nicht zertifiziert)

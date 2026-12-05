@@ -10,23 +10,24 @@ Icons oder Werbetexte im Bild, und nur die aktuelle Version zeigen. Empfohlen
 sind vier bis sechs; dieser Plan liefert sechs. `CheckStoreScreenshots.ps1`
 verlangt standardmäßig alle sechs Motive.
 
-Die vorhandenen Aufnahmen zeigen noch die Oberfläche vor der Temperatur-Kachel
-und vor dem Zahnrad-Menü (Stift und separater Design-Button); für 1.3.1 sind
-sie neu aufzunehmen.
+Die sechs Aufnahmen wurden am 5. Dezember 2026 mit der Sideloading-Fassung
+1.3.1.0 neu aufgenommen und mit `CheckStoreScreenshots.ps1` geprüft. Sie zeigen
+die Temperatur-Kachel und das Zahnrad-Menü; der Upload in Partner Center steht
+noch aus und ist nicht lokal verifiziert.
 
 Die Bilder aus `Assets\*Screenshot*.png` (Widget-Picker, 300 × 304) sind zu
 klein für das Store-Listing und zählen nicht.
 
-## Aufnahmegerät (geprüft am 4. Dezember 2026)
+## Aufnahmegerät (geprüft am 5. Dezember 2026)
 
 | | |
 | --- | --- |
 | Monitor | 1 × 1920 × 1080 (primär) |
 | Skalierung | 100 % (96 DPI) |
-| Arbeitsfläche | 1920 × 1032; Taskleiste sichtbar (48 px) |
+| Arbeitsfläche | 1920 × 1080; Taskleiste für die Aufnahme ausgeblendet, danach wieder eingeblendet |
 | Design | dunkel (Windows und Apps) |
 | Windows | 11, Build 26300.9974 (26H2) |
-| Desktopsymbole | sichtbar |
+| Desktopsymbole | für die Aufnahme ausgeblendet, danach wieder eingeblendet |
 
 Daraus folgt für die Aufnahme:
 
@@ -38,13 +39,14 @@ Daraus folgt für die Aufnahme:
 - **Board und Host belegen nur einen Teil des Bildschirms.** Ein Ausschnitt nur
   darum bleibt leicht unter 1366 px; deshalb die Desktopfläche daneben mit ins
   Bild nehmen, sonst reißt der Checker die Mindestgröße.
-- **Die Taskleiste ist sichtbar und 48 px hoch.** Für die Aufnahme die
+- **Die Taskleiste ist normalerweise sichtbar und 48 px hoch.** Für die Aufnahme die
   automatische Ausblendung einschalten (Einstellungen → Personalisierung →
   Taskleiste → Taskleistenverhalten → Taskleiste automatisch ausblenden) und
   danach zurückstellen; dann sind Vollbilder 1920 × 1080 ohne Leiste. Wer nichts
   umstellen will, schneidet unten 48 px weg; 1920 × 1032 bleibt gültig.
-- **Desktopsymbole sind sichtbar.** Für alle Motive ausblenden (Rechtsklick auf
-  den Desktop → Ansicht → Desktopsymbole anzeigen), danach wieder einschalten.
+- **Desktopsymbole sind normalerweise sichtbar.** Für alle Motive ausblenden
+  (Rechtsklick auf den Desktop → Ansicht → Desktopsymbole anzeigen), danach
+  wieder einschalten.
   Fremde App-Symbole im Bild sind vermeidbare Marken und wirken unruhig.
 - **Das Hintergrundbild ist ein Unsplash-Foto (optional).** Ein einfarbig
   dunkles Hintergrundbild hält die Bilder ruhiger und vermeidet fremde Motive;
@@ -61,10 +63,10 @@ eingestellt sind; die Schritte gelten entsprechend.
 | Datei | Motiv | Bildbereich |
 | --- | --- | --- |
 | `de-01-board.png` | Widgets-Board mit „Jetzt läuft“ und „System“ | Vollbild 1920 × 1080 |
-| `de-02-jetzt-laeuft.png` | „Jetzt läuft“ mittel mit Cover, Titel, Interpret | Board plus Desktop, ≥ 1366 × 768 |
-| `de-03-system.png` | „System“ mittel mit CPU, RAM, GPU und, falls vorhanden, Akku | Board plus Desktop, ≥ 1366 × 768 |
+| `de-02-jetzt-laeuft.png` | „Jetzt läuft“ mittel mit Titel, Interpret und Album | Board plus Desktop, ≥ 1366 × 768 |
+| `de-03-system.png` | „System“ mittel mit CPU, RAM, GPU, TEMP und, falls vorhanden, Akku | Board plus Desktop, ≥ 1366 × 768 |
 | `de-04-sperrbildschirm.png` | Sperrbildschirm-Einstellungen mit hinzugefügtem Widget | Inhaltsbereich der Einstellungen, ≥ 1366 × 768 |
-| `de-05-desktop-host.png` | Desktop-Host mit Wiedergabe- und Systemkarte | Vollbild 1920 × 1080 |
+| `de-05-desktop-host.png` | Desktop-Host mit Wiedergabe- und Systemkarte | Vollbild 1920 × 1032 |
 | `de-06-lautstaerke.png` | Lautstärkeregler mit Prozentwert, Gerätenamen, Stumm | Vollbild, bei Bedarf zugeschnitten |
 
 In der Reihenfolge `01` bis `06` hochladen, damit das Listing mit dem Board
@@ -154,7 +156,8 @@ Bilder hochladen. Der Store verlangt nur eines.
    Store screenshots: ok (1 languages x 6 motifs, 1366x768 to 3840x2160, max 50 MB).
    ```
 
-Nach einer neuen Einreichung zusätzlich gegen das Live-Listing prüfen:
+Stand der Aufnahmen: 5. Dezember 2026. Nach einer neuen Einreichung zusätzlich
+gegen das Live-Listing prüfen:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\CheckStoreScreenshots.ps1 -StoreId 9XXXXXXXXXX
