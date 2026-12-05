@@ -6,11 +6,12 @@ using System.Windows.Media;
 namespace CustomWidgets.WidgetProvider.Desktop;
 
 /// <summary>
-/// Positions the host as a borderless, non-activating tool window on the desktop.
-/// The host hides itself when another app is foreground; this layer only keeps it
-/// above the desktop surface and applies the saved position. This works with DWM
-/// composition on current Windows 11 builds, where child windows of Progman are
-/// not reliably composited into the desktop surface.
+/// Hosts the desktop window as a borderless, non-activating tool window on the
+/// desktop. The host hides itself when another app is foreground; this layer
+/// keeps it above the desktop surface, applies the saved position, and owns
+/// showing, hiding and the z-order. This works with DWM composition on current
+/// Windows 11 builds, where child windows of Progman are not reliably composited
+/// into the desktop surface.
 /// </summary>
 internal sealed class DesktopLayer
 {
@@ -78,14 +79,13 @@ internal sealed class DesktopLayer
         if (!visible)
         {
             // Hide even when the layer is not attached: a stale WS_VISIBLE
-            // window would stay hit-testable although Opacity is zero.
+            // window would stay hit-testable although Opacity is zero. The
+            // hidden host also drops topmost, so it never stays above the
+            // taskbar or another topmost shell surface.
             if (_window != IntPtr.Zero)
             {
                 ShowWindow(_window, SwHide);
-
-                // Drop topmost while hidden, so the hidden host never stays
-                // above the taskbar or another topmost shell surface.
-                SetWindowPos(
+                bool lowered = SetWindowPos(
                     _window,
                     HwndNotTopmost,
                     0,
@@ -93,6 +93,10 @@ internal sealed class DesktopLayer
                     0,
                     0,
                     SwpNoMove | SwpNoSize | SwpNoActivate);
+                if (!lowered)
+                {
+                    Log.Warn("Desktop host could not drop topmost while hidden.");
+                }
             }
 
             return;
@@ -103,26 +107,13 @@ internal sealed class DesktopLayer
             return;
         }
 
-        // A single topmost show is the proven path on Windows 11: it keeps the
-        // host above the desktop surface. SWP_SHOWWINDOW replaces SW_RESTORE,
-        // which would activate the window and make it the foreground instead
-        // of the desktop.
-        SetWindowPos(
-            _window,
-            HwndTopmost,
-            0,
-            0,
-            0,
-            0,
-            SwpNoMove | SwpNoSize | SwpNoActivate | SwpShowWindow);
+        // Showing instead of SW_RESTORE: activating the window would make it
+        // the foreground instead of the desktop.
+        PlaceZOrder(0, 0, 0, 0, SwpNoMove | SwpNoSize, show: true);
     }
 
     /// <summary>
-    /// Applies position and z-order without changing visibility. The topmost
-    /// step only breaks this WPF tool window out of the desktop's z-order;
-    /// the immediate non-topmost step leaves the host behind the taskbar and
-    /// other topmost shell surfaces. Showing and hiding is up to
-    /// <see cref="SetDesktopVisible"/>.
+    /// Applies position and z-order without changing visibility.
     /// </summary>
     private void Place()
     {
@@ -136,29 +127,26 @@ internal sealed class DesktopLayer
         int height = Math.Max(1, (int)Math.Round(_heightDip * dpi.DpiScaleY));
         int left = (int)Math.Round(_target.Left * dpi.DpiScaleX);
         int top = (int)Math.Round(_target.Top * dpi.DpiScaleY);
-        // Raising directly with HWND_TOP is ignored for this WPF tool window on
-        // Windows 11: it stays below Progman and is therefore invisible. Making
-        // it briefly topmost and immediately non-topmost reliably places it at
-        // the top of the normal z-order, above application windows but behind
-        // the taskbar and other topmost shell surfaces. This path never shows
-        // the window: showing is up to SetDesktopVisible.
-        SetWindowPos(
-            _window,
-            HwndTopmost,
-            left,
-            top,
-            width,
-            height,
-            SwpNoActivate | SwpFrameChanged);
+        PlaceZOrder(left, top, width, height, SwpFrameChanged, show: false);
+    }
 
-        SetWindowPos(
-            _window,
-            HwndNotTopmost,
-            left,
-            top,
-            width,
-            height,
-            SwpNoActivate | SwpFrameChanged);
+    /// <summary>
+    /// Puts the host at the top of the normal z-order: above the desktop
+    /// surface and application windows, below the taskbar and other topmost
+    /// shell surfaces. A direct HWND_TOP is ignored for this WPF tool window
+    /// on Windows 11, so the host briefly becomes topmost and immediately
+    /// non-topmost again. Both the show path and the re-place path end here;
+    /// that keeps the z-order independent of the path.
+    /// </summary>
+    private void PlaceZOrder(int x, int y, int width, int height, uint flags, bool show)
+    {
+        uint raiseFlags = flags | SwpNoActivate | (show ? SwpShowWindow : 0);
+        bool raised = SetWindowPos(_window, HwndTopmost, x, y, width, height, raiseFlags);
+        bool lowered = SetWindowPos(_window, HwndNotTopmost, x, y, width, height, flags | SwpNoActivate);
+        if (!raised || !lowered)
+        {
+            Log.Warn($"Desktop host z-order not applied (topmost={raised}, notTopmost={lowered}).");
+        }
     }
 
     [DllImport("user32.dll")]
