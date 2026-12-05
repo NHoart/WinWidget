@@ -1,0 +1,11 @@
+Beleg: Alte Prüfkopien entfernt (2026-12-05)
+
+Entfernt:
+- artifacts\release-1.2.9\
+- artifacts\store\CustomWidgets-1.3.0.0.appx
+
+Kontrolle (PowerShell, Projektordner, 2026-12-05):
+  PS> Test-Path 'artifacts\release-1.2.9'
+  False
+  PS> Test-Path 'artifacts\store\CustomWidgets-1.3.0.0.appx'
+  False
