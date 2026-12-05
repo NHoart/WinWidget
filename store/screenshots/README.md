@@ -28,7 +28,9 @@ sind diese vier Bilder damit nicht neu aufzunehmen. `de-02` zeigt nur „Jetzt
 läuft“; `de-04` zeigt die Sperrbildschirm-Einstellungen mit „Jetzt läuft“.
 Beide zeigen die System-Karte nicht und bleiben von der Ringänderung
 unberührt. Soll das Listing die System-Ringe auf dem Sperrbildschirm zeigen,
-`de-04` mit dem System-Widget statt „Jetzt läuft“ neu aufnehmen.
+wäre `de-04` mit dem System-Widget statt „Jetzt läuft“ neu aufzunehmen; das
+wäre eine spätere Aufnahme und Einreichung, nicht Teil der Korrektur vom
+5. Dezember 2026.
 
 Die Bilder aus `Assets\*Screenshot*.png` (Widget-Picker, 300 × 304) sind zu
 klein für das Store-Listing und zählen nicht.
