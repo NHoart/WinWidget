@@ -26,6 +26,12 @@ internal sealed class BoardTheme
     /// <summary>Either "light" or "dark", matching the card background.</summary>
     public string TextColor { get; set; } = string.Empty;
 
+    /// <summary>Ring accent as #AARRGGBB; optional for files from older hosts.</summary>
+    public string Accent { get; set; } = string.Empty;
+
+    /// <summary>Ring track as #AARRGGBB; optional for files from older hosts.</summary>
+    public string Track { get; set; } = string.Empty;
+
     private const string PngDataUriPrefix = "data:image/png;base64,";
 
     internal static string SettingsPath => Path.Combine(

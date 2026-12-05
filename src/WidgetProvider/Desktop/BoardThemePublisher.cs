@@ -8,8 +8,9 @@ namespace CustomWidgets.WidgetProvider.Desktop;
 
 /// <summary>
 /// Turns a desktop design into the optional board payload: a small vertical
-/// gradient PNG with the theme accent on top, plus the matching light or dark
-/// text tone. The provider applies both to the existing Adaptive Cards.
+/// gradient PNG with the theme accent on top, the matching light or dark text
+/// tone, and the exact accent and track colours for the gauge rings. The
+/// provider applies all of them to the existing Adaptive Cards.
 /// </summary>
 internal static class BoardThemePublisher
 {
@@ -32,7 +33,9 @@ internal static class BoardThemePublisher
                 Key = theme.Key,
                 Name = theme.Name,
                 BackgroundImage = CreateBackground(theme),
-                TextColor = UsesLightText(theme.PrimaryText) ? "light" : "dark"
+                TextColor = UsesLightText(theme.PrimaryText) ? "light" : "dark",
+                Accent = ToHex(theme.Accent),
+                Track = ToHex(theme.Track)
             });
         }
         catch (Exception ex)
@@ -80,6 +83,9 @@ internal static class BoardThemePublisher
         encoder.Save(stream);
         return "data:image/png;base64," + Convert.ToBase64String(stream.ToArray());
     }
+
+    private static string ToHex(Color color) =>
+        $"#{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2}";
 
     private static bool UsesLightText(Color color) => Luminance(color) > 0.5;
 

@@ -12,7 +12,9 @@ namespace CustomWidgets.WidgetProvider;
 /// use only host-theme colors (default text, isSubtle, and the accent color for
 /// the settings panel's "Fertig" link) so light and dark mode both render
 /// correctly. The optional BoardTheme post-processor adds a design background
-/// and explicit light/dark text when the user opts in.
+/// and explicit light/dark text when the user opts in. The System summary's
+/// rings are transparent PNG container backgrounds; their readings stay host
+/// text so they follow the same light or dark theme.
 /// </summary>
 internal static class Cards
 {
@@ -229,19 +231,21 @@ internal static class Cards
         SystemSnapshot snapshot,
         WidgetSize size,
         SystemMetricSelection selection,
-        bool editing)
+        bool editing,
+        GaugePalette palette)
     {
         bool small = size == WidgetSize.Small;
         return editing
             ? SystemSettings(snapshot, small, selection)
-            : SystemSummary(snapshot, small, selection);
+            : SystemSummary(snapshot, small, selection, palette);
     }
 
-    private static string SystemSummary(SystemSnapshot snapshot, bool small, SystemMetricSelection selection)
+    private static string SystemSummary(
+        SystemSnapshot snapshot,
+        bool small,
+        SystemMetricSelection selection,
+        GaugePalette palette)
     {
-        string cpu = Percent(snapshot.CpuPercent);
-        string ram = Percent(snapshot.MemoryPercent);
-
         string memoryDetail = snapshot.MemoryTotalBytes > 0
             ? $"{Gigabytes(snapshot.MemoryUsedBytes)} von {Gigabytes(snapshot.MemoryTotalBytes)} GB"
             : "Nicht verfügbar";
@@ -261,37 +265,45 @@ internal static class Cards
             (showTemperature ? 1 : 0) +
             (showBattery ? 1 : 0);
 
-        // The medium card's fourth value (GPU) and the small card's inline
-        // settings gear leave less width per column, so full values like
-        // "100 %" use the medium font instead of the large one.
+        // The 3/4/5 thresholds live in SystemMetricsLayout; the rings scale
+        // their own type with the ring height instead of the value flag.
         bool compactValues = small ? valueCount >= 3 : valueCount >= 4;
-
-        // Five values leave roughly 60 px per column: the labels drop to their
-        // abbreviations and the detail lines step aside so every number stays
-        // on one line. The small card never holds five values.
         bool dense = !small && SystemMetricsLayout.IsCompact(valueCount);
-
-        // Four medium columns leave 67 px each: "Arbeitsspeicher" and
-        // "Thermalzone" wrap, and "1,2 GB VRAM" no longer fits, so the labels
-        // and the GPU detail take their short forms.
         bool compactFourColumns = !small && compactValues;
-
-        // The detail lines are longer than the labels. From three columns on,
-        // "logische Kerne" and "14,9 von 15,6 GB" no longer fit their column.
         bool compactDetails = !small && valueCount >= 3;
+        int gaugeHeight = small
+            ? 40
+            : valueCount switch
+            {
+                >= 5 => 52,
+                4 => 60,
+                3 => 72,
+                2 => 84,
+                _ => 90
+            };
+        string valueSize = small
+            ? "small"
+            : valueCount switch
+            {
+                <= 2 => "extraLarge",
+                3 => "large",
+                _ => "medium"
+            };
 
-        var columns = new List<object>();
+        // The unit sits in the label above the ring, so the reading itself can
+        // stay a single, centered host text line at every gauge size.
+        var tiles = new List<MetricTile>();
         if (selection.Cpu)
         {
-            columns.Add(Stat(
-                cpu,
+            tiles.Add(MetricTile.FromPercent(
                 "CPU",
+                "CPU %",
+                snapshot.CpuPercent,
                 small
                     ? null
                     : compactDetails
                         ? $"{snapshot.LogicalProcessors} Kerne"
-                        : $"{snapshot.LogicalProcessors} logische Kerne",
-                compactValues));
+                        : $"{snapshot.LogicalProcessors} logische Kerne"));
         }
 
         if (selection.Ram)
@@ -304,11 +316,11 @@ internal static class Cards
                     ? CompactMemoryDetail(snapshot)
                     : memoryDetail;
 
-            columns.Add(Stat(
-                ram,
+            tiles.Add(MetricTile.FromPercent(
                 small || compactFourColumns ? "RAM" : "Arbeitsspeicher",
-                ramDetail,
-                compactValues));
+                "RAM %",
+                snapshot.MemoryPercent,
+                ramDetail));
         }
 
         // The small card is sized for three values and a fourth column would
@@ -323,28 +335,26 @@ internal static class Cards
                 gpuDetail = compactFourColumns ? $"{used} GB" : $"{used} GB VRAM";
             }
 
-            columns.Add(Stat(Percent(snapshot.GpuPercent), "GPU", gpuDetail, compactValues));
+            tiles.Add(MetricTile.FromPercent(
+                "GPU",
+                "GPU %",
+                snapshot.GpuPercent,
+                gpuDetail));
         }
 
         // The temperature comes from the ACPI thermal zones. Without a usable
         // zone Windows exposes no counter, and the tile stays hidden.
         if (showTemperature)
         {
-            columns.Add(Stat(
-                Temperature(snapshot.TemperatureCelsius),
-                "TEMP",
-                small || dense ? null : compactFourColumns ? "Zone" : "Thermalzone",
-                compactValues));
+            tiles.Add(MetricTile.FromTemperature(
+                snapshot.TemperatureCelsius,
+                small || dense ? null : compactFourColumns ? "Zone" : "Thermalzone"));
         }
 
         // A device without a battery never gets a battery column; the saved
         // preference is kept in case a battery appears later.
         if (showBattery)
         {
-            string battery = snapshot.BatteryPercent is int batteryPercent
-                ? batteryPercent.ToString(German) + " %"
-                : "–";
-
             string batteryDetail = snapshot.Battery switch
             {
                 BatteryState.Charging => "Lädt",
@@ -353,7 +363,39 @@ internal static class Cards
                 _ => "Nicht verfügbar"
             };
 
-            columns.Add(Stat(battery, "Akku", small || dense ? null : batteryDetail, compactValues));
+            tiles.Add(MetricTile.FromBattery(
+                snapshot.BatteryPercent,
+                small || dense ? null : batteryDetail));
+        }
+
+        int columnWidth = small
+            ? Math.Max(gaugeHeight, (CardContentWidth - SmallGearWidth) / Math.Max(1, tiles.Count))
+            : Math.Max(gaugeHeight, CardContentWidth / Math.Max(1, tiles.Count));
+
+        var requests = new GaugeImageRequest[tiles.Count];
+        for (int i = 0; i < tiles.Count; i++)
+        {
+            requests[i] = new GaugeImageRequest(
+                tiles[i].Reading,
+                columnWidth,
+                gaugeHeight,
+                palette);
+        }
+
+        IReadOnlyList<string?> images = SystemGaugeImages.Render(requests);
+        bool useRings = images.Count == tiles.Count &&
+            images.All(image => !string.IsNullOrEmpty(image));
+
+        var columns = new List<object>(tiles.Count);
+        for (int i = 0; i < tiles.Count; i++)
+        {
+            columns.Add(useRings
+                ? GaugeStat(tiles[i], images[i]!, gaugeHeight, valueSize, small)
+                : Stat(
+                    tiles[i].DisplayValue,
+                    tiles[i].Label,
+                    tiles[i].Detail,
+                    compactValues));
         }
 
         if (small)
@@ -748,6 +790,173 @@ internal static class Cards
         };
     }
 
+    /// <summary>
+    /// Vertical padding around the reading. It centers the number even in hosts
+    /// that ignore the container's vertical content alignment; the host's own
+    /// alignment stays in place as the second line of defence.
+    /// </summary>
+    private static (int Top, int Bottom) GaugeSpacers(int height, string valueSize)
+    {
+        int lineHeight = valueSize switch
+        {
+            "small" => 16,
+            "medium" => 21,
+            "large" => 26,
+            _ => 31
+        };
+        int top = Math.Max(0, (height - lineHeight) / 2);
+        return (top, Math.Max(0, height - lineHeight - top));
+    }
+
+    private static object GaugeSpacer(int height) => new
+    {
+        type = "Container",
+        minHeight = $"{height}px",
+        spacing = "none",
+        items = Array.Empty<object>()
+    };
+
+    private const int CardContentWidth = 268;
+    private const int SmallGearWidth = 40;
+
+    /// <summary>
+    /// One value tile. The ring label carries the unit because the ring itself
+    /// only holds the reading; the other two fields keep the text fallback.
+    /// </summary>
+    private readonly record struct MetricTile(
+        string Label,
+        string RingLabel,
+        string DisplayValue,
+        int? Reading,
+        string? Detail)
+    {
+        internal static MetricTile FromPercent(
+            string label,
+            string ringLabel,
+            double? value,
+            string? detail)
+        {
+            int? reading = Round(value);
+            return new MetricTile(
+                label,
+                ringLabel,
+                FormatReading(reading, "%"),
+                reading,
+                detail);
+        }
+
+        internal static MetricTile FromTemperature(double? value, string? detail)
+        {
+            int? reading = Round(value);
+            return new MetricTile(
+                "TEMP",
+                "TEMP °C",
+                FormatReading(reading, "°C"),
+                reading,
+                detail);
+        }
+
+        internal static MetricTile FromBattery(int? value, string? detail) =>
+            new(
+                "Akku",
+                "Akku %",
+                FormatReading(value, "%"),
+                value,
+                detail);
+
+        private static int? Round(double? value) =>
+            value is { } reading && double.IsFinite(reading)
+                ? (int)Math.Round(reading, MidpointRounding.AwayFromZero)
+                : null;
+
+        private static string FormatReading(int? reading, string unit) =>
+            reading is null
+                ? "–"
+                : reading.Value.ToString(German) + " " + unit;
+    }
+
+    /// <summary>
+    /// A column with the ring as a container background and the reading as a
+    /// centered host text line. The unit stays in the label above the ring, so
+    /// the host can keep the number on a single line at every size.
+    /// </summary>
+    private static object GaugeStat(
+        MetricTile tile,
+        string imageUrl,
+        int height,
+        string valueSize,
+        bool small)
+    {
+        (int top, int bottom) = GaugeSpacers(height, valueSize);
+        var items = new List<object>
+        {
+            new
+            {
+                type = "TextBlock",
+                text = tile.RingLabel,
+                size = "small",
+                isSubtle = true,
+                horizontalAlignment = "center",
+                wrap = false,
+                spacing = "none"
+            },
+            new
+            {
+                type = "Container",
+                minHeight = $"{height}px",
+                verticalContentAlignment = "center",
+                spacing = small ? "none" : "small",
+                backgroundImage = new
+                {
+                    url = imageUrl,
+                    fillMode = "cover",
+                    verticalAlignment = "center",
+                    horizontalAlignment = "center"
+                },
+                items = new object[]
+                {
+                    GaugeSpacer(top),
+                    new
+                    {
+                        type = "TextBlock",
+                        text = tile.Reading is { } reading
+                            ? reading.ToString(German)
+                            : "–",
+                        size = valueSize,
+                        weight = "bolder",
+                        horizontalAlignment = "center",
+                        wrap = false,
+                        maxLines = 1,
+                        spacing = "none"
+                    },
+                    GaugeSpacer(bottom)
+                }
+            }
+        };
+
+        if (!string.IsNullOrEmpty(tile.Detail))
+        {
+            items.Add(new
+            {
+                type = "TextBlock",
+                text = tile.Detail,
+                size = "small",
+                isSubtle = true,
+                horizontalAlignment = "center",
+                wrap = true,
+                spacing = "small"
+            });
+        }
+
+        return new
+        {
+            type = "Column",
+            width = "stretch",
+            spacing = "none",
+            items = items.ToArray()
+        };
+    }
+
     private static string BuildEmptyNowPlaying(MediaSnapshot media, bool small)
     {
         (string title, string message) = media.Status switch
@@ -828,12 +1037,6 @@ internal static class Cards
 
         return Serialize(new CardDocument { Body = body });
     }
-
-    private static string Percent(double? value) =>
-        value is null ? "–" : value.Value.ToString("0", German) + " %";
-
-    private static string Temperature(double? celsius) =>
-        celsius is null ? "–" : celsius.Value.ToString("0", German) + " °C";
 
     private static string Gigabytes(ulong bytes) =>
         (bytes / (1024.0 * 1024.0 * 1024.0)).ToString("0.0", German);

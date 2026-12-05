@@ -465,11 +465,17 @@ internal sealed class WidgetProvider : IWidgetProvider
 
                     _lastSystemSnapshot = metrics;
                     SystemMetricSelection selection = SystemWidgetPreferences.Current;
+                    GaugePalette palette = GaugePalette.Resolve(boardTheme);
 
                     foreach (WidgetSnapshot target in targets)
                     {
                         string template = BoardTheme.Apply(
-                            Cards.SystemWidget(metrics, target.Size, selection, target.Editing),
+                            Cards.SystemWidget(
+                                metrics,
+                                target.Size,
+                                selection,
+                                target.Editing,
+                                palette),
                             boardTheme);
                         await PushAsync(target.Id, template).ConfigureAwait(false);
                     }

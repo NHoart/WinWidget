@@ -5,7 +5,7 @@ Eine paketierte C#/.NET-10-App (WPF, Windows App SDK 2.6.4), die zwei eigene Wid
 | Widget | Größen | Inhalt |
 | --- | --- | --- |
 | **Jetzt läuft** | klein, mittel | Titel, Interpret, Album und Cover des systemweit laufenden Players über `GlobalSystemMediaTransportControlsSessionManager` |
-| **System** | klein, mittel | CPU-Auslastung, Arbeitsspeicher, Akku, in der mittleren Größe die GPU-Auslastung und die Temperatur der ACPI-Thermalzone (in der kleinen Größe, wenn kein Akku vorhanden ist); Zahnrad im Board und im Desktop-Host öffnet die Einstellungen für die angezeigten Werte (im Desktop-Host auch für das Design) |
+| **System** | klein, mittel | CPU-Auslastung, Arbeitsspeicher, Akku, in der mittleren Größe die GPU-Auslastung und die Temperatur der ACPI-Thermalzone (in der kleinen Größe, wenn kein Akku vorhanden ist), jeweils als Tachoring mit der Zahl in der Mitte; Zahnrad im Board und im Desktop-Host öffnet die Einstellungen für die angezeigten Werte (im Desktop-Host auch für das Design) |
 
 Beide Widgets deklarieren ausdrücklich die **kleine** Größe. Damit sind sie für den Sperrbildschirm geeignet, sofern die installierte Windows-11-Version Sperrbildschirm-Widgets anbietet.
 
@@ -50,12 +50,15 @@ src/WidgetProvider/
     DesktopHostWindow.xaml.cs  Medien-/Systemdaten, Einstellungen, Sichtbarkeit, Ziehen, Befehle
     DesktopHostWindow.Updates.cs  Tägliche Update-Prüfung und Angebot im Banner
     DesktopHostSettings.cs     Fensterposition, Design und sichtbare Systemwerte (JSON)
+    GaugeRing.cs               Gemeinsame Ringgeometrie der System-Ringe
     WidgetTheme.cs             Sechs Designs mit ihren Paletten
     ThemePalette.cs            Setzt die Farbressourcen des Fensters zur Laufzeit
-    BoardThemePublisher.cs     Erzeugt das Hintergrund-PNG und schreibt board-theme.json
+    BoardThemePublisher.cs     Erzeugt Hintergrund-PNG und board-theme.json samt Ringfarben
     DesktopLayer.cs            Tool-Fenster, Position und Z-Order
     VolumeController.cs        Master-Lautstärke über Core Audio (WASAPI)
-  Services/BoardTheme.cs       optionale Board-/Sperrbildschirm-Palette und Adaptive-Card-Postprocessing
+  Services/BoardTheme.cs       optionale Board-/Sperrbildschirm-Palette, Ringfarben und Card-Postprocessing
+  Services/GaugePalette.cs     Akzent und Track der Board-Ringe (Design oder Windows-Akzent)
+  Services/SystemGaugeImages.cs  Rendert die Board-Ringe als transparente PNG-Daten-URIs
   Services/MediaAppLauncher.cs Öffnet die App der aktuellen Wiedergabe
   Services/MediaWatcher.cs     GSMTC-Ereignisse, Wiedergabebefehle, Cover
   Services/SystemMetricsService.cs  CPU/RAM/GPU/Temperatur/Akku auf Anforderung
@@ -403,6 +406,7 @@ Der COM-Prozess bleibt am Leben, solange Widgets angeheftet sind, und beendet si
 ### Einstellungen im Windows-Widgets-Board
 
 - Das Zahnrad (in der mittleren Größe **„⚙ Einstellungen“** oben rechts, in der kleinen Größe **⚙** rechts neben den Werten) öffnet die Einstellungen direkt im Widget. **✓** vor CPU, RAM, GPU, Temperatur und Akku kennzeichnet sichtbare Werte; ein **+** davor bedeutet, dass der Wert ausgeblendet ist. Ein Klick auf die Schaltfläche schaltet ihn um, **Fertig** schließt die Einstellungen. Die GPU-Auslastung und ihre Schaltfläche erscheinen nur in der mittleren Größe. Die Temperatur erscheint in der mittleren Größe und, wenn kein Akku vorhanden ist, als dritter Wert der kleinen Karte; die kleine Karte ist auf drei Werte ausgelegt. Neben den drei Werten der kleinen Karte ist kein Platz für eine Beschriftung; dort trägt die Schaltfläche deshalb nur das Zahnrad, während die mittlere Größe sie **„⚙ Einstellungen“** nennt. In der kleinen Größe lautet der zugängliche Name der Schaltfläche damit nur „⚙“.
+- Die Ringe beziehen sich auf 0–100 % bzw. 0–100 °C: Der Bogen läuft ab zwölf Uhr im Uhrzeigersinn und trägt die Zahl in der Mitte. Die Einheit steht in der Beschriftung (`CPU %`, `TEMP °C`, `Akku %`); die Zahl bleibt ein Text-Element des Hosts und folgt dessen hellem oder dunklem Design. Die Ringe sind transparente PNGs im Kartenhintergrund; in der kleinen Karte sind sie kompakt, in der mittleren wachsen sie mit der Spaltenbreite. Scheitert das Rendern der Ringe, zeigt die Karte die Werte wie bisher als Text.
 - Ab drei sichtbaren Werten bleiben die Detailzeilen von CPU und Arbeitsspeicher einzeilig: die CPU nennt nur die Kernzahl (`12 Kerne`), der Arbeitsspeicher zeigt `15,4/16 GB` mit auf ganze GB gerundetem Gesamtwert. Bei vier Werten kürzen zusätzlich die Beschriftungen: `Arbeitsspeicher` wird zu `RAM`, die Thermalzonen-Detailzeile zu `Zone`. Die GPU-Detailzeile lässt `VRAM` weg (`1,2 GB`). Sind alle fünf Werte sichtbar, verwendet die mittlere Karte `RAM` und `TEMP`, nennt bei der CPU nur die Kernzahl und lässt die übrigen Detailzeilen weg. Ohne ACPI-Thermalzone fehlt die Temperatur-Schaltfläche; die gespeicherte Auswahl bleibt erhalten.
 - Die Auswahl wirkt sofort auf alle System-Karten im Board. Ausgeblendete Werte geben ihre Breite an die verbleibenden ab; sind alle Werte ausgeblendet, zeigt die Karte „Keine Werte sichtbar“, und das Zahnrad bleibt erreichbar.
 - Ohne Akku fehlt die Akku-Schaltfläche; die gespeicherte Auswahl bleibt erhalten, falls später wieder ein Akku gemeldet wird.
@@ -419,7 +423,7 @@ Der COM-Prozess bleibt am Leben, solange Widgets angeheftet sind, und beendet si
 
 ### Darstellung und Designs
 
-Die Adaptive Cards verwenden im Standardfall ausschließlich vom Host eingefärbte Standardtexte, `isSubtle` und für den „Fertig“-Link die Akzentfarbe; dadurch passen sie sich automatisch an das helle bzw. dunkle Systemdesign an. Für den Widget-Picker liefert das Manifest getrennte Screenshots für `DarkMode` und `LightMode`. Der Desktop-Host bringt sechs eigene Designs mit, unabhängig vom Systemdesign; über den optionalen Schalter „Auch im Windows-Board“ lassen sie sich auch auf Board- und Sperrbildschirm-Karten übertragen.
+Die Adaptive Cards verwenden im Standardfall vom Host eingefärbte Standardtexte, `isSubtle` und für den „Fertig“-Link die Akzentfarbe; die System-Ringe tragen nur Akzent und Track als transparentes Bild bei. Dadurch passen sich beide dem hellen bzw. dunklen Systemdesign an. Für den Widget-Picker liefert das Manifest getrennte Screenshots für `DarkMode` und `LightMode`. Der Desktop-Host bringt sechs eigene Designs mit, unabhängig vom Systemdesign; über den optionalen Schalter „Auch im Windows-Board“ lassen sie sich auch auf Board- und Sperrbildschirm-Karten übertragen.
 
 Die Design-Auswahl liegt in den Einstellungen, die das Zahnrad im Kopf der System-Karte öffnet. Sie zeigt sechs Vorschaukacheln, die Fläche, Schriftstufen und Akzent des jeweiligen Designs abbilden; ein Klick wendet das Design sofort auf beide Karten an. Die Auswahl steht im Feld `Theme` in `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` und wird beim Start wiederhergestellt; ein unbekannter oder fehlender Wert ergibt Graphit. Der optionale Board-Schalter steht dort im Feld `BoardTheme`.
 
@@ -438,7 +442,9 @@ Die Standardpalette (Graphit) steht ausschließlich in `Desktop\DesktopHostWindo
 
 Die Designs erreichen die Karten im Windows-Board und auf dem Sperrbildschirm optional. Dafür im Desktop-Host unter **Einstellungen** den Schalter **„Auch im Windows-Board“** einschalten. Er ist standardmäßig aus; dann bleibt das bisherige Systemdesign unverändert. Der Widget-Provider liest die aufgelöste Palette aus `%LOCALAPPDATA%\CustomWidgets\board-theme.json` und wendet sie auf beide Karten an. Ein Dateiwatcher aktualisiert bereits angeheftete Karten sofort, wenn das Design oder der Schalter geändert wird. Das gleiche Karten-JSON wird an Board und Sperrbildschirm ausgeliefert.
 
-Technisch setzt der Provider ein Adaptive-Card-`backgroundImage` (PNG-Daten-URI mit Designverlauf und Akzentstreifen) und explizite Hell-/Dunkel-Textfarben. Adaptive Cards erlauben keine freien Hex-Farben für jeden Text und keine Gestaltung der Host-Schaltflächen; Karten-Chrome, Aktionsschaltflächen und der Systemakzent bleiben deshalb hostgesteuert. Die Übertragung ist eine designnahe Annäherung, keine pixelgenaue Kopie des Desktop-Designs. Ohne den Schalter wird das Karten-JSON unverändert an den Host gegeben. Kann der Host die Datei nicht schreiben oder entfernen, bleibt der Schalter auf dem vorherigen Zustand und die Zeile unter dem Schalter meldet den Fehler.
+Technisch setzt der Provider ein Adaptive-Card-`backgroundImage` (PNG-Daten-URI mit Designverlauf und Akzentstreifen) und explizite Hell-/Dunkel-Textfarben. Für die System-Karte kommt pro Wert ein transparenter Ring als `Container.backgroundImage` hinzu (PNG-Daten-URI, `minHeight`, zentriert); die Zahl und die Beschriftungen bleiben TextBlöcke und übernehmen die Hell-/Dunkel-Farbe des Hosts. Akzent und Track der Ringe stehen als `Accent` und `Track` in `board-theme.json`; ohne Board-Design verwendet der Provider den Windows-Akzent. Adaptive Cards erlauben keine freien Hex-Farben für jeden Text und keine Gestaltung der Host-Schaltflächen; Karten-Chrome, Aktionsschaltflächen und der Systemakzent bleiben deshalb hostgesteuert. Die Übertragung ist eine designnahe Annäherung, keine pixelgenaue Kopie des Desktop-Designs.
+
+Eine `board-theme.json` aus einer älteren Fassung enthält `Accent` und `Track` noch nicht. Bis der Desktop-Host sie beim nächsten Start nachschreibt, verwendet der Provider für die Ringe den Windows-Akzent; danach tragen sie die Farben des gewählten Designs. Ohne den Schalter wird das Karten-JSON unverändert an den Host gegeben. Kann der Host die Datei nicht schreiben oder entfernen, bleibt der Schalter auf dem vorherigen Zustand und die Zeile unter dem Schalter meldet den Fehler.
 
 ### Fehlerfälle
 
