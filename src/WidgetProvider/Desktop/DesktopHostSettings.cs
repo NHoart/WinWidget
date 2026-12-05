@@ -23,8 +23,6 @@ internal sealed class DesktopHostSettings
 
     public bool ShowGpu { get; set; } = true;
 
-    public bool ShowTemperature { get; set; } = true;
-
     public bool ShowBattery { get; set; } = true;
 
     public string Theme { get; set; } = WidgetThemes.DefaultKey;
@@ -95,7 +93,7 @@ internal sealed class DesktopHostSettings
             Log.Info(
                 $"Desktop settings saved: {Left:0}, {Top:0}; " +
                 $"cpu={ShowCpu}, ram={ShowRam}, gpu={ShowGpu}, " +
-                $"temperature={ShowTemperature}, battery={ShowBattery}, " +
+                $"battery={ShowBattery}, " +
                 $"theme={Theme}, boardTheme={BoardTheme}.");
         }
         catch (Exception ex)

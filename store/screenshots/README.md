@@ -12,7 +12,8 @@ verlangt standardmäßig alle sechs Motive.
 
 Die sechs Aufnahmen wurden am 5. Dezember 2026 mit der Sideloading-Fassung
 1.3.1.0 neu aufgenommen und mit `CheckStoreScreenshots.ps1` geprüft. Sie zeigen
-die Temperatur-Kachel und das Zahnrad-Menü. Den Stand nach Upload und erneuter
+das Zahnrad-Menü und die damalige Temperatur-Kachel, die die App inzwischen
+nicht mehr enthält. Den Stand nach Upload und erneuter
 Übermittlung beschreibt
 [Stand nach der Korrektur](#stand-nach-der-korrektur-5-dezember-2026); Beleg
 und Status stehen im [Upload-Beleg](../cleanvm/2026-12-05-upload.md) und im
@@ -22,20 +23,17 @@ beschreibt den Stand **vor** der Korrektur und ist historisch.
 Die Tachoringe sind in allen vier Aufnahmen mit sichtbarer System-Karte
 (`de-01`, `de-03`, `de-05`, `de-06`) zu sehen: Jede Kennzahl steht in einem
 Ring mit dem Wert als Text darin; die Bogenlänge zeigt den Wert an (bei 0 %
-null). Für die Ringdarstellung sind diese vier Bilder damit nicht neu
-aufzunehmen. Die abgelegten PNGs zeigen in der System-Karte allerdings noch
-`TEMP` (in `de-01-board.png` zum Beispiel CPU 4 %, RAM 46 %, GPU 0 % und
-`TEMP 17 °C`): Sie stammen von der Aufnahme am 5. Dezember 2026, die App
-beschriftet seit dem Commit der Temperatur-Quelle `ACPI °C`. Submission 1
-trägt deshalb noch `TEMP`; vor der nächsten Submission die vier Aufnahmen mit
-sichtbarer System-Karte (`de-01`, `de-03`, `de-05`, `de-06`) neu aufnehmen
-und mit `CheckStoreScreenshots.ps1` prüfen. `de-02` zeigt nur „Jetzt
-läuft“; `de-04` zeigt die Sperrbildschirm-Einstellungen mit „Jetzt läuft“.
-Beide zeigen die System-Karte nicht und bleiben von der Ringänderung
-unberührt. Soll das Listing die System-Ringe auf dem Sperrbildschirm zeigen,
-wäre `de-04` mit dem System-Widget statt „Jetzt läuft“ neu aufzunehmen; das
-wäre eine spätere Aufnahme und Einreichung, nicht Teil der Korrektur vom
-5. Dezember 2026.
+null). Die abgelegten PNGs zeigen in der System-Karte allerdings noch die
+Temperatur-Kachel (`TEMP`; in `de-01-board.png` zum Beispiel CPU 4 %, RAM 46 %,
+GPU 0 % und `TEMP 17 °C`). Die App enthält seit dem 5. Dezember 2026 keine
+Temperaturanzeige mehr; Submission 1 (1.3.1) trägt die alten Bilder. Vor der
+nächsten Submission die vier Aufnahmen mit sichtbarer System-Karte (`de-01`,
+`de-03`, `de-05`, `de-06`) ohne die Temperatur-Kachel neu aufnehmen und mit
+`CheckStoreScreenshots.ps1` prüfen. `de-02` zeigt nur „Jetzt läuft“; `de-04`
+zeigt die Sperrbildschirm-Einstellungen mit „Jetzt läuft“. Beide zeigen die
+System-Karte nicht und bleiben unberührt. Soll das Listing die System-Ringe
+auf dem Sperrbildschirm zeigen, wäre `de-04` mit dem System-Widget statt
+„Jetzt läuft“ neu aufzunehmen; das wäre eine spätere Aufnahme und Einreichung.
 
 Die Bilder aus `Assets\*Screenshot*.png` (Widget-Picker, 300 × 304) sind zu
 klein für das Store-Listing und zählen nicht.
@@ -139,7 +137,7 @@ eingestellt sind; die Schritte gelten entsprechend.
 | --- | --- | --- |
 | `de-01-board.png` | Widgets-Board mit „Jetzt läuft“ und „System“ | Vollbild 1920 × 1080 |
 | `de-02-jetzt-laeuft.png` | „Jetzt läuft“ mittel mit Titel, Interpret und Album | Board plus Desktop, ≥ 1366 × 768 |
-| `de-03-system.png` | „System“ mittel mit CPU, RAM, GPU, ACPI und, falls vorhanden, Akku | Board plus Desktop, ≥ 1366 × 768 |
+| `de-03-system.png` | „System“ mittel mit CPU, RAM, GPU und, falls vorhanden, Akku | Board plus Desktop, ≥ 1366 × 768 |
 | `de-04-sperrbildschirm.png` | Sperrbildschirm-Einstellungen mit hinzugefügtem Widget | Inhaltsbereich der Einstellungen, ≥ 1366 × 768 |
 | `de-05-desktop-host.png` | Desktop-Host mit Wiedergabe- und Systemkarte | Vollbild 1920 × 1032 |
 | `de-06-lautstaerke.png` | Lautstärkeregler mit Prozentwert, Gerätenamen, Stumm; Desktop-Host mit beiden Karten | Vollbild, bei Bedarf zugeschnitten |
@@ -151,32 +149,28 @@ Bilder hochladen. Der Store verlangt nur eines.
 
 ## Aufnehmen
 
-1. **Auf die Einreichungsversion aktualisieren.** Eingereicht wird 1.3.1.0;
-   die installierte Version muss dazu passen. Ist eine ältere Version
-   installiert, am schnellsten `CustomWidgets.msix` aus der
-   [Release v1.3.1](https://github.com/NHoart/WinWidget/releases/tag/v1.3.1)
-   herunterladen und installieren (das Release entsteht erst mit dem Tag
-   `v1.3.1`; bis dahin das lokal gebaute `CustomWidgets.msix` verwenden):
+1. **Auf die Einreichungsversion aktualisieren.** Für die nächste Submission
+   wird die Fassung nach dem Versions-Bump eingereicht (1.3.2.0), **nicht
+   1.3.1.0**: 1.3.1 zeigt noch die entfernte Temperatur-Kachel. Die installierte
+   Version muss zur Einreichung passen. Dafür das lokal gebaute
+   `CustomWidgets.msix` aus dem neuen Build verwenden (ein Release gibt es erst
+   mit dem Tag der Fassung):
 
    ```powershell
    Add-AppxPackage -Path "$env:USERPROFILE\Downloads\CustomWidgets.msix" -ForceApplicationShutdown
    ```
 
-   Das Release-Zertifikat ist bereits vertraut. Alternativ bietet der
-   Desktop-Host das Update im Banner an, sobald die tägliche Prüfung fällig ist;
-   der Zeitpunkt der letzten Prüfung überlebt einen Neustart, das kann also bis
-   zu 24 Stunden dauern. Danach prüfen:
+   Danach prüfen:
 
    ```powershell
    Get-AppxPackage CustomWidgets.WidgetProvider | Select-Object Name, Version, Status
    ```
 
-   Erwartet: `1.3.1.0`, `Ok`. Der Update-Banner muss danach verschwunden sein;
-   erscheint er weiterhin, ist die Installation nicht durchgelaufen und die
-   Bilder wären veraltet. Danach den Desktop-Host über das Startmenü neu starten
-   und das Widgets-Board einmal schließen und wieder öffnen, damit die Widgets
-   die neue Fassung laden. Die Sideloading-Fassung zeigt dieselbe Oberfläche wie
-   das Store-Paket, das ohne lokale Testsigatur nicht installierbar ist.
+   Erwartet: die gebaute Fassung (1.3.2.0 nach dem Bump), `Ok`. Danach den
+   Desktop-Host über das Startmenü neu starten und das Widgets-Board einmal
+   schließen und wieder öffnen, damit die Widgets die neue Fassung laden. Die
+   Sideloading-Fassung zeigt dieselbe Oberfläche wie das Store-Paket, das ohne
+   lokale Testsigatur nicht installierbar ist.
 
 2. **Störungen ausschalten.** Benachrichtigungen stummschalten (Einstellungen →
    System → Benachrichtigungen → Nicht stören), fremde Fenster schließen und

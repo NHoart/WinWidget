@@ -3,9 +3,9 @@ using System.Runtime.InteropServices;
 namespace CustomWidgets.WidgetProvider.Services;
 
 /// <summary>
-/// One PDH query with wildcard counters, shared by the GPU and temperature
-/// samplers. It owns the native handles; <see cref="PdhCounterSession"/> adds
-/// the five-minute retry policy both samplers use. Counter handles belong to
+/// One PDH query with wildcard counters, used by the GPU sampler. It owns the
+/// native handles; <see cref="PdhCounterSession"/> adds the five-minute retry
+/// policy the sampler uses. Counter handles belong to
 /// the query, so they become invalid after <see cref="Close"/> and
 /// <see cref="Dispose"/>.
 /// </summary>

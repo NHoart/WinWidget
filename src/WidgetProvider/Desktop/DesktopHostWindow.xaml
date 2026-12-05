@@ -756,7 +756,7 @@
                                  Margin="0,10,0,4"
                                  VerticalAlignment="Center">
                         <StackPanel x:Name="CpuStat" Margin="2,0">
-                            <TextBlock Text="CPU"
+                            <TextBlock Text="{x:Static local:SystemMetricLabels.Cpu}"
                                        Style="{StaticResource StatLabel}"
                                        HorizontalAlignment="Center"
                                        Margin="0,0,0,6" />
@@ -768,7 +768,7 @@
                                        Margin="0,7,0,0" />
                         </StackPanel>
                         <StackPanel x:Name="RamStat" Margin="2,0">
-                            <TextBlock Text="RAM"
+                            <TextBlock Text="{x:Static local:SystemMetricLabels.Ram}"
                                        Style="{StaticResource StatLabel}"
                                        HorizontalAlignment="Center"
                                        Margin="0,0,0,6" />
@@ -780,7 +780,7 @@
                                        Margin="0,7,0,0" />
                         </StackPanel>
                         <StackPanel x:Name="GpuStat" Margin="2,0">
-                            <TextBlock Text="GPU"
+                            <TextBlock Text="{x:Static local:SystemMetricLabels.Gpu}"
                                        Style="{StaticResource StatLabel}"
                                        HorizontalAlignment="Center"
                                        Margin="0,0,0,6" />
@@ -791,21 +791,8 @@
                                        TextAlignment="Center"
                                        Margin="0,7,0,0" />
                         </StackPanel>
-                        <StackPanel x:Name="TemperatureStat" Margin="2,0">
-                            <TextBlock Text="{x:Static local:SystemMetricLabels.Thermal}"
-                                       Style="{StaticResource StatLabel}"
-                                       HorizontalAlignment="Center"
-                                       Margin="0,0,0,6" />
-                            <desktop:MetricGauge x:Name="TemperatureGauge"
-                                                 Style="{StaticResource MetricGaugeStyle}"
-                                                 Unit="{x:Static local:SystemMetricLabels.ThermalUnit}" />
-                            <TextBlock x:Name="TemperatureDetail"
-                                       Style="{StaticResource StatDetail}"
-                                       TextAlignment="Center"
-                                       Margin="0,7,0,0" />
-                        </StackPanel>
                         <StackPanel x:Name="BatteryStat" Margin="2,0">
-                            <TextBlock Text="AKKU"
+                            <TextBlock Text="{x:Static local:SystemMetricLabels.Battery}"
                                        Style="{StaticResource StatLabel}"
                                        HorizontalAlignment="Center"
                                        Margin="0,0,0,6" />
@@ -941,7 +928,7 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Arbeitsspeicher"
+                                        <TextBlock Text="{x:Static local:SystemMetricLabels.Memory}"
                                                    Style="{StaticResource SettingRowLabel}" />
                                         <TextBlock Text="Belegter Arbeitsspeicher"
                                                    Style="{StaticResource SettingRowDetail}" />
@@ -993,39 +980,6 @@
                                                   Unchecked="OnMetricToggleChanged"
                                                   AutomationProperties.Name="GPU-Auslastung anzeigen"
                                                   ToolTip="GPU-Auslastung anzeigen" />
-                                </Grid>
-
-                                <Grid x:Name="TemperatureRow"
-                                      Margin="0,0,0,6"
-                                      Background="Transparent"
-                                      Cursor="Hand"
-                                      Tag="Temperature"
-                                      MouseLeftButtonDown="OnMetricRowMouseDown">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock x:Name="TemperatureSettingLabel"
-                                                   Text="Temperatur"
-                                                   Style="{StaticResource SettingRowLabel}" />
-                                        <TextBlock x:Name="TemperatureSettingDetail"
-                                                   Style="{StaticResource SettingRowDetail}" />
-                                    </StackPanel>
-                                    <TextBlock x:Name="TemperatureToggleValue"
-                                               Grid.Column="1"
-                                               Text="–"
-                                               Style="{StaticResource SettingRowValue}" />
-                                    <ToggleButton x:Name="TemperatureToggle"
-                                                  Grid.Column="2"
-                                                  Style="{StaticResource SwitchToggle}"
-                                                  Margin="8,0,0,0"
-                                                  VerticalAlignment="Center"
-                                                  Checked="OnMetricToggleChanged"
-                                                  Unchecked="OnMetricToggleChanged"
-                                                  AutomationProperties.Name="Temperatur anzeigen"
-                                                  ToolTip="Temperatur anzeigen" />
                                 </Grid>
 
                                 <Grid x:Name="BatteryRow"

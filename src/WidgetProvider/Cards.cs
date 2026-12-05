@@ -24,7 +24,6 @@ internal static class Cards
     internal const string ToggleSystemCpuVerb = "toggleSystemCpu";
     internal const string ToggleSystemRamVerb = "toggleSystemRam";
     internal const string ToggleSystemGpuVerb = "toggleSystemGpu";
-    internal const string ToggleSystemTemperatureVerb = "toggleSystemTemperature";
     internal const string ToggleSystemBatteryVerb = "toggleSystemBattery";
 
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
@@ -252,20 +251,13 @@ internal static class Cards
 
         bool showGpu = !small && selection.Gpu && snapshot.HasGpu;
 
-        // The medium card always has room for the temperature. The small card is
-        // sized for three values; without a battery the third slot is free, so
-        // the temperature takes it there.
-        bool showTemperature = selection.Temperature &&
-            snapshot.HasTemperature &&
-            (!small || !snapshot.HasBattery);
         bool showBattery = selection.Battery && snapshot.HasBattery;
         int valueCount = (selection.Cpu ? 1 : 0) +
             (selection.Ram ? 1 : 0) +
             (showGpu ? 1 : 0) +
-            (showTemperature ? 1 : 0) +
             (showBattery ? 1 : 0);
 
-        // The 3/4/5 thresholds live in SystemMetricsLayout; the rings scale
+        // The 3/4 thresholds live in SystemMetricsLayout; the rings scale
         // their own type with the ring height instead of the value flag.
         SystemMetricsFormat format = SystemMetricsLayout.For(small, valueCount);
 
@@ -275,8 +267,8 @@ internal static class Cards
         if (selection.Cpu)
         {
             tiles.Add(MetricTile.FromPercent(
-                "CPU",
-                "CPU %",
+                SystemMetricLabels.Cpu,
+                SystemMetricLabels.CpuWithUnit,
                 snapshot.CpuPercent,
                 small
                     ? null
@@ -287,17 +279,19 @@ internal static class Cards
 
         if (selection.Ram)
         {
-            // "RAM" keeps the small card's three value columns from wrapping,
-            // and the four/five-value medium card needs the short label as well.
-            string? ramDetail = small || format.Dense
+            // The short RAM label keeps the small card's three value columns
+            // from wrapping, and the four-value medium card needs it as well.
+            string? ramDetail = small
                 ? null
                 : format.CompactDetails
                     ? CompactMemoryDetail(snapshot)
                     : memoryDetail;
 
             tiles.Add(MetricTile.FromPercent(
-                small || format.CompactColumns ? "RAM" : "Arbeitsspeicher",
-                "RAM %",
+                small || format.CompactColumns
+                    ? SystemMetricLabels.Ram
+                    : SystemMetricLabels.Memory,
+                SystemMetricLabels.RamWithUnit,
                 snapshot.MemoryPercent,
                 ramDetail));
         }
@@ -308,26 +302,17 @@ internal static class Cards
         if (showGpu)
         {
             string gpuDetail = string.Empty;
-            if (!format.Dense && snapshot.GpuMemoryUsedBytes is ulong gpuMemory)
+            if (snapshot.GpuMemoryUsedBytes is ulong gpuMemory)
             {
                 string used = Gigabytes(gpuMemory);
                 gpuDetail = format.CompactColumns ? $"{used} GB" : $"{used} GB VRAM";
             }
 
             tiles.Add(MetricTile.FromPercent(
-                "GPU",
-                "GPU %",
+                SystemMetricLabels.Gpu,
+                SystemMetricLabels.GpuWithUnit,
                 snapshot.GpuPercent,
                 gpuDetail));
-        }
-
-        // The temperature comes from the ACPI thermal zones. Without a usable
-        // zone Windows exposes no counter, and the tile stays hidden.
-        if (showTemperature)
-        {
-            tiles.Add(MetricTile.FromTemperature(
-                snapshot.TemperatureCelsius,
-                small || format.Dense ? null : format.CompactColumns ? "Zone" : "Thermalzone"));
         }
 
         // A device without a battery never gets a battery column; the saved
@@ -344,7 +329,7 @@ internal static class Cards
 
             tiles.Add(MetricTile.FromBattery(
                 snapshot.BatteryPercent,
-                small || format.Dense ? null : batteryDetail));
+                small ? null : batteryDetail));
         }
 
         int columnWidth = small
@@ -530,31 +515,25 @@ internal static class Cards
         // host's button padding.
         var actions = new List<object>
         {
-            MetricToggleAction("CPU", selection.Cpu, ToggleSystemCpuVerb, small),
-            MetricToggleAction("RAM", selection.Ram, ToggleSystemRamVerb, small)
+            MetricToggleAction(SystemMetricLabels.Cpu, selection.Cpu, ToggleSystemCpuVerb, small),
+            MetricToggleAction(SystemMetricLabels.Ram, selection.Ram, ToggleSystemRamVerb, small)
         };
 
         if (!small && snapshot.HasGpu)
         {
-            actions.Add(MetricToggleAction("GPU", selection.Gpu, ToggleSystemGpuVerb));
-        }
-
-        // The small settings panel only offers the temperature when its third
-        // value slot is free; with a battery the small card stays CPU/RAM/Akku.
-        if (snapshot.HasTemperature && (!small || !snapshot.HasBattery))
-        {
-            // The small row has 268 px for three buttons; "Temp." keeps the
-            // same margin the previous CPU/RAM/Akku row had.
             actions.Add(MetricToggleAction(
-                small ? "Temp." : "Temperatur",
-                selection.Temperature,
-                ToggleSystemTemperatureVerb,
-                small));
+                SystemMetricLabels.Gpu,
+                selection.Gpu,
+                ToggleSystemGpuVerb));
         }
 
         if (snapshot.HasBattery)
         {
-            actions.Add(MetricToggleAction("Akku", selection.Battery, ToggleSystemBatteryVerb, small));
+            actions.Add(MetricToggleAction(
+                SystemMetricLabels.Battery,
+                selection.Battery,
+                ToggleSystemBatteryVerb,
+                small));
         }
 
         var headerItems = new List<object>
@@ -819,27 +798,16 @@ internal static class Cards
             return new MetricTile(
                 label,
                 ringLabel,
-                FormatReading(reading, "%"),
-                reading,
-                detail);
-        }
-
-        internal static MetricTile FromTemperature(double? value, string? detail)
-        {
-            int? reading = Round(value);
-            return new MetricTile(
-                SystemMetricLabels.Thermal,
-                SystemMetricLabels.ThermalWithUnit,
-                FormatReading(reading, SystemMetricLabels.ThermalUnit),
+                FormatReading(reading, SystemMetricLabels.PercentUnit),
                 reading,
                 detail);
         }
 
         internal static MetricTile FromBattery(int? value, string? detail) =>
             new(
-                "Akku",
-                "Akku %",
-                FormatReading(value, "%"),
+                SystemMetricLabels.Battery,
+                SystemMetricLabels.BatteryWithUnit,
+                FormatReading(value, SystemMetricLabels.PercentUnit),
                 value,
                 detail);
 

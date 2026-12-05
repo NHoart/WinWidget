@@ -11,14 +11,13 @@ Workflow brechen ab, wenn der Abschnitt fehlt oder leer ist.
   Windows-Board und auf dem Sperrbildschirm übertragen; standardmäßig bleiben
   dort das Systemdesign und das bisherige Verhalten erhalten.
 - Bei vier sichtbaren Systemwerten bleiben die Beschriftungen im Board
-  einzeilig: „Arbeitsspeicher“ wird zu „RAM“, die Thermalzonen-Detailzeile zu
-  „Zone“.
+  einzeilig: „Arbeitsspeicher“ wird zu „RAM“.
 - Im Board wechseln die Detailzeilen von CPU und Arbeitsspeicher ab drei
   sichtbaren Werten auf ihre kurze Form, die GPU-Zeile lässt bei vier Werten
-  „VRAM“ weg. Bei fünf Werten zeigt nur die CPU eine Detailzeile.
-- Die Temperatur-Kachel nennt ihre Quelle jetzt `ACPI °C`: Der Wert ist die
-  heißeste ACPI-Thermalzone, nicht das CPU-Die; eine echte CPU-Temperatur ist
-  ohne Kernel-Treiber oder Hersteller-SDK nicht lesbar.
+  „VRAM“ weg.
+- Die Temperaturanzeige wurde entfernt: Das System-Widget und der Desktop-Host
+  zeigen keine Temperatur mehr; die ACPI-Thermalzone war kein verlässlicher
+  Messwert für die CPU.
 
 ### Neu in 1.3.1
 

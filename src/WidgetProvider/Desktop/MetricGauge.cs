@@ -8,9 +8,8 @@ namespace CustomWidgets.WidgetProvider.Desktop;
 /// <summary>
 /// Circular gauge for one system value: a faint full ring, a value arc that
 /// fills clockwise from twelve o'clock, and the reading in the middle. Every
-/// metric uses its own 0–100 scale — percent for CPU, memory, GPU and battery,
-/// whole degrees Celsius for the temperature — so the arc shows the value
-/// relative to its own range. The drawing itself lives in <see cref="GaugeRing"/>
+/// metric uses its own 0–100 scale — percent for CPU, memory, GPU and battery —
+/// so the arc shows the value relative to its own range. The drawing itself lives in <see cref="GaugeRing"/>
 /// so the board's PNG rings use exactly the same geometry; this element adds the
 /// WPF size, the themed brushes and the automation peer. The host chooses the
 /// element's size; arc, stroke and type scale with it.
@@ -26,13 +25,6 @@ public sealed class MetricGauge : FrameworkElement
         typeof(double?),
         typeof(MetricGauge),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
-
-    /// <summary>Unit shown on its own line below the number, for example % or °C.</summary>
-    public static readonly DependencyProperty UnitProperty = DependencyProperty.Register(
-        nameof(Unit),
-        typeof(string),
-        typeof(MetricGauge),
-        new FrameworkPropertyMetadata("%", FrameworkPropertyMetadataOptions.AffectsRender));
 
     public static readonly DependencyProperty TrackProperty = DependencyProperty.Register(
         nameof(Track),
@@ -56,12 +48,6 @@ public sealed class MetricGauge : FrameworkElement
     {
         get => (double?)GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
-    }
-
-    public string Unit
-    {
-        get => (string)GetValue(UnitProperty);
-        set => SetValue(UnitProperty, value);
     }
 
     public Brush? Track
@@ -107,7 +93,7 @@ public sealed class MetricGauge : FrameworkElement
             center,
             size,
             Value,
-            Unit ?? string.Empty,
+            SystemMetricLabels.PercentUnit,
             ValueForeground,
             VisualTreeHelper.GetDpi(this).PixelsPerDip);
     }

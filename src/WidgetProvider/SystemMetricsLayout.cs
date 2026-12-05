@@ -1,12 +1,12 @@
 namespace CustomWidgets.WidgetProvider;
 
 /// <summary>
-/// The single owner of the System card's value-count layout: the 3/4/5 compact
-/// steps, the ring height and the figure size. The board steps through three
-/// forms as columns narrow — short detail lines from three values, short labels
-/// from four, and the dense layout from five — while the desktop host shares
-/// the five-value rule. Keeping the numbers here stops the renderers and their
-/// flags from drifting apart.
+/// The single owner of the System card's value-count layout: the 3/4 compact
+/// steps, the ring height and the figure size. The board steps through two
+/// forms as columns narrow — short detail lines from three values and short
+/// labels from four — while the desktop host shares the four-value rule.
+/// Keeping the numbers here stops the renderers and their flags from drifting
+/// apart.
 /// </summary>
 internal static class SystemMetricsLayout
 {
@@ -19,15 +19,12 @@ internal static class SystemMetricsLayout
     /// <summary>Visible values from which the small card's figures step down.</summary>
     private const int SmallCompactValuesValueCount = 3;
 
-    /// <summary>Visible values from which the shared dense layout applies.</summary>
-    private const int DenseValueCount = 5;
-
     /// <summary>The ring height of the small card.</summary>
     private const int SmallGaugeHeight = 40;
 
     /// <summary>
     /// The board layout for a card with this many visible values. The small
-    /// card never shows details or the dense form.
+    /// card never shows details.
     /// </summary>
     internal static SystemMetricsFormat For(bool small, int visibleValues) => new(
         CompactValues: small
@@ -35,7 +32,6 @@ internal static class SystemMetricsLayout
             : visibleValues >= CompactColumnsValueCount,
         CompactDetails: !small && visibleValues >= CompactDetailsValueCount,
         CompactColumns: !small && visibleValues >= CompactColumnsValueCount,
-        Dense: !small && visibleValues >= DenseValueCount,
         GaugeHeight: small ? SmallGaugeHeight : MediumGaugeHeight(visibleValues),
         ValueSize: small
             ? "small"
@@ -49,26 +45,27 @@ internal static class SystemMetricsLayout
     /// <summary>The ring height for the number of visible values.</summary>
     private static int MediumGaugeHeight(int visibleValues) => visibleValues switch
     {
-        >= 5 => 52,
         4 => 60,
         3 => 72,
         2 => 84,
         _ => 90
     };
 
-    /// <summary>Visible values from which the desktop host switches to compact.</summary>
-    internal static bool IsCompact(int visibleValues) => visibleValues >= DenseValueCount;
+    /// <summary>
+    /// Visible values from which the desktop host switches to the short detail
+    /// lines; the card uses the same threshold for its compact columns.
+    /// </summary>
+    internal static bool IsCompact(int visibleValues) =>
+        visibleValues >= CompactColumnsValueCount;
 }
 
 /// <summary>
 /// The System card's layout for one value count. The names say what changes
-/// rather than how many columns there are: the compact columns still apply at
-/// five values, where the dense form hides the detail lines.
+/// rather than how many columns there are.
 /// </summary>
 internal readonly record struct SystemMetricsFormat(
     bool CompactValues,
     bool CompactDetails,
     bool CompactColumns,
-    bool Dense,
     int GaugeHeight,
     string ValueSize);
