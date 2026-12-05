@@ -8,16 +8,17 @@ using Microsoft.Windows.Widgets.Providers;
 namespace CustomWidgets.WidgetProvider;
 
 /// <summary>
-/// Builds the Adaptive Card payloads. Cards intentionally use only host-theme
-/// colors (default text, isSubtle, and the accent color for the editor's
-/// "Fertig" link) so light and dark mode both render correctly without a
-/// separate template per theme.
+/// Builds the Adaptive Card host-theme payloads. The base cards intentionally
+/// use only host-theme colors (default text, isSubtle, and the accent color for
+/// the settings panel's "Fertig" link) so light and dark mode both render
+/// correctly. The optional BoardTheme post-processor adds a design background
+/// and explicit light/dark text when the user opts in.
 /// </summary>
 internal static class Cards
 {
     internal const string OpenSourceAppVerb = "openSourceApp";
-    internal const string EditSystemVerb = "editSystemMetrics";
-    internal const string CloseSystemEditorVerb = "closeSystemMetricsEditor";
+    internal const string OpenSystemSettingsVerb = "editSystemMetrics";
+    internal const string CloseSystemSettingsVerb = "closeSystemMetricsEditor";
     internal const string ToggleSystemCpuVerb = "toggleSystemCpu";
     internal const string ToggleSystemRamVerb = "toggleSystemRam";
     internal const string ToggleSystemGpuVerb = "toggleSystemGpu";
@@ -232,7 +233,7 @@ internal static class Cards
     {
         bool small = size == WidgetSize.Small;
         return editing
-            ? SystemEditor(snapshot, small, selection)
+            ? SystemSettings(snapshot, small, selection)
             : SystemSummary(snapshot, small, selection);
     }
 
@@ -261,8 +262,8 @@ internal static class Cards
             (showBattery ? 1 : 0);
 
         // The medium card's fourth value (GPU) and the small card's inline
-        // pencil leave less width per column, so full values like "100 %" use
-        // the medium font instead of the large one.
+        // settings gear leave less width per column, so full values like
+        // "100 %" use the medium font instead of the large one.
         bool compactValues = small ? valueCount >= 3 : valueCount >= 4;
 
         // Five values leave roughly 60 px per column: the labels drop to their
@@ -339,9 +340,9 @@ internal static class Cards
 
         if (small)
         {
-            // The small card has only 82 px of content. Keeping the pencil in
-            // the value row instead of a button header leaves room for all
-            // three values even when the host renders 40 px buttons.
+            // The small card has only 82 px of content. Keeping the settings
+            // gear in the value row instead of a button header leaves room for
+            // all three values even when the host renders 40 px buttons.
             var smallBody = new List<object>
             {
                 new
@@ -381,7 +382,7 @@ internal static class Cards
 
         var body = new List<object>
         {
-            SystemHeader(headerItems, PencilAction("✎ Werte"))
+            SystemHeader(headerItems, SettingsAction("\u2699 Einstellungen"))
         };
 
         if (columns.Count > 0)
@@ -410,8 +411,9 @@ internal static class Cards
     }
 
     /// <summary>
-    /// Small summary row: the visible values and the pencil share one row, so
-    /// the card keeps its header line and still fits the 82 px content height.
+    /// Small summary row: the visible values and the settings gear share one
+    /// row, so the card keeps its header line and still fits the 82 px content
+    /// height.
     /// </summary>
     private static object SystemSmallValueRow(IReadOnlyList<object> stats)
     {
@@ -438,6 +440,8 @@ internal static class Cards
             });
         }
 
+        // The small card has no room for a text label next to the gear; the
+        // medium card names the same action "⚙ Einstellungen".
         columns.Add(new
         {
             type = "Column",
@@ -449,7 +453,7 @@ internal static class Cards
                 {
                     type = "ActionSet",
                     spacing = "none",
-                    actions = new object[] { PencilAction("✎") }
+                    actions = new object[] { SettingsAction("\u2699") }
                 }
             }
         });
@@ -462,22 +466,22 @@ internal static class Cards
         };
     }
 
-    private static object PencilAction(string title)
+    private static object SettingsAction(string title)
     {
         return new
         {
             type = "Action.Execute",
             title,
-            verb = EditSystemVerb,
+            verb = OpenSystemSettingsVerb,
             associatedInputs = "none"
         };
     }
 
     /// <summary>
-    /// In-card value picker. It replaces the summary while it is open, so the
-    /// small card does not need room for both the editor and the values.
+    /// In-card settings panel. It replaces the summary while it is open, so the
+    /// small card does not need room for both the settings and the values.
     /// </summary>
-    private static string SystemEditor(
+    private static string SystemSettings(
         SystemSnapshot snapshot,
         bool small,
         SystemMetricSelection selection)
@@ -496,7 +500,7 @@ internal static class Cards
             actions.Add(MetricToggleAction("GPU", selection.Gpu, ToggleSystemGpuVerb));
         }
 
-        // The small editor only offers the temperature when its third
+        // The small settings panel only offers the temperature when its third
         // value slot is free; with a battery the small card stays CPU/RAM/Akku.
         if (snapshot.HasTemperature && (!small || !snapshot.HasBattery))
         {
@@ -519,7 +523,7 @@ internal static class Cards
             new
             {
                 type = "TextBlock",
-                text = small ? "Werte" : "Angezeigte Werte",
+                text = "Einstellungen",
                 size = small ? "small" : "medium",
                 weight = "bolder",
                 spacing = "none",
@@ -538,7 +542,7 @@ internal static class Cards
 
         var body = new List<object>
         {
-            SystemEditorHeader(headerItems)
+            SystemSettingsHeader(headerItems)
         };
 
         // The medium card has room for two rows; splitting every 3+ toggle
@@ -595,17 +599,17 @@ internal static class Cards
     }
 
     /// <summary>
-    /// Editor header with a compact "Fertig" text action instead of a button.
+    /// Settings header with a compact "Fertig" text action instead of a button.
     /// A button header plus the toggle row would take 80 of the small card's
     /// 82 px before any host margin.
     /// </summary>
-    private static object SystemEditorHeader(IReadOnlyList<object> leftItems)
+    private static object SystemSettingsHeader(IReadOnlyList<object> leftItems)
     {
         object closeAction = new
         {
             type = "Action.Execute",
             title = "Fertig",
-            verb = CloseSystemEditorVerb,
+            verb = CloseSystemSettingsVerb,
             associatedInputs = "none"
         };
 
@@ -615,8 +619,8 @@ internal static class Cards
             spacing = "none",
             columns = new object[]
             {
-                // The whole header closes the editor, so the small card gets a
-                // large target even though "Fertig" itself is only text.
+                // The whole header closes the settings panel, so the small card
+                // gets a large target even though "Fertig" itself is only text.
                 new
                 {
                     type = "Column",

@@ -3,6 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
@@ -37,6 +38,8 @@ public partial class DesktopHostWindow : Window
         Interval = TimeSpan.FromMilliseconds(250)
     };
     private readonly DesktopHostSettings _settings;
+    private readonly List<ThemeTileVisual> _themeTiles = new();
+    private IReadOnlyList<WidgetTheme> _themes = Array.Empty<WidgetTheme>();
 
     private HwndSource? _source;
     private bool? _desktopVisible;
@@ -51,6 +54,7 @@ public partial class DesktopHostWindow : Window
     private string? _sourceAppUserModelId;
     private bool _updatingVolumeSlider;
     private bool _updatingMetricToggles;
+    private bool _updatingBoardThemeToggle;
     private bool _hasBattery;
     private bool _hasGpu = true;
     private bool _hasTemperature = true;
@@ -87,6 +91,13 @@ public partial class DesktopHostWindow : Window
             Left = SystemParameters.WorkArea.Right - Width - DesktopMargin;
             Top = SystemParameters.WorkArea.Top + DesktopMargin;
         }
+
+        // Read the default palette from this window's XAML before the first
+        // theme is applied; Build takes that default explicitly, so a later
+        // theme change cannot alter the gallery's Graphit entry.
+        _themes = WidgetThemes.Build(WidgetTheme.FromWindowResources(Resources));
+        InitializeThemeGallery();
+        ApplyTheme(WidgetThemes.Find(_themes, _settings.Theme), persist: false);
 
         EnsureVisible();
         SyncMetricToggles();
@@ -243,7 +254,7 @@ public partial class DesktopHostWindow : Window
         MediaLinkArea.ToolTip = canOpenSourceApp ? "In der Player-App öffnen" : null;
         if (!canOpenSourceApp)
         {
-            MediaLinkHighlight.Background = Brushes.Transparent;
+            MediaLinkHighlight.ClearValue(Border.BackgroundProperty);
         }
 
         if (available)
@@ -367,11 +378,10 @@ public partial class DesktopHostWindow : Window
         bool compact = SystemMetricsLayout.IsCompact(columns);
         ApplyStatDetails(compact);
 
-        // While the editor owns the card face, the values stay hidden so their
-        // text cannot shine through or peek around the editor panel.
-        bool editing = MetricsEditor.Visibility == Visibility.Visible;
+        // The settings panel is an opaque surface above the cards, so the
+        // values can stay visible underneath it.
         bool anyVisible = columns > 0;
-        SystemMetricsGrid.Visibility = Shown(anyVisible && !editing);
+        SystemMetricsGrid.Visibility = Shown(anyVisible);
         if (anyVisible)
         {
             SystemMetricsGrid.Columns = columns;
@@ -386,10 +396,10 @@ public partial class DesktopHostWindow : Window
             BatteryValue.Style = valueStyle;
         }
 
-        MetricsEmptyState.Visibility = Shown(!anyVisible && !editing);
+        MetricsEmptyState.Visibility = Shown(!anyVisible);
 
-        // The editor repeats each value, so the effect of a switch is visible
-        // without closing it; hidden values are dimmed there.
+        // The settings panel repeats each value, so the effect of a switch is
+        // visible without closing it; hidden values are dimmed there.
         CpuToggleValue.Opacity = _settings.ShowCpu ? 1 : 0.45;
         RamToggleValue.Opacity = _settings.ShowRam ? 1 : 0.45;
         GpuToggleValue.Opacity = gpuVisible ? 1 : 0.45;
@@ -398,26 +408,28 @@ public partial class DesktopHostWindow : Window
 
         GpuToggle.IsEnabled = _hasGpu;
         GpuRow.Cursor = _hasGpu ? Cursors.Hand : Cursors.Arrow;
-        GpuEditorLabel.Foreground = (Brush)FindResource(
+        GpuSettingLabel.SetResourceReference(
+            TextBlock.ForegroundProperty,
             _hasGpu ? "PrimaryTextBrush" : "TertiaryTextBrush");
-        GpuEditorDetail.Text = _hasGpu
+        GpuSettingDetail.Text = _hasGpu
             ? "Last der Grafik-Engine"
             : "Keine GPU gefunden";
 
         TemperatureToggle.IsEnabled = _hasTemperature;
         TemperatureRow.Cursor = _hasTemperature ? Cursors.Hand : Cursors.Arrow;
-        TemperatureEditorLabel.SetResourceReference(
+        TemperatureSettingLabel.SetResourceReference(
             TextBlock.ForegroundProperty,
             _hasTemperature ? "PrimaryTextBrush" : "TertiaryTextBrush");
-        TemperatureEditorDetail.Text = _hasTemperature
+        TemperatureSettingDetail.Text = _hasTemperature
             ? "ACPI-Thermalzone"
             : "Keine Thermalzone gefunden";
 
         BatteryToggle.IsEnabled = _hasBattery;
         BatteryRow.Cursor = _hasBattery ? Cursors.Hand : Cursors.Arrow;
-        BatteryEditorLabel.Foreground = (Brush)FindResource(
+        BatterySettingLabel.SetResourceReference(
+            TextBlock.ForegroundProperty,
             _hasBattery ? "PrimaryTextBrush" : "TertiaryTextBrush");
-        BatteryEditorDetail.Text = _hasBattery
+        BatterySettingDetail.Text = _hasBattery
             ? "Ladestand und Netzbetrieb"
             : "Kein Akku vorhanden";
 
@@ -477,27 +489,268 @@ public partial class DesktopHostWindow : Window
         }
     }
 
-    private void OnEditClick(object sender, RoutedEventArgs e)
+    private void OnSettingsClick(object sender, RoutedEventArgs e)
     {
-        bool open = MetricsEditor.Visibility != Visibility.Visible;
-        MetricsEditor.Visibility = Shown(open);
+        bool open = SettingsOverlay.Visibility != Visibility.Visible;
+        SetSettingsOpen(open);
+        Log.Info(open ? "Desktop settings opened." : "Desktop settings closed.");
+    }
 
-        EditButton.Background = (Brush)FindResource(
-            open ? "AccentSoftBrush" : "ButtonBrush");
-        EditButton.Foreground = (Brush)FindResource(
-            open ? "AccentBrush" : "PrimaryTextBrush");
-        EditButton.ToolTip = open
-            ? "Bearbeitung schließen"
-            : "Angezeigte Werte bearbeiten";
+    private void OnSettingsCloseClick(object sender, RoutedEventArgs e)
+    {
+        SetSettingsOpen(false);
+        Log.Info("Desktop settings closed.");
+    }
 
+    /// <summary>
+    /// The settings panel holds every option of the host: the visible system
+    /// values and the design. It covers the cards and a pending update banner,
+    /// so its height does not depend on whether a banner is visible.
+    /// </summary>
+    private void SetSettingsOpen(bool open)
+    {
         if (open)
         {
             SyncMetricToggles();
+            SyncBoardThemeToggle();
+            MarkThemeSelection(WidgetThemes.Find(_themes, _settings.Theme));
         }
 
+        SettingsOverlay.Visibility = Shown(open);
         ApplyMetricLayout();
-        Log.Info(open ? "Desktop metric editor opened." : "Desktop metric editor closed.");
     }
+
+    private void OnBoardThemeToggleChanged(object sender, RoutedEventArgs e)
+    {
+        if (_updatingBoardThemeToggle || !IsLoaded)
+        {
+            return;
+        }
+
+        bool requested = BoardThemeToggle.IsChecked == true;
+        _settings.BoardTheme = requested;
+        if (!PublishBoardTheme())
+        {
+            // Do not leave the switch claiming a state that could not be
+            // written. The detail line explains what happened.
+            _settings.BoardTheme = !requested;
+            SyncBoardThemeToggle();
+            BoardThemeDetail.Text = "Konnte nicht übernommen werden";
+        }
+
+        SaveSettings();
+        Log.Info($"Windows-board theme {(_settings.BoardTheme ? "enabled" : "disabled")}.");
+    }
+
+    /// <summary>
+    /// Reflects the saved option without writing it back or touching the board
+    /// file while the settings panel is only being opened.
+    /// </summary>
+    private void SyncBoardThemeToggle()
+    {
+        _updatingBoardThemeToggle = true;
+        try
+        {
+            BoardThemeToggle.IsChecked = _settings.BoardTheme;
+        }
+        finally
+        {
+            _updatingBoardThemeToggle = false;
+        }
+    }
+
+    private bool PublishBoardTheme()
+    {
+        bool published = BoardThemePublisher.Publish(
+            WidgetThemes.Find(_themes, _settings.Theme),
+            _settings.BoardTheme);
+
+        BoardThemeDetail.Text = _settings.BoardTheme
+            ? (published
+                ? "Board und Sperrbildschirm aktiv"
+                : "Board-Design nicht gespeichert")
+            : (published
+                ? "und auf dem Sperrbildschirm"
+                : "Board-Design nicht entfernt");
+        return published;
+    }
+
+    private void OnThemeTileClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: WidgetTheme theme })
+        {
+            ApplyTheme(theme, persist: true);
+        }
+    }
+
+    private void ApplyTheme(WidgetTheme theme, bool persist)
+    {
+        ThemePalette.Apply(Resources, theme);
+        _settings.Theme = theme.Key;
+        MarkThemeSelection(theme);
+        PublishBoardTheme();
+
+        // A few colours are assigned in code; the parts that own them re-run so
+        // they pick up the new brushes.
+        ApplyMetricLayout();
+        if (IsLoaded)
+        {
+            RefreshVolume();
+        }
+
+        if (!persist)
+        {
+            return;
+        }
+
+        SaveSettings();
+        Log.Info($"Desktop theme set to {theme.Key} ({theme.Name}).");
+    }
+
+    private void MarkThemeSelection(WidgetTheme selected)
+    {
+        foreach (ThemeTileVisual tile in _themeTiles)
+        {
+            bool isSelected = string.Equals(
+                tile.Theme.Key,
+                selected.Key,
+                StringComparison.Ordinal);
+            tile.Preview.BorderBrush = new SolidColorBrush(
+                isSelected ? tile.Theme.Accent : tile.Theme.CardBorderTop);
+            tile.Check.Visibility = Shown(isSelected);
+        }
+    }
+
+    private void InitializeThemeGallery()
+    {
+        ThemeGrid.Children.Clear();
+        _themeTiles.Clear();
+
+        foreach (WidgetTheme theme in _themes)
+        {
+            Border preview = CreateThemePreview(theme, out TextBlock check);
+            var tile = new Button
+            {
+                Style = (Style)FindResource("ThemeTileButton"),
+                Tag = theme,
+                Content = preview,
+                ToolTip = $"Design „{theme.Name}“ – {theme.Description}",
+                Margin = new Thickness(5)
+            };
+            AutomationProperties.SetName(
+                tile,
+                $"Design {theme.Name} wählen. {theme.Description}");
+            tile.Click += OnThemeTileClick;
+
+            ThemeGrid.Children.Add(tile);
+            _themeTiles.Add(new ThemeTileVisual(theme, preview, check));
+        }
+    }
+
+    /// <summary>
+    /// Builds one gallery swatch from the theme itself: gradient, text tones and
+    /// accent are the values the window would show after picking it.
+    /// </summary>
+    private static Border CreateThemePreview(WidgetTheme theme, out TextBlock check)
+    {
+        var preview = new Border
+        {
+            CornerRadius = new CornerRadius(13),
+            BorderThickness = new Thickness(2),
+            BorderBrush = new SolidColorBrush(theme.CardBorderTop),
+            Background = theme.CreateCardBrush(),
+            Padding = new Thickness(13, 10, 13, 10),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+
+        var content = new Grid();
+        content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+        var header = new Grid();
+        var label = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        label.Children.Add(new Border
+        {
+            Width = 8,
+            Height = 8,
+            CornerRadius = new CornerRadius(4),
+            Background = new SolidColorBrush(theme.Accent),
+            VerticalAlignment = VerticalAlignment.Center
+        });
+        label.Children.Add(new TextBlock
+        {
+            Text = theme.Name,
+            FontSize = 12,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = new SolidColorBrush(theme.PrimaryText),
+            Margin = new Thickness(7, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center
+        });
+        header.Children.Add(label);
+
+        check = new TextBlock
+        {
+            Text = "\uE73E",
+            FontFamily = new FontFamily("Segoe MDL2 Assets"),
+            FontSize = 11,
+            Foreground = new SolidColorBrush(theme.Accent),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center,
+            Visibility = Visibility.Collapsed
+        };
+        header.Children.Add(check);
+        content.Children.Add(header);
+
+        var note = new TextBlock
+        {
+            Text = theme.Note,
+            FontSize = 9.5,
+            Foreground = new SolidColorBrush(theme.SecondaryText),
+            Margin = new Thickness(0, 3, 0, 0),
+            TextTrimming = TextTrimming.CharacterEllipsis
+        };
+        Grid.SetRow(note, 1);
+        content.Children.Add(note);
+
+        var swatches = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Margin = new Thickness(0, 9, 0, 0)
+        };
+        // The settings panel shows the six designs in three columns, which
+        // leaves about 105 px inside each preview; the bars stay inside it.
+        swatches.Children.Add(ThemeBar(theme.PrimaryText, 24));
+        swatches.Children.Add(ThemeBar(theme.SecondaryText, 14));
+        swatches.Children.Add(ThemeBar(theme.TertiaryText, 8));
+        Border accentBar = ThemeBar(theme.Accent, 28);
+        accentBar.Margin = new Thickness(6, 0, 0, 0);
+        swatches.Children.Add(accentBar);
+        Grid.SetRow(swatches, 2);
+        content.Children.Add(swatches);
+
+        preview.Child = content;
+        return preview;
+    }
+
+    private static Border ThemeBar(Color color, double width) => new()
+    {
+        Width = width,
+        Height = 4,
+        CornerRadius = new CornerRadius(2),
+        Background = new SolidColorBrush(color),
+        Margin = new Thickness(0, 0, 4, 0)
+    };
+
+    /// <summary>A gallery tile and the parts that show its selection state.</summary>
+    private sealed record ThemeTileVisual(
+        WidgetTheme Theme,
+        Border Preview,
+        TextBlock Check);
 
     private void OnMetricToggleChanged(object sender, RoutedEventArgs e)
     {
@@ -580,8 +833,8 @@ public partial class DesktopHostWindow : Window
         }
     }
 
-    // Clicks inside the editor must not start the card drag.
-    private void OnEditorMouseLeftButtonDown(object sender, MouseButtonEventArgs e) =>
+    // Clicks on the empty state must not start the card drag.
+    private void OnEmptyStateMouseLeftButtonDown(object sender, MouseButtonEventArgs e) =>
         e.Handled = true;
 
     private void SaveSettings()
@@ -679,12 +932,14 @@ public partial class DesktopHostWindow : Window
     {
         if (!string.IsNullOrWhiteSpace(_sourceAppUserModelId))
         {
-            MediaLinkHighlight.Background = (Brush)FindResource("ButtonHoverBrush");
+            MediaLinkHighlight.SetResourceReference(
+                Border.BackgroundProperty,
+                "ButtonHoverBrush");
         }
     }
 
     private void OnMediaLinkMouseLeave(object sender, MouseEventArgs e) =>
-        MediaLinkHighlight.Background = Brushes.Transparent;
+        MediaLinkHighlight.ClearValue(Border.BackgroundProperty);
 
     private void OpenSourceApp()
     {
@@ -776,7 +1031,8 @@ public partial class DesktopHostWindow : Window
             : $"Lautstärke: {percent} %";
         MuteButton.ToolTip = muted ? "Ton einschalten" : "Stummschalten";
         MuteButton.Content = muted ? "\uE74F" : "\uE767";
-        MuteButton.Foreground = (Brush)FindResource(
+        MuteButton.SetResourceReference(
+            Control.ForegroundProperty,
             muted ? "AccentBrush" : "PrimaryTextBrush");
         VolumeMutedText.Visibility = muted ? Visibility.Visible : Visibility.Collapsed;
 

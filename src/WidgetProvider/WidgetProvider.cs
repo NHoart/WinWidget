@@ -1,3 +1,4 @@
+using System.IO;
 using System.Runtime.InteropServices;
 using CustomWidgets.WidgetProvider.Services;
 using Microsoft.Windows.Widgets;
@@ -26,6 +27,8 @@ internal sealed class WidgetProvider : IWidgetProvider
 
     private static int _initialized;
     private static CancellationTokenSource? _mediaDebounce;
+    private static CancellationTokenSource? _boardThemeDebounce;
+    private static FileSystemWatcher? _boardThemeWatcher;
     private static SystemSnapshot? _lastSystemSnapshot;
 
     static WidgetProvider()
@@ -59,6 +62,92 @@ internal sealed class WidgetProvider : IWidgetProvider
 
     public static bool WaitForNoWidgets(TimeSpan timeout) => NoWidgetsEvent.Wait(timeout);
 
+    /// <summary>
+    /// Watches the optional design file published by the desktop host. A theme
+    /// change must reach already-pinned widgets without waiting for the next
+    /// media or metrics event.
+    /// </summary>
+    private static void StartBoardThemeWatcher()
+    {
+        try
+        {
+            string? directory = Path.GetDirectoryName(BoardTheme.SettingsPath);
+            if (string.IsNullOrEmpty(directory))
+            {
+                return;
+            }
+
+            Directory.CreateDirectory(directory);
+            var watcher = new FileSystemWatcher(
+                directory,
+                Path.GetFileName(BoardTheme.SettingsPath))
+            {
+                NotifyFilter = NotifyFilters.FileName |
+                    NotifyFilters.LastWrite |
+                    NotifyFilters.CreationTime |
+                    NotifyFilters.Size
+            };
+
+            watcher.Changed += OnBoardThemeFileChanged;
+            watcher.Created += OnBoardThemeFileChanged;
+            watcher.Deleted += OnBoardThemeFileChanged;
+            watcher.Renamed += (_, e) => OnBoardThemeFileChanged(null, e);
+            watcher.Error += (_, e) =>
+                Log.Warn($"Board theme watcher failed: {e.GetException().Message}");
+            watcher.EnableRaisingEvents = true;
+            _boardThemeWatcher = watcher;
+        }
+        catch (Exception ex)
+        {
+            Log.Warn(
+                $"Board theme watcher could not start: {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+    private static void OnBoardThemeFileChanged(object? sender, FileSystemEventArgs e)
+    {
+        var cts = new CancellationTokenSource();
+        CancellationTokenSource? previous = Interlocked.Exchange(ref _boardThemeDebounce, cts);
+
+        try
+        {
+            previous?.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            // The previous debounce task already finished.
+        }
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                // The host replaces the file atomically; coalesce the common
+                // Created/Changed/Renamed burst into one refresh.
+                await Task.Delay(200, cts.Token).ConfigureAwait(false);
+                await RefreshAllAsync().ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                // Superseded by a newer theme change.
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Board-theme-triggered widget refresh failed.", ex);
+            }
+            finally
+            {
+                cts.Dispose();
+            }
+        });
+    }
+
+    private static async Task RefreshAllAsync()
+    {
+        await RefreshDefinitionAsync(WidgetIds.NowPlaying).ConfigureAwait(false);
+        await RefreshDefinitionAsync(WidgetIds.System).ConfigureAwait(false);
+    }
+
     /// <summary>Starts media tracking and pushes fresh content for recovered widgets.</summary>
     public static void Initialize()
     {
@@ -68,6 +157,7 @@ internal sealed class WidgetProvider : IWidgetProvider
         }
 
         Log.Info("Widget provider initialized.");
+        StartBoardThemeWatcher();
         _ = Media.InitializeAsync();
         _ = RefreshDefinitionAsync(WidgetIds.NowPlaying);
         _ = RefreshDefinitionAsync(WidgetIds.System);
@@ -124,13 +214,13 @@ internal sealed class WidgetProvider : IWidgetProvider
         RunSafely("OnActionInvoked", () =>
         {
             // The context object is only valid during the callback; Track copies
-            // the fields this provider needs. An edit action proves that the card
-            // exists and may restore a widget missed during recovery; other late
+            // the fields this provider needs. A settings action proves that the
+            // card exists and may restore a widget missed during recovery; late
             // actions must not resurrect a widget the host already removed.
             WidgetContext context = actionInvokedArgs.WidgetContext;
             bool canAdd = string.Equals(
                 actionInvokedArgs.Verb,
-                Cards.EditSystemVerb,
+                Cards.OpenSystemSettingsVerb,
                 StringComparison.Ordinal);
             Track(context, addIfMissing: canAdd);
             HandleAction(actionInvokedArgs.Verb, context.Id);
@@ -146,12 +236,12 @@ internal sealed class WidgetProvider : IWidgetProvider
                 _ = OpenSourceAppAsync();
                 return;
 
-            case Cards.EditSystemVerb:
-                SetSystemEditor(widgetId, editing: true);
+            case Cards.OpenSystemSettingsVerb:
+                SetSystemSettings(widgetId, editing: true);
                 return;
 
-            case Cards.CloseSystemEditorVerb:
-                SetSystemEditor(widgetId, editing: false);
+            case Cards.CloseSystemSettingsVerb:
+                SetSystemSettings(widgetId, editing: false);
                 return;
 
             case Cards.ToggleSystemCpuVerb:
@@ -179,15 +269,15 @@ internal sealed class WidgetProvider : IWidgetProvider
     }
 
     /// <summary>
-    /// Opens or closes the in-card value picker for one pinned System widget.
-    /// The editor is per widget; the selected values are shared by all System
+    /// Opens or closes the in-card settings panel for one pinned System widget.
+    /// The panel is per widget; the selected values are shared by all System
     /// cards on the board.
     /// </summary>
-    private static void SetSystemEditor(string? widgetId, bool editing)
+    private static void SetSystemSettings(string? widgetId, bool editing)
     {
         if (string.IsNullOrEmpty(widgetId))
         {
-            Log.Warn($"System value editor action without a widget id (editing: {editing}).");
+            Log.Warn($"System settings action without a widget id (editing: {editing}).");
             return;
         }
 
@@ -207,14 +297,15 @@ internal sealed class WidgetProvider : IWidgetProvider
 
         if (!found)
         {
-            Log.Warn($"System value editor action for unknown widget '{widgetId}'.");
+            Log.Warn($"System settings action for unknown widget '{widgetId}'.");
             return;
         }
 
-        Log.Info($"System widget '{widgetId}': value editor {(editing ? "opened" : "closed")}.");
+        Log.Info($"System widget '{widgetId}': settings panel {(editing ? "opened" : "closed")}.");
 
         // Toggling should feel instant: reuse the last measurement while the
-        // editor is open. Closing takes a fresh measurement for the summary.
+        // settings panel is open. Closing takes a fresh measurement for the
+        // summary.
         _ = RefreshDefinitionAsync(WidgetIds.System, useCachedSystemSnapshot: editing);
     }
 
@@ -342,6 +433,8 @@ internal sealed class WidgetProvider : IWidgetProvider
                 return;
             }
 
+            BoardTheme? boardTheme = BoardTheme.Load();
+
             switch (definitionId)
             {
                 case WidgetIds.NowPlaying:
@@ -349,7 +442,10 @@ internal sealed class WidgetProvider : IWidgetProvider
                     MediaSnapshot media = await Media.GetSnapshotAsync().ConfigureAwait(false);
                     foreach (WidgetSnapshot target in targets)
                     {
-                        await PushAsync(target.Id, Cards.NowPlaying(media, target.Size)).ConfigureAwait(false);
+                        string template = BoardTheme.Apply(
+                            Cards.NowPlaying(media, target.Size),
+                            boardTheme);
+                        await PushAsync(target.Id, template).ConfigureAwait(false);
                     }
 
                     break;
@@ -372,10 +468,10 @@ internal sealed class WidgetProvider : IWidgetProvider
 
                     foreach (WidgetSnapshot target in targets)
                     {
-                        await PushAsync(
-                            target.Id,
-                            Cards.SystemWidget(metrics, target.Size, selection, target.Editing))
-                            .ConfigureAwait(false);
+                        string template = BoardTheme.Apply(
+                            Cards.SystemWidget(metrics, target.Size, selection, target.Editing),
+                            boardTheme);
+                        await PushAsync(target.Id, template).ConfigureAwait(false);
                     }
 
                     break;

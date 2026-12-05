@@ -18,8 +18,10 @@
         FontFamily="Segoe UI Variable Text, Segoe UI">
 
     <Window.Resources>
-        <!-- Palette. Diese Werte sind die einzige Quelle: scripts\GenerateAssets.ps1
-             liest sie für die Picker-Symbole und -Screenshots direkt hier aus. -->
+        <!-- Standardpalette (Graphit). Diese Werte sind die einzige Quelle:
+             scripts\GenerateAssets.ps1 liest sie für die Picker-Symbole und
+             -Screenshots, und der Desktop-Host liest sie beim Start als Design
+             „Graphit“. Die fünf weiteren Designs stehen in Desktop\WidgetTheme.cs. -->
 
         <!-- Flächen: nahezu deckendes Graphit mit einem sehr leichten Verlauf. -->
         <LinearGradientBrush x:Key="CardBrush" StartPoint="0,0" EndPoint="0,1">
@@ -30,6 +32,13 @@
             <GradientStop Color="#2BFFFFFF" Offset="0" />
             <GradientStop Color="#14FFFFFF" Offset="0.45" />
             <GradientStop Color="#0CFFFFFF" Offset="1" />
+        </LinearGradientBrush>
+
+        <!-- Deckende Fassung der Kartenfläche für die Einstellungen: Sie liegt
+             über den Karten, die darunter nicht durchscheinen dürfen. -->
+        <LinearGradientBrush x:Key="OverlayBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#FF191B1F" Offset="0" />
+            <GradientStop Color="#FF0E1013" Offset="1" />
         </LinearGradientBrush>
 
         <!-- Schrift: fast neutrales Weiß, abgestufte Helligkeit statt Buntheit. -->
@@ -55,11 +64,10 @@
         <SolidColorBrush x:Key="PlayDiscBrush" Color="#FFF3F6FA" />
         <SolidColorBrush x:Key="PlayDiscHoverBrush" Color="#FFE3E9F2" />
         <SolidColorBrush x:Key="PlayDiscPressedBrush" Color="#FFCBD4E0" />
-        <SolidColorBrush x:Key="EditorBrush" Color="#F714171B" />
 
         <Style x:Key="CardSurface" TargetType="{x:Type Border}">
-            <Setter Property="Background" Value="{StaticResource CardBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="22" />
         </Style>
@@ -68,7 +76,7 @@
             <Setter Property="Width" Value="38" />
             <Setter Property="Height" Value="38" />
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
             <Setter Property="FontSize" Value="14" />
@@ -87,11 +95,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource ButtonHoverBrush}" />
-                                <Setter TargetName="Presenter" Property="TextElement.Foreground" Value="{StaticResource PrimaryTextBrush}" />
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
+                                <Setter TargetName="Presenter" Property="TextElement.Foreground" Value="{DynamicResource PrimaryTextBrush}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource ButtonPressedBrush}" />
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonPressedBrush}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.28" />
@@ -111,8 +119,8 @@
         <Style x:Key="PlayButton" TargetType="{x:Type Button}" BasedOn="{StaticResource IconButton}">
             <Setter Property="Width" Value="48" />
             <Setter Property="Height" Value="48" />
-            <Setter Property="Background" Value="{StaticResource PlayDiscBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="Background" Value="{DynamicResource PlayDiscBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
             <Setter Property="FontSize" Value="15" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -125,10 +133,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource PlayDiscHoverBrush}" />
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource PlayDiscHoverBrush}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource PlayDiscPressedBrush}" />
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource PlayDiscPressedBrush}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.28" />
@@ -147,7 +155,7 @@
                         <Grid Height="24" Background="Transparent">
                             <Border Height="4"
                                     CornerRadius="2"
-                                    Background="{StaticResource TrackBrush}"
+                                    Background="{DynamicResource TrackBrush}"
                                     VerticalAlignment="Center" />
                             <Track x:Name="PART_Track">
                                 <Track.DecreaseRepeatButton>
@@ -157,7 +165,7 @@
                                             <ControlTemplate TargetType="{x:Type RepeatButton}">
                                                 <Border Height="4"
                                                         CornerRadius="2"
-                                                        Background="{StaticResource AccentBrush}"
+                                                        Background="{DynamicResource AccentBrush}"
                                                         VerticalAlignment="Center" />
                                             </ControlTemplate>
                                         </RepeatButton.Template>
@@ -179,7 +187,7 @@
                                             <ControlTemplate TargetType="{x:Type Thumb}">
                                                 <Ellipse Width="14"
                                                          Height="14"
-                                                         Fill="{StaticResource PlayDiscBrush}" />
+                                                         Fill="{DynamicResource PlayDiscBrush}" />
                                             </ControlTemplate>
                                         </Thumb.Template>
                                     </Thumb>
@@ -199,24 +207,24 @@
         <Style x:Key="SectionLabel" TargetType="{x:Type TextBlock}">
             <Setter Property="FontSize" Value="10.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
         </Style>
 
-        <Style x:Key="EditorRowLabel" TargetType="{x:Type TextBlock}">
+        <Style x:Key="SettingRowLabel" TargetType="{x:Type TextBlock}">
             <Setter Property="FontSize" Value="11.5" />
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
         </Style>
 
-        <Style x:Key="EditorRowDetail" TargetType="{x:Type TextBlock}">
+        <Style x:Key="SettingRowDetail" TargetType="{x:Type TextBlock}">
             <Setter Property="FontSize" Value="9" />
-            <Setter Property="Foreground" Value="{StaticResource TertiaryTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TertiaryTextBrush}" />
             <Setter Property="Margin" Value="0,1,0,0" />
         </Style>
 
-        <Style x:Key="EditorRowValue" TargetType="{x:Type TextBlock}">
+        <Style x:Key="SettingRowValue" TargetType="{x:Type TextBlock}">
             <Setter Property="FontSize" Value="11.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Margin" Value="8,0,2,0" />
         </Style>
@@ -225,7 +233,7 @@
             <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI" />
             <Setter Property="FontSize" Value="26" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
             <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
             <Setter Property="Margin" Value="0,0,0,10" />
@@ -234,7 +242,7 @@
         <Style x:Key="StatLabel" TargetType="{x:Type TextBlock}">
             <Setter Property="FontSize" Value="10" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource TertiaryTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TertiaryTextBrush}" />
             <Setter Property="Margin" Value="0,0,0,7" />
         </Style>
 
@@ -246,7 +254,7 @@
 
         <Style x:Key="StatDetail" TargetType="{x:Type TextBlock}">
             <Setter Property="FontSize" Value="9.5" />
-            <Setter Property="Foreground" Value="{StaticResource TertiaryTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TertiaryTextBrush}" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
 
@@ -261,11 +269,11 @@
                         <Grid>
                             <Border x:Name="PART_Track"
                                     CornerRadius="1.5"
-                                    Background="{StaticResource TrackBrush}" />
+                                    Background="{DynamicResource TrackBrush}" />
                             <Border x:Name="PART_Indicator"
                                     HorizontalAlignment="Left"
                                     CornerRadius="1.5"
-                                    Background="{StaticResource AccentBrush}" />
+                                    Background="{DynamicResource AccentBrush}" />
                         </Grid>
                     </ControlTemplate>
                 </Setter.Value>
@@ -283,21 +291,21 @@
                         <Grid Background="Transparent">
                             <Border x:Name="Track"
                                     CornerRadius="10"
-                                    Background="{StaticResource TrackBrush}" />
+                                    Background="{DynamicResource TrackBrush}" />
                             <Ellipse x:Name="Knob"
                                      Width="14"
                                      Height="14"
-                                     Fill="{StaticResource KnobBrush}"
+                                     Fill="{DynamicResource KnobBrush}"
                                      HorizontalAlignment="Left"
                                      VerticalAlignment="Center"
                                      Margin="3,0,0,0" />
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentBrush}" />
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}" />
                                 <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
                                 <Setter TargetName="Knob" Property="Margin" Value="0,0,3,0" />
-                                <Setter TargetName="Knob" Property="Fill" Value="{StaticResource InkBrush}" />
+                                <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource InkBrush}" />
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Track" Property="Opacity" Value="0.8" />
@@ -313,7 +321,7 @@
 
         <Style x:Key="TextLinkButton" TargetType="{x:Type Button}">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
             <Setter Property="FontSize" Value="10.5" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Focusable" Value="False" />
@@ -330,7 +338,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.32" />
@@ -343,7 +351,7 @@
 
         <Style x:Key="ChipButton" TargetType="{x:Type Button}">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
             <Setter Property="FontSize" Value="10.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Padding" Value="12,4" />
@@ -363,10 +371,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource ButtonHoverBrush}" />
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource ButtonPressedBrush}" />
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonPressedBrush}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.35" />
@@ -378,7 +386,7 @@
         </Style>
 
         <Style x:Key="BannerButton" TargetType="{x:Type Button}" BasedOn="{StaticResource ChipButton}">
-            <Setter Property="Background" Value="{StaticResource ButtonBrush}" />
+            <Setter Property="Background" Value="{DynamicResource ButtonBrush}" />
             <Setter Property="Padding" Value="14,7" />
             <Setter Property="MinHeight" Value="32" />
         </Style>
@@ -386,8 +394,8 @@
         <!-- Die weiße Schaltfläche braucht eigene Hover-Töne; die graue Mischung
              des ChipButton würde sie beim Überfahren verdunkeln. -->
         <Style x:Key="BannerPrimaryButton" TargetType="{x:Type Button}" BasedOn="{StaticResource ChipButton}">
-            <Setter Property="Background" Value="{StaticResource PlayDiscBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="Background" Value="{DynamicResource PlayDiscBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
             <Setter Property="Padding" Value="14,7" />
             <Setter Property="MinHeight" Value="32" />
             <Setter Property="Template">
@@ -403,13 +411,47 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource PlayDiscHoverBrush}" />
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource PlayDiscHoverBrush}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource PlayDiscPressedBrush}" />
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource PlayDiscPressedBrush}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.35" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Design-Kacheln: Den Rahmen zeichnet die Vorschau selbst, damit sie
+             genau die Farben des jeweiligen Themes zeigt. Der Hover kommt aus
+             den aktiven Ressourcen. -->
+        <Style x:Key="ThemeTileButton" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Chrome"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="16"
+                                Padding="4">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonPressedBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -428,8 +470,8 @@
                 Grid.Row="0"
                 Margin="0,0,0,12"
                 Padding="14,12"
-                Background="{StaticResource CardBrush}"
-                BorderBrush="{StaticResource CardBorderBrush}"
+                Background="{DynamicResource CardBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}"
                 BorderThickness="1"
                 CornerRadius="18"
                 Visibility="Collapsed">
@@ -443,13 +485,13 @@
                 <Border Width="32"
                         Height="32"
                         CornerRadius="10"
-                        Background="{StaticResource AccentSoftBrush}"
+                        Background="{DynamicResource AccentSoftBrush}"
                         Margin="0,0,12,0"
                         VerticalAlignment="Center">
                     <TextBlock Text="&#xE895;"
                                FontFamily="Segoe MDL2 Assets"
                                FontSize="14"
-                               Foreground="{StaticResource AccentBrush}"
+                               Foreground="{DynamicResource AccentBrush}"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center" />
                 </Border>
@@ -459,11 +501,11 @@
                                Text="Update verfügbar"
                                FontSize="12.5"
                                FontWeight="SemiBold"
-                               Foreground="{StaticResource PrimaryTextBrush}"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
                                TextTrimming="CharacterEllipsis" />
                     <TextBlock x:Name="UpdateDetailText"
                                FontSize="10"
-                               Foreground="{StaticResource SecondaryTextBrush}"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
                                Margin="0,3,0,0"
                                TextWrapping="Wrap" />
                 </StackPanel>
@@ -518,12 +560,12 @@
                                     VerticalAlignment="Center">
                             <TextBlock x:Name="PlaybackStatusText"
                                        FontSize="10"
-                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
                                        VerticalAlignment="Center" />
                             <TextBlock Text="⠿"
                                        FontFamily="Segoe UI Symbol"
                                        FontSize="13"
-                                       Foreground="{StaticResource TertiaryTextBrush}"
+                                       Foreground="{DynamicResource TertiaryTextBrush}"
                                        Margin="10,0,0,0"
                                        VerticalAlignment="Center"
                                        ToolTip="Ziehen, um die Widgets zu verschieben" />
@@ -552,20 +594,20 @@
                               Height="100"
                               Margin="0,0,16,0"
                               VerticalAlignment="Center">
-                            <Border CornerRadius="14" Background="{StaticResource CoverSurfaceBrush}" />
+                            <Border CornerRadius="14" Background="{DynamicResource CoverSurfaceBrush}" />
                             <Border CornerRadius="14">
                                 <Border.Background>
                                     <ImageBrush x:Name="CoverBrush" Stretch="UniformToFill" />
                                 </Border.Background>
                             </Border>
                             <Border CornerRadius="14"
-                                    BorderBrush="{StaticResource CoverFrameBrush}"
+                                    BorderBrush="{DynamicResource CoverFrameBrush}"
                                     BorderThickness="1" />
                             <TextBlock x:Name="CoverPlaceholder"
                                        Text="♪"
                                        FontFamily="Segoe UI Symbol"
                                        FontSize="32"
-                                       Foreground="{StaticResource TertiaryTextBrush}"
+                                       Foreground="{DynamicResource TertiaryTextBrush}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center" />
                         </Grid>
@@ -578,26 +620,26 @@
                                        FontFamily="Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI"
                                        FontSize="20"
                                        FontWeight="SemiBold"
-                                       Foreground="{StaticResource PrimaryTextBrush}"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
                                        TextTrimming="CharacterEllipsis"
                                        TextWrapping="NoWrap" />
                             <TextBlock x:Name="ArtistText"
                                        Text="Starten Sie einen Player."
                                        FontSize="12.5"
-                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
                                        Margin="0,4,0,0"
                                        TextTrimming="CharacterEllipsis"
                                        TextWrapping="NoWrap" />
                             <TextBlock x:Name="AlbumText"
                                        FontSize="11"
-                                       Foreground="{StaticResource TertiaryTextBrush}"
+                                       Foreground="{DynamicResource TertiaryTextBrush}"
                                        Margin="0,3,0,0"
                                        TextTrimming="CharacterEllipsis"
                                        TextWrapping="NoWrap"
                                        Visibility="Collapsed" />
                             <TextBlock x:Name="MediaMessageText"
                                        FontSize="11"
-                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
                                        Margin="0,6,0,0"
                                        TextWrapping="Wrap"
                                        Visibility="Collapsed" />
@@ -666,7 +708,7 @@
                                    VerticalAlignment="Center"
                                    FontSize="9"
                                    FontWeight="SemiBold"
-                                   Foreground="{StaticResource AccentBrush}"
+                                   Foreground="{DynamicResource AccentBrush}"
                                    Visibility="Collapsed" />
                         <TextBlock x:Name="VolumeValueText"
                                    Grid.Column="3"
@@ -676,7 +718,7 @@
                                    TextAlignment="Right"
                                    VerticalAlignment="Center"
                                    FontSize="10"
-                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
                                    Typography.NumeralAlignment="Tabular" />
                     </Grid>
 
@@ -689,7 +731,7 @@
                                TextAlignment="Center"
                                TextTrimming="CharacterEllipsis"
                                FontSize="10"
-                               Foreground="{StaticResource SecondaryTextBrush}" />
+                               Foreground="{DynamicResource SecondaryTextBrush}" />
                 </Grid>
             </Border>
 
@@ -713,12 +755,12 @@
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Center">
-                            <Button x:Name="EditButton"
+                            <Button x:Name="SettingsButton"
                                     Style="{StaticResource SmallIconButton}"
-                                    Content="&#xE70F;"
-                                    AutomationProperties.Name="Angezeigte Werte bearbeiten"
-                                    ToolTip="Angezeigte Werte bearbeiten"
-                                    Click="OnEditClick" />
+                                    Content="&#xE713;"
+                                    AutomationProperties.Name="Einstellungen"
+                                    ToolTip="Einstellungen"
+                                    Click="OnSettingsClick" />
                             <Button x:Name="RefreshButton"
                                     Style="{StaticResource SmallIconButton}"
                                     Margin="4,0,0,0"
@@ -728,7 +770,7 @@
                             <TextBlock Text="⠿"
                                        FontFamily="Segoe UI Symbol"
                                        FontSize="13"
-                                       Foreground="{StaticResource TertiaryTextBrush}"
+                                       Foreground="{DynamicResource TertiaryTextBrush}"
                                        Margin="10,0,0,0"
                                        VerticalAlignment="Center"
                                        ToolTip="Ziehen, um die Widgets zu verschieben" />
@@ -772,26 +814,87 @@
                         </StackPanel>
                     </UniformGrid>
 
-                    <Border x:Name="MetricsEditor"
-                            Grid.Row="1"
-                            Panel.ZIndex="2"
-                            Margin="0,8,0,0"
-                            Padding="14,10"
-                            Background="{StaticResource EditorBrush}"
-                            BorderBrush="{StaticResource CardBorderBrush}"
-                            BorderThickness="1"
-                            CornerRadius="16"
-                            Cursor="Arrow"
-                            Visibility="Collapsed"
-                            MouseLeftButtonDown="OnEditorMouseLeftButtonDown">
-                        <Grid>
+                    <StackPanel x:Name="MetricsEmptyState"
+                                Grid.Row="1"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Cursor="Arrow"
+                                Visibility="Collapsed"
+                                MouseLeftButtonDown="OnEmptyStateMouseLeftButtonDown">
+                        <TextBlock Text="Keine Werte sichtbar"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   HorizontalAlignment="Center" />
+                        <Button Content="Alle wieder einblenden"
+                                Style="{StaticResource TextLinkButton}"
+                                HorizontalAlignment="Center"
+                                Margin="0,6,0,0"
+                                Click="OnShowAllClick" />
+                    </StackPanel>
+
+                    <TextBlock x:Name="UpdatedText"
+                               Grid.Row="2"
+                               Text="Aktualisiere …"
+                               Margin="0,6,0,0"
+                               FontSize="10"
+                               Foreground="{DynamicResource TertiaryTextBrush}" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Einstellungen: angezeigte Werte und Design an einer Stelle. Das
+             Overlay bedeckt Karten und Update-Banner, damit seine Höhe nicht
+             davon abhängt, ob gerade ein Update angeboten wird. Die Kacheln
+             baut der Code aus den sechs Designs, damit jede Vorschau die
+             Palette ihres eigenen Themes zeigt. -->
+        <Grid x:Name="SettingsOverlay"
+              Grid.RowSpan="2"
+              Panel.ZIndex="10"
+              Visibility="Collapsed">
+            <Border Style="{StaticResource CardSurface}"
+                    Background="{DynamicResource OverlayBrush}"
+                    Padding="20,16,20,14">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="EINSTELLUNGEN"
+                                       Style="{StaticResource SectionLabel}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="Angezeigte Werte und Design · Änderungen wirken sofort."
+                                       FontSize="10"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                       Margin="12,0,0,0"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button Style="{StaticResource ChipButton}"
+                                Background="{DynamicResource ButtonBrush}"
+                                Content="Fertig"
+                                HorizontalAlignment="Right"
+                                AutomationProperties.Name="Einstellungen schließen"
+                                Click="OnSettingsCloseClick" />
+                    </Grid>
+
+                    <Grid Grid.Row="1" Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
-                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-
-                            <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                            <TextBlock Text="ANGEZEIGTE WERTE"
+                                       Style="{StaticResource SectionLabel}" />
+                            <StackPanel Grid.Row="1" Margin="0,6,0,0" VerticalAlignment="Center">
                                 <Grid Margin="0,0,0,6"
                                       Background="Transparent"
                                       Cursor="Hand"
@@ -804,14 +907,14 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="CPU-Auslastung"
-                                                   Style="{StaticResource EditorRowLabel}" />
+                                                   Style="{StaticResource SettingRowLabel}" />
                                         <TextBlock Text="Last aller logischen Kerne"
-                                                   Style="{StaticResource EditorRowDetail}" />
+                                                   Style="{StaticResource SettingRowDetail}" />
                                     </StackPanel>
                                     <TextBlock x:Name="CpuToggleValue"
                                                Grid.Column="1"
                                                Text="–"
-                                               Style="{StaticResource EditorRowValue}" />
+                                               Style="{StaticResource SettingRowValue}" />
                                     <ToggleButton x:Name="CpuToggle"
                                                   Grid.Column="2"
                                                   Style="{StaticResource SwitchToggle}"
@@ -835,14 +938,14 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="Arbeitsspeicher"
-                                                   Style="{StaticResource EditorRowLabel}" />
+                                                   Style="{StaticResource SettingRowLabel}" />
                                         <TextBlock Text="Belegter Arbeitsspeicher"
-                                                   Style="{StaticResource EditorRowDetail}" />
+                                                   Style="{StaticResource SettingRowDetail}" />
                                     </StackPanel>
                                     <TextBlock x:Name="RamToggleValue"
                                                Grid.Column="1"
                                                Text="–"
-                                               Style="{StaticResource EditorRowValue}" />
+                                               Style="{StaticResource SettingRowValue}" />
                                     <ToggleButton x:Name="RamToggle"
                                                   Grid.Column="2"
                                                   Style="{StaticResource SwitchToggle}"
@@ -866,17 +969,17 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock x:Name="GpuEditorLabel"
+                                        <TextBlock x:Name="GpuSettingLabel"
                                                    Text="GPU-Auslastung"
-                                                   Style="{StaticResource EditorRowLabel}" />
-                                        <TextBlock x:Name="GpuEditorDetail"
+                                                   Style="{StaticResource SettingRowLabel}" />
+                                        <TextBlock x:Name="GpuSettingDetail"
                                                    Text="Last der Grafik-Engine"
-                                                   Style="{StaticResource EditorRowDetail}" />
+                                                   Style="{StaticResource SettingRowDetail}" />
                                     </StackPanel>
                                     <TextBlock x:Name="GpuToggleValue"
                                                Grid.Column="1"
                                                Text="–"
-                                               Style="{StaticResource EditorRowValue}" />
+                                               Style="{StaticResource SettingRowValue}" />
                                     <ToggleButton x:Name="GpuToggle"
                                                   Grid.Column="2"
                                                   Style="{StaticResource SwitchToggle}"
@@ -900,17 +1003,17 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock x:Name="TemperatureEditorLabel"
+                                        <TextBlock x:Name="TemperatureSettingLabel"
                                                    Text="Temperatur"
-                                                   Style="{StaticResource EditorRowLabel}" />
-                                        <TextBlock x:Name="TemperatureEditorDetail"
+                                                   Style="{StaticResource SettingRowLabel}" />
+                                        <TextBlock x:Name="TemperatureSettingDetail"
                                                    Text="ACPI-Thermalzone"
-                                                   Style="{StaticResource EditorRowDetail}" />
+                                                   Style="{StaticResource SettingRowDetail}" />
                                     </StackPanel>
                                     <TextBlock x:Name="TemperatureToggleValue"
                                                Grid.Column="1"
                                                Text="–"
-                                               Style="{StaticResource EditorRowValue}" />
+                                               Style="{StaticResource SettingRowValue}" />
                                     <ToggleButton x:Name="TemperatureToggle"
                                                   Grid.Column="2"
                                                   Style="{StaticResource SwitchToggle}"
@@ -933,17 +1036,17 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock x:Name="BatteryEditorLabel"
+                                        <TextBlock x:Name="BatterySettingLabel"
                                                    Text="Akkustand"
-                                                   Style="{StaticResource EditorRowLabel}" />
-                                        <TextBlock x:Name="BatteryEditorDetail"
+                                                   Style="{StaticResource SettingRowLabel}" />
+                                        <TextBlock x:Name="BatterySettingDetail"
                                                    Text="Ladestand und Netzbetrieb"
-                                                   Style="{StaticResource EditorRowDetail}" />
+                                                   Style="{StaticResource SettingRowDetail}" />
                                     </StackPanel>
                                     <TextBlock x:Name="BatteryToggleValue"
                                                Grid.Column="1"
                                                Text="–"
-                                               Style="{StaticResource EditorRowValue}" />
+                                               Style="{StaticResource SettingRowValue}" />
                                     <ToggleButton x:Name="BatteryToggle"
                                                   Grid.Column="2"
                                                   Style="{StaticResource SwitchToggle}"
@@ -955,47 +1058,63 @@
                                                   ToolTip="Akkustand anzeigen" />
                                 </Grid>
                             </StackPanel>
+                        </Grid>
 
+                        <Border Grid.Column="1"
+                                Width="1"
+                                Margin="24,2,24,2"
+                                Background="{DynamicResource CardBorderBrush}" />
+
+                        <Grid Grid.Column="2">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="DESIGN"
+                                       Style="{StaticResource SectionLabel}" />
+                            <UniformGrid x:Name="ThemeGrid"
+                                         Grid.Row="1"
+                                         Columns="3"
+                                         VerticalAlignment="Top"
+                                         Margin="0,6,0,0" />
                             <Grid Grid.Row="2" Margin="0,8,0,0">
-                                <Button x:Name="ShowAllButton"
-                                        Style="{StaticResource TextLinkButton}"
-                                        Content="Alle wieder einblenden"
-                                        HorizontalAlignment="Left"
-                                        Click="OnShowAllClick" />
-                                <Button Style="{StaticResource ChipButton}"
-                                        Background="{StaticResource ButtonBrush}"
-                                        Content="Fertig"
-                                        HorizontalAlignment="Right"
-                                        AutomationProperties.Name="Bearbeitung schließen"
-                                        Click="OnEditClick" />
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Auch im Windows-Board"
+                                               Style="{StaticResource SettingRowLabel}" />
+                                    <TextBlock x:Name="BoardThemeDetail"
+                                               Text="und auf dem Sperrbildschirm"
+                                               Style="{StaticResource SettingRowDetail}" />
+                                </StackPanel>
+                                <ToggleButton x:Name="BoardThemeToggle"
+                                              Grid.Column="1"
+                                              Style="{StaticResource SwitchToggle}"
+                                              Margin="8,0,0,0"
+                                              VerticalAlignment="Center"
+                                              Checked="OnBoardThemeToggleChanged"
+                                              Unchecked="OnBoardThemeToggleChanged"
+                                              AutomationProperties.Name="Design auch im Windows-Board und auf dem Sperrbildschirm verwenden"
+                                              ToolTip="Das gewählte Design auf Windows-Board und Sperrbildschirm anwenden" />
                             </Grid>
                         </Grid>
-                    </Border>
+                    </Grid>
 
-                    <StackPanel x:Name="MetricsEmptyState"
-                                Grid.Row="1"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Cursor="Arrow"
-                                Visibility="Collapsed"
-                                MouseLeftButtonDown="OnEditorMouseLeftButtonDown">
-                        <TextBlock Text="Keine Werte sichtbar"
-                                   FontSize="12"
-                                   Foreground="{StaticResource SecondaryTextBrush}"
-                                   HorizontalAlignment="Center" />
-                        <Button Content="Alle wieder einblenden"
+                    <Grid Grid.Row="2" Margin="0,8,0,0">
+                        <Button x:Name="ShowAllButton"
                                 Style="{StaticResource TextLinkButton}"
-                                HorizontalAlignment="Center"
-                                Margin="0,6,0,0"
+                                Content="Alle wieder einblenden"
+                                HorizontalAlignment="Left"
                                 Click="OnShowAllClick" />
-                    </StackPanel>
-
-                    <TextBlock x:Name="UpdatedText"
-                               Grid.Row="2"
-                               Text="Aktualisiere …"
-                               Margin="0,6,0,0"
-                               FontSize="10"
-                               Foreground="{StaticResource TertiaryTextBrush}" />
+                        <TextBlock Text="Board und Sperrbildschirm folgen dem Systemdesign, solange „Auch im Windows-Board“ aus ist."
+                                   FontSize="9.5"
+                                   Foreground="{DynamicResource TertiaryTextBrush}"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center" />
+                    </Grid>
                 </Grid>
             </Border>
         </Grid>

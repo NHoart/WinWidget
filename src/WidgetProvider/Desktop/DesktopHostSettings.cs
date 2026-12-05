@@ -4,10 +4,12 @@ using System.Text.Json;
 namespace CustomWidgets.WidgetProvider.Desktop;
 
 /// <summary>
-/// Persists the desktop host position and the visible system metrics in local
-/// app data. The position values are WPF device-independent pixels, so they
-/// survive restarts and DPI changes. Missing metric switches fall back to
-/// visible, which keeps settings files from older versions valid.
+/// Persists the desktop host position, the selected design theme, the optional
+/// board/lock-screen transfer and the visible system metrics in local app data.
+/// The position values are WPF device-independent pixels, so they survive
+/// restarts and DPI changes. Missing metric switches fall back to visible and a
+/// missing theme falls back to Graphite, which keeps settings files from older
+/// versions valid.
 /// </summary>
 internal sealed class DesktopHostSettings
 {
@@ -24,6 +26,14 @@ internal sealed class DesktopHostSettings
     public bool ShowTemperature { get; set; } = true;
 
     public bool ShowBattery { get; set; } = true;
+
+    public string Theme { get; set; } = WidgetThemes.DefaultKey;
+
+    /// <summary>
+    /// When true, the selected design is also published to the Windows-Board
+    /// and lock-screen cards. False keeps their existing system-theme look.
+    /// </summary>
+    public bool BoardTheme { get; set; }
 
     private static string SettingsPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -85,7 +95,8 @@ internal sealed class DesktopHostSettings
             Log.Info(
                 $"Desktop settings saved: {Left:0}, {Top:0}; " +
                 $"cpu={ShowCpu}, ram={ShowRam}, gpu={ShowGpu}, " +
-                $"temperature={ShowTemperature}, battery={ShowBattery}.");
+                $"temperature={ShowTemperature}, battery={ShowBattery}, " +
+                $"theme={Theme}, boardTheme={BoardTheme}.");
         }
         catch (Exception ex)
         {

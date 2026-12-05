@@ -1,11 +1,11 @@
 # Eigene Widgets für Windows 11
 
-Eine paketierte C#/.NET-10-App (WPF, Windows App SDK 2.6.4), die zwei eigene Widgets für das Windows-11-Widgets-Board und den Sperrbildschirm bereitstellt. Zusätzlich startet bei der Anmeldung ein schlanker Desktop-Host, der dieselben Karten direkt auf dem Desktop anzeigt und bedienbar macht. Die Sideloading-Fassung prüft außerdem einmal täglich GitHub-Releases und bietet eine neue Version im Desktop-Host zur Installation an (siehe [Updates (Sideloading)](#updates-sideloading)).
+Eine paketierte C#/.NET-10-App (WPF, Windows App SDK 2.6.4), die zwei eigene Widgets für das Windows-11-Widgets-Board und den Sperrbildschirm bereitstellt. Zusätzlich startet bei der Anmeldung ein schlanker Desktop-Host, der dieselben Karten direkt auf dem Desktop in sechs wählbaren Designs anzeigt und bedienbar macht; die Designs lassen sich optional auch auf Board und Sperrbildschirm übertragen. Die Sideloading-Fassung prüft außerdem einmal täglich GitHub-Releases und bietet eine neue Version im Desktop-Host zur Installation an (siehe [Updates (Sideloading)](#updates-sideloading)).
 
 | Widget | Größen | Inhalt |
 | --- | --- | --- |
 | **Jetzt läuft** | klein, mittel | Titel, Interpret, Album und Cover des systemweit laufenden Players über `GlobalSystemMediaTransportControlsSessionManager` |
-| **System** | klein, mittel | CPU-Auslastung, Arbeitsspeicher, Akku, in der mittleren Größe die GPU-Auslastung und die Temperatur der ACPI-Thermalzone (in der kleinen Größe, wenn kein Akku vorhanden ist); Stift im Board und im Desktop-Host blendet die Werte ein/aus |
+| **System** | klein, mittel | CPU-Auslastung, Arbeitsspeicher, Akku, in der mittleren Größe die GPU-Auslastung und die Temperatur der ACPI-Thermalzone (in der kleinen Größe, wenn kein Akku vorhanden ist); Zahnrad im Board und im Desktop-Host öffnet die Einstellungen für die angezeigten Werte (im Desktop-Host auch für das Design) |
 
 Beide Widgets deklarieren ausdrücklich die **kleine** Größe. Damit sind sie für den Sperrbildschirm geeignet, sofern die installierte Windows-11-Version Sperrbildschirm-Widgets anbietet.
 
@@ -46,12 +46,16 @@ src/WidgetProvider/
   Com/WidgetProviderFactory.cs COM-Klassenfabrik
   Desktop/
     DesktopHost.cs             STA-Thread und Single-Instance-Mutex
-    DesktopHostWindow.xaml     Zwei Karten, Update-Banner, Steuerung, Transparenz
-    DesktopHostWindow.xaml.cs  Medien-/Systemdaten, Sichtbarkeit, Ziehen, Befehle
+    DesktopHostWindow.xaml     Zwei Karten, Update-Banner, Einstellungen, Transparenz
+    DesktopHostWindow.xaml.cs  Medien-/Systemdaten, Einstellungen, Sichtbarkeit, Ziehen, Befehle
     DesktopHostWindow.Updates.cs  Tägliche Update-Prüfung und Angebot im Banner
-    DesktopHostSettings.cs     Fensterposition und sichtbare Systemwerte (JSON)
+    DesktopHostSettings.cs     Fensterposition, Design und sichtbare Systemwerte (JSON)
+    WidgetTheme.cs             Sechs Designs mit ihren Paletten
+    ThemePalette.cs            Setzt die Farbressourcen des Fensters zur Laufzeit
+    BoardThemePublisher.cs     Erzeugt das Hintergrund-PNG und schreibt board-theme.json
     DesktopLayer.cs            Tool-Fenster, Position und Z-Order
     VolumeController.cs        Master-Lautstärke über Core Audio (WASAPI)
+  Services/BoardTheme.cs       optionale Board-/Sperrbildschirm-Palette und Adaptive-Card-Postprocessing
   Services/MediaAppLauncher.cs Öffnet die App der aktuellen Wiedergabe
   Services/MediaWatcher.cs     GSMTC-Ereignisse, Wiedergabebefehle, Cover
   Services/SystemMetricsService.cs  CPU/RAM/GPU/Temperatur/Akku auf Anforderung
@@ -136,7 +140,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\GenerateAssets.ps1
 powershell -ExecutionPolicy Bypass -File .\scripts\GenerateAssets.ps1 -Check
 ```
 
-Erzeugt Icons in 44/50/64/150 px sowie 300 × 304 px große Picker-Screenshots für helle und dunkle Darstellung. Die Screenshots entsprechen den Vorgaben des Widget-Pickers. Die Farben der Oberfläche liest das Skript aus `src\WidgetProvider\Desktop\DesktopHostWindow.xaml`; nur der helle Picker-Screenshot bringt eigene Neutraltöne mit, weil der Host kein helles Design hat. `-PalettePath` zeigt auf eine andere XAML, `-OutputRoot` in ein anderes Zielverzeichnis. `-Check` rendert die Bilder in ein temporäres Verzeichnis und vergleicht sie mit den vorhandenen PNGs, ohne sie zu überschreiben; bei einer Abweichung endet das Skript mit Exit 1. Damit fällt auf, wenn die Palette geändert wurde und die Picker-Bilder noch alt sind. Der Vergleich ist byte-genau und für denselben Windows- und Font-Stand gedacht, auf dem die Bilder erzeugt wurden.
+Erzeugt Icons in 44/50/64/150 px sowie 300 × 304 px große Picker-Screenshots für helle und dunkle Darstellung. Die Screenshots entsprechen den Vorgaben des Widget-Pickers. Die Farben der Oberfläche liest das Skript aus `src\WidgetProvider\Desktop\DesktopHostWindow.xaml` (dort steht die Standardpalette Graphit); nur der helle Picker-Screenshot bringt eigene Neutraltöne mit, weil er die helle Picker-Darstellung zeigt und kein Host-Design abbildet. Die fünf weiteren Designs ändern die Picker-Bilder nicht. `-PalettePath` zeigt auf eine andere XAML, `-OutputRoot` in ein anderes Zielverzeichnis. `-Check` rendert die Bilder in ein temporäres Verzeichnis und vergleicht sie mit den vorhandenen PNGs, ohne sie zu überschreiben; bei einer Abweichung endet das Skript mit Exit 1. Damit fällt auf, wenn die Palette geändert wurde und die Picker-Bilder noch alt sind. Der Vergleich ist byte-genau und für denselben Windows- und Font-Stand gedacht, auf dem die Bilder erzeugt wurden.
 
 ---
 
@@ -314,7 +318,7 @@ Die Package Family ID kann je nach Publisher abweichen; `Get-AppxPackage -Name C
 | Karte | Steuerung |
 | --- | --- |
 | **Jetzt läuft** | Zurück, Play/Pause, Weiter; Cover, Titel, Interpret, Album, Wiedergabestatus sowie Lautstärkeregler mit Prozentwert, aktivem Ausgabegerät und Stummschalten |
-| **System** | Stift: angezeigte Werte (CPU, Arbeitsspeicher, GPU, Temperatur, Akku) ein- und wieder ausblenden; Aktualisieren; CPU, RAM und GPU, dazu Temperatur nur mit ACPI-Thermalzone und Akku nur bei Geräten mit Akku; aktualisiert beim Einblenden und danach alle 15 s |
+| **System** | Zahnrad: Einstellungen öffnen – angezeigte Werte (CPU, Arbeitsspeicher, GPU, Temperatur, Akku) ein- und wieder ausblenden und eines der sechs Designs wählen; Aktualisieren: Systemwerte neu messen; CPU, RAM und GPU, dazu Temperatur nur mit ACPI-Thermalzone und Akku nur bei Geräten mit Akku; aktualisiert beim Einblenden und danach alle 15 s |
 
 Der Lautstärkebalken liest und setzt den echten Windows-Master-Pegel über die Core-Audio-Schnittstelle `IAudioEndpointVolume`; das Lautsprecher-Symbol schaltet stumm. Die Medienbefehle laufen über die GSMTC-Sitzung. Beides funktioniert auch im paketierten Host. Zum Verschieben an einer freien Kartenfläche ziehen; die Buttons und der Regler bleiben bedienbar.
 
@@ -387,19 +391,20 @@ Der COM-Prozess bleibt am Leben, solange Widgets angeheftet sind, und beendet si
 - Die Wertauswahl im Board nutzt für das sofortige Umschalten die zuletzt gemessenen Werte; **Fertig** misst neu.
 - Werte werden deutsch formatiert (z. B. `19,5 von 32,0 GB`).
 
-### Angezeigte Werte im Desktop-Host
+### Einstellungen im Desktop-Host
 
-- Der Stift im Kopf der System-Karte des Desktop-Hosts öffnet die Auswahl der angezeigten Werte. Die Liste zeigt die aktuellen Werte; CPU, Arbeitsspeicher, GPU-Auslastung, Temperatur und Akkustand lassen sich dort einzeln aus- und wieder einblenden. „Fertig“ schließt die Auswahl, ein Klick auf eine Zeile schaltet den zugehörigen Wert ebenfalls um.
+- Das Zahnrad im Kopf der System-Karte des Desktop-Hosts öffnet die Einstellungen. Sie umfassen die angezeigten Werte und das Design: CPU, Arbeitsspeicher, GPU-Auslastung, Temperatur und Akkustand lassen sich einzeln aus- und wieder einblenden, und eines der sechs Designs lässt sich direkt wählen. „Fertig“ schließt die Einstellungen, ein Klick auf eine Wertezeile schaltet den zugehörigen Wert ebenfalls um.
+- Der Schalter **„Auch im Windows-Board“** überträgt das aktuell gewählte Design zusätzlich auf die Karten im Windows-Board und auf dem Sperrbildschirm. Er ist standardmäßig **aus**; ohne ihn bleibt dort das bisherige Systemdesign unverändert. Der Schalter speichert seinen Zustand und wirkt sofort auf bereits angeheftete Karten.
 - Die Auswahl wirkt sofort: Ausgeblendete Werte geben ihre Breite an die verbleibenden ab. Sind alle Werte ausgeblendet, zeigt die Karte einen Hinweis mit „Alle wieder einblenden“.
-- Die Auswahl wird zusammen mit der Fensterposition in `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` gespeichert und beim Start wiederhergestellt. Ältere Einstellungsdateien ohne diese Angaben zeigen weiterhin alle Werte.
+- Die Auswahl wird zusammen mit der Fensterposition und dem gewählten Design in `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` gespeichert und beim Start wiederhergestellt. Ältere Einstellungsdateien ohne diese Angaben zeigen weiterhin alle Werte und verwenden Graphit.
 - Ohne Akku ist der zugehörige Schalter deaktiviert; die gespeicherte Auswahl bleibt erhalten, falls später wieder ein Akku gemeldet wird. Ohne GPU oder ohne lesbare GPU-Leistungsindikatoren ist der GPU-Schalter deaktiviert und die GPU-Kachel verschwindet; liefern die Indikatoren vorübergehend keine Werte, zeigt die Kachel `–`. Ohne ACPI-Thermalzone ist der Temperaturschalter deaktiviert und die Temperatur-Kachel verschwindet; meldet die Zone vorübergehend keinen plausiblen Wert, zeigt die Kachel `–`.
 - Sind fünf Werte sichtbar, rücken die Kacheln enger zusammen: Die Wertschrift wird etwas kleiner und die Arbeitsspeicher-Detailzeile wechselt auf die kurze Form `10,0 / 16,0 GB`, damit alle Zahlen einzeilig bleiben.
 
-### Angezeigte Werte im Windows-Widgets-Board
+### Einstellungen im Windows-Widgets-Board
 
-- Der Stift (in der mittleren Größe **„✎ Werte“** oben rechts, in der kleinen Größe **✎** rechts neben den Werten) öffnet die Wertauswahl direkt im Widget. **✓** vor CPU, RAM, GPU, Temperatur und Akku kennzeichnet sichtbare Werte; ein **+** davor bedeutet, dass der Wert ausgeblendet ist. Ein Klick auf die Schaltfläche schaltet ihn um, **Fertig** schließt die Auswahl. Die GPU-Auslastung und ihre Schaltfläche erscheinen nur in der mittleren Größe. Die Temperatur erscheint in der mittleren Größe und, wenn kein Akku vorhanden ist, als dritter Wert der kleinen Karte; die kleine Karte ist auf drei Werte ausgelegt.
+- Das Zahnrad (in der mittleren Größe **„⚙ Einstellungen“** oben rechts, in der kleinen Größe **⚙** rechts neben den Werten) öffnet die Einstellungen direkt im Widget. **✓** vor CPU, RAM, GPU, Temperatur und Akku kennzeichnet sichtbare Werte; ein **+** davor bedeutet, dass der Wert ausgeblendet ist. Ein Klick auf die Schaltfläche schaltet ihn um, **Fertig** schließt die Einstellungen. Die GPU-Auslastung und ihre Schaltfläche erscheinen nur in der mittleren Größe. Die Temperatur erscheint in der mittleren Größe und, wenn kein Akku vorhanden ist, als dritter Wert der kleinen Karte; die kleine Karte ist auf drei Werte ausgelegt. Neben den drei Werten der kleinen Karte ist kein Platz für eine Beschriftung; dort trägt die Schaltfläche deshalb nur das Zahnrad, während die mittlere Größe sie **„⚙ Einstellungen“** nennt. In der kleinen Größe lautet der zugängliche Name der Schaltfläche damit nur „⚙“.
 - Sind alle fünf Werte sichtbar, verwendet die mittlere Karte die kurzen Beschriftungen (`RAM`, `TEMP`) und lässt die Detailzeilen weg, damit jede Zahl einzeilig bleibt. Ohne ACPI-Thermalzone fehlt die Temperatur-Schaltfläche; die gespeicherte Auswahl bleibt erhalten.
-- Die Auswahl wirkt sofort auf alle System-Karten im Board. Ausgeblendete Werte geben ihre Breite an die verbleibenden ab; sind alle Werte ausgeblendet, zeigt die Karte „Keine Werte sichtbar“, und der Stift bleibt erreichbar.
+- Die Auswahl wirkt sofort auf alle System-Karten im Board. Ausgeblendete Werte geben ihre Breite an die verbleibenden ab; sind alle Werte ausgeblendet, zeigt die Karte „Keine Werte sichtbar“, und das Zahnrad bleibt erreichbar.
 - Ohne Akku fehlt die Akku-Schaltfläche; die gespeicherte Auswahl bleibt erhalten, falls später wieder ein Akku gemeldet wird.
 - Die Board-Auswahl wird getrennt von der Desktop-Host-Auswahl in `%LOCALAPPDATA%\CustomWidgets\system-widget.json` gespeichert. Beide Oberflächen lassen sich dadurch unabhängig einstellen. Ältere Dateien ohne Angaben zeigen weiterhin alle Werte.
 
@@ -412,11 +417,28 @@ Der COM-Prozess bleibt am Leben, solange Widgets angeheftet sind, und beendet si
 - Bei sichtbarem Desktop wird der Pegel einmal pro Sekunde abgeglichen, damit auch Änderungen über Tastatur oder Systemmischer im Balken ankommen. Dabei wird auch das aktuelle Standard-Ausgabegerät geprüft; wechselt es, wird der Endpunkt neu gebunden und der Balken zeigt den Pegel des neuen Geräts. Bei verdecktem Desktop pausiert der Timer.
 - Ist kein Audio-Endpunkt verfügbar, werden Regler und Stummschaltung deaktiviert und der Fehler protokolliert.
 
-### Darstellung hell/dunkel
+### Darstellung und Designs
 
-Die Adaptive Cards verwenden ausschließlich vom Host eingefärbte Standardtexte, `isSubtle` und für den „Fertig“-Link die Akzentfarbe; dadurch passen sie sich automatisch an das helle bzw. dunkle Systemdesign an. Für den Widget-Picker liefert das Manifest getrennte Screenshots für `DarkMode` und `LightMode`. Der Desktop-Host verwendet bewusst dunkle Karten mit heller Schrift, unabhängig vom Systemdesign; die Board-Widgets bleiben themenabhängig.
+Die Adaptive Cards verwenden im Standardfall ausschließlich vom Host eingefärbte Standardtexte, `isSubtle` und für den „Fertig“-Link die Akzentfarbe; dadurch passen sie sich automatisch an das helle bzw. dunkle Systemdesign an. Für den Widget-Picker liefert das Manifest getrennte Screenshots für `DarkMode` und `LightMode`. Der Desktop-Host bringt sechs eigene Designs mit, unabhängig vom Systemdesign; über den optionalen Schalter „Auch im Windows-Board“ lassen sie sich auch auf Board- und Sperrbildschirm-Karten übertragen.
 
-Die Palette des Desktop-Hosts steht in `Desktop\DesktopHostWindow.xaml`: eine Graphit-Oberfläche mit abgestuften Weißtönen und **einer** gedämpften Akzentfarbe (Eisblau) für Daten, Regler und Zustände. Kräftige Farben tragen nur die Inhalte selbst (etwa das Cover). Diese XAML ist die einzige Quelle für die Farben der Oberfläche: `scripts\GenerateAssets.ps1` liest die Pinsel beim Erzeugen der Picker-Symbole und -Screenshots aus ihr und bricht mit einer Meldung ab, wenn ein Schlüssel fehlt. Die Picker-Symbole tragen den abgedunkelten Akzentton auf dem Kartenhintergrund; so wirken sie nicht wie eine zweite Marke. Nur der helle Picker-Screenshot bringt eigene Neutraltöne mit, weil der Host selbst kein helles Design hat; sein Akzent wird weiterhin aus der XAML abgeleitet.
+Die Design-Auswahl liegt in den Einstellungen, die das Zahnrad im Kopf der System-Karte öffnet. Sie zeigt sechs Vorschaukacheln, die Fläche, Schriftstufen und Akzent des jeweiligen Designs abbilden; ein Klick wendet das Design sofort auf beide Karten an. Die Auswahl steht im Feld `Theme` in `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` und wird beim Start wiederhergestellt; ein unbekannter oder fehlender Wert ergibt Graphit. Der optionale Board-Schalter steht dort im Feld `BoardTheme`.
+
+| Design | Fläche | Akzent |
+| --- | --- | --- |
+| **Graphit** (Standard) | dunkles Graphit | Eisblau |
+| **Mitternacht** | dunkles Marineblau | Cyan |
+| **Lavendel** | dunkles Violett | zartes Lila |
+| **Ozean** | dunkles Petrol | Mint |
+| **Sand** | warmes Creme (hell) | Terrakotta |
+| **Rosé** | zartes Blush (hell) | Beere |
+
+Die Standardpalette (Graphit) steht ausschließlich in `Desktop\DesktopHostWindow.xaml`: `scripts\GenerateAssets.ps1` liest sie für die Picker-Symbole und -Screenshots, und der Host liest sie beim Start als Design Graphit. Die fünf weiteren Paletten stehen in `Desktop\WidgetTheme.cs`. Ändert sich die Standardpalette, meldet `scripts\GenerateAssets.ps1 -Check` veraltete Picker-Bilder. Kräftige Farben tragen weiterhin nur die Inhalte selbst (etwa das Cover); die Picker-Symbole tragen den abgedunkelten Akzentton auf dem Kartenhintergrund.
+
+#### Board und Sperrbildschirm
+
+Die Designs erreichen die Karten im Windows-Board und auf dem Sperrbildschirm optional. Dafür im Desktop-Host unter **Einstellungen** den Schalter **„Auch im Windows-Board“** einschalten. Er ist standardmäßig aus; dann bleibt das bisherige Systemdesign unverändert. Der Widget-Provider liest die aufgelöste Palette aus `%LOCALAPPDATA%\CustomWidgets\board-theme.json` und wendet sie auf beide Karten an. Ein Dateiwatcher aktualisiert bereits angeheftete Karten sofort, wenn das Design oder der Schalter geändert wird. Das gleiche Karten-JSON wird an Board und Sperrbildschirm ausgeliefert.
+
+Technisch setzt der Provider ein Adaptive-Card-`backgroundImage` (PNG-Daten-URI mit Designverlauf und Akzentstreifen) und explizite Hell-/Dunkel-Textfarben. Adaptive Cards erlauben keine freien Hex-Farben für jeden Text und keine Gestaltung der Host-Schaltflächen; Karten-Chrome, Aktionsschaltflächen und der Systemakzent bleiben deshalb hostgesteuert. Die Übertragung ist eine designnahe Annäherung, keine pixelgenaue Kopie des Desktop-Designs. Ohne den Schalter wird das Karten-JSON unverändert an den Host gegeben. Kann der Host die Datei nicht schreiben oder entfernen, bleibt der Schalter auf dem vorherigen Zustand und die Zeile unter dem Schalter meldet den Fehler.
 
 ### Fehlerfälle
 
@@ -532,6 +554,7 @@ Get-ChildItem Cert:\LocalMachine\TrustedPeople |
 - **Sperrbildschirm-Widgets sind OS-abhängig.** Die App liefert die technische Voraussetzung (kleine Größe), aber Windows entscheidet, ob und wo Sperrbildschirm-Widgets angeboten werden.
 - **Nur x64.** Das Widgets-Board unterstützt keine x86-Anbieter.
 - **Keine Hintergrundaktualisierung bei geschlossenem Board.** Medienänderungen werden nur verarbeitet, solange der Anbieterprozess aktiv ist; das Board aktiviert ihn bei Bedarf erneut. Das ist bewusst ressourcenschonend. Der Desktop-Host ist davon unabhängig und läuft ab der Anmeldung.
+- **Board-Designs sind optional und hostabhängig.** Standardmäßig folgen Board und Sperrbildschirm dem Systemdesign. Der Schalter „Auch im Windows-Board“ überträgt das aktuelle Design als Hintergrundbild und Hell-/Dunkel-Text; Host-Chrome, Aktionsschaltflächen und Systemakzent bleiben hostgesteuert. Ob und wie der Sperrbildschirm die Karten anzeigt, entscheidet Windows.
 - **Desktop-Host kann Desktop-Symbole überdecken.** Die Position ist frei wählbar und wird gespeichert; beim Start wird sie auf den sichtbaren Bereich begrenzt.
 - **Laufzeit geprüft (Windows 11, Paket 1.2.7.0):** Das signierte MSIX wurde aktualisiert (Status `Ok`), die Definitionen für „Jetzt läuft“ und „System“ sind weiterhin im Paket enthalten. Der paketierte Desktop-Host zeigte auf dem Desktop Cover, Titel, Interpret sowie CPU, RAM und Akku. Play/Pause funktioniert. Der Lautstärkebalken las beim Start 50 %, setzte per Klick 78 % und 96 % und per Ziehen schrittweise 98 %; der Prozentwert neben dem Balken wurde bei 12 % und 96 % geprüft. Unter dem Regler stand der Anzeigename des aktiven Ausgabegeräts. Beim Stummschalten erschien neben dem Prozentwert zusätzlich **Stumm**, beim Aufheben verschwand das Label. Beim Wechsel des Standard-Ausgabegeräts band der Host automatisch neu, zeigte 26 % und aktualisierte den angezeigten Namen; nach dem Zurückwechseln stand der Regler wieder auf 12 %. Bei einer in den Vordergrund geholten Anwendung wurde der Host ausgeblendet und beim Zurückkehren auf den Desktop wieder eingeblendet. Beim Ziehen rastete der Host nahe der Mittellinie ein; anschließend ließ er sich vertikal verschieben, ohne die Mittellinie zu verlassen. Die zuletzt gespeicherte Position wurde beim Start wiederhergestellt. Die StartupTask ist aktiviert (`State=2`). Nicht geprüft: Darstellung auf einem tatsächlich gesperrten Bildschirm, Autostart über einen echten Neustart/Abmelden, andere Auflösungen/Multimonitor, Langzeitverbrauch sowie das erneute Öffnen der Board-/Sperrbildschirm-Auswahl nach dem Update.
 
