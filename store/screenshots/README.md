@@ -12,14 +12,15 @@ verlangt standardmäßig alle sechs Motive.
 
 Die sechs Aufnahmen wurden am 5. Dezember 2026 mit der Sideloading-Fassung
 1.3.1.0 neu aufgenommen und mit `CheckStoreScreenshots.ps1` geprüft. Sie zeigen
-die Temperatur-Kachel und das Zahnrad-Menü. Die Submission wurde am 5. Dezember
-2026 zur Zertifizierung übermittelt; **ihr Inhalt weicht aber vom lokalen Satz
-ab** (Abgleich vom 5. Dezember 2026, siehe unten). Nur Slot 4 entspricht
-seiner lokalen Datei; Slot 2 ist eine Dublette von `de-04`, die lokale `de-02`
-ist nicht eingereicht, und die Slots 1, 3, 5 und 6 weichen von ihren lokalen
-Dateien ab. Eine
-Korrektur ist nicht freigegeben; sie erfordert einen neuen Upload und eine neue
-Einreichung. Die Kachel-Vorschau der Listing-Seite rendert die Bilder leer.
+die Temperatur-Kachel und das Zahnrad-Menü. Alle sechs sind inzwischen
+eingereicht: Submission 1 (`1152921505702597734`) enthält seit dem
+5. Dezember 2026 den vollständigen Satz `de-01` bis `de-06` in dieser
+Reihenfolge, und alle sechs Felder stimmen byte- und hashgleich (SHA256) mit den
+lokalen Dateien überein. Nach dem Ersetzen wurde Submission 1 erneut
+übermittelt und steht wieder auf `In certification`. Beleg und neue Asset-IDs:
+[Upload-Beleg](../cleanvm/2026-12-05-upload.md); Status:
+[Auftragsstand](../README.md#auftragsstand-fünf-punkte). Der Abgleich unten
+beschreibt den Stand **vor** der Korrektur und ist historisch.
 
 Die Tachoringe sind in allen vier Aufnahmen mit sichtbarer System-Karte
 (`de-01`, `de-03`, `de-05`, `de-06`) zu sehen: Jede Kennzahl steht in einem
@@ -35,7 +36,30 @@ unberührt. Soll das Listing die System-Ringe auf dem Sperrbildschirm zeigen,
 Die Bilder aus `Assets\*Screenshot*.png` (Widget-Picker, 300 × 304) sind zu
 klein für das Store-Listing und zählen nicht.
 
-## Abgleich mit Submission 1 (5. Dezember 2026)
+## Stand nach der Korrektur (5. Dezember 2026)
+
+Submission 1 (`1152921505702597734`) trägt in `DesktopScreenshot1` bis
+`DesktopScreenshot6` die lokalen Dateien in der Reihenfolge `de-01` bis
+`de-06`. Nach dem Upload wurden die sechs Assets erneut abgerufen (HTTP 200)
+und byteweise geprüft: Bytes und SHA256 stimmen bei allen sechs Slots
+vollständig mit den lokalen Dateien überein. Die neuen IDs der
+`listingassets`-URLs:
+
+| Slot | Lokale Datei | Asset-ID im Export |
+| --- | --- | --- |
+| 1 | `de-01-board.png` | `3014206702902661881` |
+| 2 | `de-02-jetzt-laeuft.png` | `3041854711610226281` |
+| 3 | `de-03-system.png` | `3047629204228515579` |
+| 4 | `de-04-sperrbildschirm.png` | `3010352445356449237` |
+| 5 | `de-05-desktop-host.png` | `3010216903243715090` |
+| 6 | `de-06-lautstaerke.png` | `3042793694233338925` |
+
+Die sechs früheren IDs sind nicht mehr im Export enthalten. Beim Ersetzen
+blieben Paket, Listing-Texte und Submission-Optionen unverändert; Ablauf,
+Vollhashes und Export-Dateien stehen im
+[Upload-Beleg](../cleanvm/2026-12-05-upload.md).
+
+## Abgleich vor der Korrektur (5. Dezember 2026, historisch)
 
 Die sechs Assets aus Submission 1 (`1152921505702597734`) wurden am
 5. Dezember 2026 read-only über die `listingassets`-URLs des Exports von 17:28
@@ -51,18 +75,19 @@ nichts hochgeladen. Die lokalen Dateien stammen vom 5. Dezember 2026:
 | Slot | Asset-ID | Upload | Lokale Datei | Ergebnis |
 | --- | --- | --- | --- | --- |
 | 1 | `3056413172809088682` | 1920 × 1080, SHA256 `9a8cff29…` | `de-01-board.png` (1920 × 1080, `c65f3687…`) | anderes Bild, 100,00 % der Pixel abweichend |
-| 2 | `3019017212576722300` | 1366 × 900, SHA256 `4f3dfeeb…` | `de-02-jetzt-laeuft.png` (1920 × 1080, `960f32aa…`) | **falsches Motiv**: byte-identisch mit Slot 4, also `de-04`; die lokale `de-02` ist nicht eingereicht |
+| 2 | `3019017212576722300` | 1366 × 900, SHA256 `4f3dfeeb…` | `de-02-jetzt-laeuft.png` (1920 × 1080, `960f32aa…`) | **falsches Motiv**: war byte-identisch mit Slot 4, also `de-04`; die lokale `de-02` war nicht eingereicht |
 | 3 | `3047467795406947142` | 1920 × 1080, SHA256 `ba9ac6ca…` | `de-03-system.png` (1920 × 1080, `e9c4c3a9…`) | anderes Bild, 2 Pixel gleich (99,9999 % abweichend) |
 | 4 | `3002250068129712789` | 1366 × 900, SHA256 `4f3dfeeb…` | `de-04-sperrbildschirm.png` (1366 × 900, `4f3dfeeb…`) | **byte- und pixelgleich** |
 | 5 | `3017646823999482745` | 1920 × 1032, SHA256 `798e5959…` | `de-05-desktop-host.png` (1920 × 1032, `1fa8f55b…`) | anderes Bild, 2 Pixel gleich (99,9999 % abweichend) |
 | 6 | `3062620960138045454` | 1920 × 1032, SHA256 `6b095a2c…` | `de-06-lautstaerke.png` (1920 × 1032, `3702056e…`) | anderes Bild, 2 Pixel gleich (99,9999 % abweichend) |
 
-Damit enthält Submission 1 nicht den lokalen Satz in der Reihenfolge `de-01` bis
-`de-06`: Slot 2 zeigt die Sperrbildschirm-Einstellungen statt „Jetzt läuft“, die
-lokale `de-02` ist nicht eingereicht, und fünf der sechs Uploads entsprechen nicht der für ihren
-Slot vorgesehenen lokalen Datei. Eine Korrektur ist nicht freigegeben. Nach
-einer Freigabe den vollständigen Satz hochladen und Submission 1 neu
-einreichen; vorher die lokalen Dateien erneut prüfen.
+Damit enthielt Submission 1 zu diesem Zeitpunkt nicht den lokalen Satz in der
+Reihenfolge `de-01` bis `de-06`: Slot 2 zeigte die Sperrbildschirm-Einstellungen
+statt „Jetzt läuft“, die lokale `de-02` war nicht eingereicht, und fünf der
+sechs Uploads entsprachen nicht der für ihren Slot vorgesehenen lokalen Datei.
+Nach der Freigabe wurde der vollständige Satz am 5. Dezember 2026 hochgeladen
+und Submission 1 erneut eingereicht; siehe
+[`../cleanvm/2026-12-05-upload.md`](../cleanvm/2026-12-05-upload.md).
 
 ## Aufnahmegerät (geprüft am 5. Dezember 2026)
 
