@@ -1,8 +1,9 @@
 # Microsoft Store
 
-Status: **Produkt reserviert; Store-Paket 1.3.1.0 hochgeladen und validiert;
-Submission 1 am 5. Dezember 2026 mit dem korrigierten Screenshot-Satz erneut
-zur Zertifizierung übermittelt (`In certification`).** Identität und Store-ID
+Status: **Produkt reserviert; Store-Paket 1.3.1.0 hochgeladen und validiert
+(siehe [Paketstand](#paketstand)); Submission 1 am 5. Dezember 2026 mit dem
+korrigierten Screenshot-Satz erneut zur Zertifizierung übermittelt
+(`In certification`).** Identität und Store-ID
 stehen in `store/store.config.json`, der Store-Build-Check ist grün.
 
 Submission 1 (`1152921505702597734`) enthält das validierte Store-Paket
@@ -27,17 +28,18 @@ Altersfreigabe und Submission Options sind vollständig ausgefüllt. Die
 Namensreservierung verfällt am **4. März 2027**, wenn das Produkt bis dahin
 nicht zur Zertifizierung übermittelt ist. Kanonisch für den Stand der fünf
 Punkte ist die Tabelle [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punkte);
-die übrigen Abschnitte liefern Details und Historie.
+die übrigen Abschnitte liefern Details und Historie; den Paketstand fasst
+[Paketstand](#paketstand) zusammen.
 
 | | |
 | --- | --- |
 | Paketversion | 1.3.1.0 |
 | Store-ID | `9MXZ7T3CXJ60` |
 | Store-Paket | `artifacts\store\CustomWidgets-<Version>.appx` (unsigniert) |
-| Gebautes Paket | siehe [Paketstand](#paketstand) |
+| Gebautes Paket | [eingereichtes und lokales Paket](#paketstand) |
 | Sauberes Gerät | Windows Sandbox (Build 26100), 2026-12-05: Laufzeit des Desktop-Hosts nachgewiesen – test-signiertes 1.3.1.0 installiert (Status `Ok`), Anbieter startet über den Startmenü-Eintrag als Prozess, schreibt `provider.log` und rendert beide Karten (Belege in `store\cleanvm\`); der frühere stille Nichtstart war Smart App Control (`0x800711C7`), nicht die App |
 | Einreichung | Submission 1 (`1152921505702597734`), am 2026-12-05 nach der Screenshot-Korrektur erneut zur Zertifizierung übermittelt (`In certification`, Pre-processing); Paket: siehe [Paketstand](#paketstand); 1.3.0.0 wurde beim Speichern ersetzt |
-| WACK | `artifacts\wack\WACK-1.3.1.0-store.xml` (21:43-Build, `6848d9b5…`, erzeugt 2026-12-04 21:45:35, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58 (Richtigkeit allgemeiner Metadaten) / #88 (Blockierte ausführbare Dateien), XML-SHA256 `110363021f29b7ba9ca3e4bff2aef788c265241bd9f1debb68cf5c9cc3007f53`, Report-ID `3a6f57f57c0e5326399346e72e19fee8` · `artifacts\wack\WACK-1.3.1.0-store-ca80fd83.xml` (lokaler Build `ca80fd83…`, erzeugt 2026-12-05 19:36:58, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58/#88, XML-SHA256 `6f802e2bb3c93f552288f77de828eb76fc444105eb6a374a17414671cf1e6768`, Report-ID `a3af84e81c20db3ec50e3821056e5300` · beide `VALIDATION_TYPE=CommandLine` |
+| WACK | `artifacts\wack\WACK-1.3.1.0-store.xml` (21:43-Build, `6848d9b5…`, erzeugt 2026-12-04 21:45:35, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58 (Richtigkeit allgemeiner Metadaten) / #88 (Blockierte ausführbare Dateien), XML-SHA256 `110363021f29b7ba9ca3e4bff2aef788c265241bd9f1debb68cf5c9cc3007f53`, Report-ID `3a6f57f57c0e5326399346e72e19fee8` · `artifacts\wack\WACK-1.3.1.0-store-ca80fd83.xml` (lokaler Build `ca80fd83…`, damals Submission-Kandidat, erzeugt 2026-12-05 19:36:58, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58/#88, XML-SHA256 `6f802e2bb3c93f552288f77de828eb76fc444105eb6a374a17414671cf1e6768`, Report-ID `a3af84e81c20db3ec50e3821056e5300` · beide `VALIDATION_TYPE=CommandLine` |
 | Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive am 2026-12-05 neu aufgenommen, Checker grün; zeigen die Temperatur-Kachel mit `TEMP` und das Zahnrad-Menü; am 2026-12-05 in Submission 1 ersetzt und byteweise geprüft (sechs neue IDs der Export-URLs, SHA256 gleich lokal). Die App beschriftet die Kachel seit dem Label-Commit `ACPI °C`; die vier Aufnahmen mit sichtbarer System-Karte sind deshalb vor der nächsten Submission neu aufzunehmen ([Screenshot-README](screenshots/README.md)): [Upload-Beleg](cleanvm/2026-12-05-upload.md) |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
@@ -80,10 +82,11 @@ ARM64-Store-Zusage nötig, nicht für die x64-Freigabe.
   Architekturen statt AnyCPU und nennt x64 und ARM64 als Beispiele
   ([Widget-Provider-Leitfaden](https://learn.microsoft.com/windows/apps/develop/widgets/create-widget-with-copilot)).
   x64 ist damit eine gültige, dokumentierte Provider-Architektur.
-- Das in Submission 1 liegende 1.3.1.0-Paket ist als x64 gebaut, mit
-  `Verify-Appx.ps1` und WACK geprüft und in Partner Center validiert. Eine zusätzliche
-  Architektur wäre eine neue Paket- und Zertifizierungsrunde, keine bloße
-  Änderung am vorhandenen Paket.
+- Das in Submission 1 liegende 1.3.1.0-Paket (siehe
+  [Paketstand](#paketstand)) ist als x64 gebaut, mit
+  `Verify-Appx.ps1` und WACK geprüft und in Partner Center validiert. Eine
+  zusätzliche Architektur wäre eine neue Paket- und Zertifizierungsrunde, keine
+  bloße Änderung am vorhandenen Paket.
 - Für mehrere Architekturen braucht der Store ein Paket je Architektur oder
   ein `.msixbundle`; ein einzelnes Paket deckt genau eine Architektur ab
   ([Paketanforderungen](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/app-package-requirements)).
@@ -761,7 +764,7 @@ die Tabellen hier und die Checkliste verweisen dorthin. Der Laufzeitnachweis ste
 | Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
 | Freigabe `globalMediaControl` | nein (allgemeine Capability) | erledigt: keine Freigabe nötig (siehe [`README.md`](../README.md)) |
 | Store-Paket bauen | nein | erledigt (siehe [Paketstand](#paketstand)); Belege: WACK-Zeile in der Tabelle, [Geprüfte Pakete](#geprüfte-pakete) |
-| Neuen Store-Build in Partner Center hochladen und validieren | nein | erledigt (1.3.1.0 in Submission 1 hochgeladen, `Validated` und gespeichert; ersetzt 1.3.0.0) |
+| Neuen Store-Build in Partner Center hochladen und validieren | nein | erledigt (siehe [Paketstand](#paketstand)); der Upload hat 1.3.0.0 ersetzt |
 | Windows App Certification Kit | empfohlen, nicht blockierend | erledigt für beide 1.3.1.0-Builds; Werte, Belege, Zeiten und Report-IDs: WACK-Zeile in der Tabelle |
 | Beschreibung und Features auf 1.3.1 nachziehen | nein | erledigt (2026-12-05): Beschreibung um Temperatur-Kachel und Zahnrad-Menü ergänzt (2.007 Zeichen), `Feature4` nennt die Temperatur, `Feature18` das Einstellungssymbol; in Submission 1 gespeichert, über `Export listings` bestätigt und mit Submission 1 übermittelt |
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | erledigt (2026-12-05): Laufzeit in Windows Sandbox nachgewiesen (Prozess, Log, gerenderte Karten, COM-Aktivierung, siehe „Sauberes Gerät: Laufzeitnachweis“); das Widget-Board selbst fehlt im Sandbox-Image, deshalb dort nicht prüfbar |
@@ -803,9 +806,8 @@ Status der fünf Punkte: [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punk
 - [x] Paket 1.3.1.0 (SHA256 `6848d9b5…`; siehe [Paketstand](#paketstand)) in
       Partner Center hochgeladen, `Validated` und gespeichert; es ersetzt dort
       1.3.0.0. Partner Center lehnt ein Paket mit gleicher Version und anderem
-      Inhalt ab, deshalb der
-      Versionssprung; die Submission wurde am 2026-12-05 nach der
-      Screenshot-Korrektur erneut übermittelt.
+      Inhalt ab, deshalb der Versionssprung; die Submission wurde am 2026-12-05
+      nach der Screenshot-Korrektur erneut übermittelt.
 - [x] Unter „Sprachen, die in Paketen unterstützt werden“ steht `de-DE`.
 - [x] Preise/Verfügbarkeit (kostenlos, alle 240 Märkte), Eigenschaften
       (Personalisierung, Datenschutz, Website, Support) und Altersfreigabe
