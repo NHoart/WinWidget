@@ -23,8 +23,9 @@ FAILs #58/#88: WACK-Zeile in der Tabelle.
 
 Die deutsche Beschreibung liegt in Submission 1; `store/listing.md` trägt
 seit dem 5. Dezember 2026 die Fassung für die nächste Submission ohne
-Temperatur. Die gespeicherte Submission-1-Fassung und ihre Zeichenzahlen
-stehen in der Tabelle [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punkte).
+Temperatur. Die gespeicherte Submission-1-Fassung und ihre Zeichenzahlen –
+2.007 Zeichen Beschreibung, 256 Zeichen Kurzbeschreibung – stehen in der
+Tabelle [Deutsch: gespeicherte Listing-Felder](#deutsch-gespeicherte-listing-felder).
 Preise und Verfügbarkeit, Eigenschaften, Altersfreigabe und Submission
 Options sind vollständig ausgefüllt. Die Namensreservierung verfällt am
 **4. März 2027**, wenn das Produkt bis dahin nicht zur Zertifizierung
