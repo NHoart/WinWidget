@@ -43,10 +43,10 @@ GPU must be available; the four-value capture additionally needs a battery.
 Without a battery the script skips that capture and checks the three-value
 layout only. The script writes the
 value selection, restarts the provider that serves the board (a running
-desktop host is left alone), opens the board, captures both layouts to
-`artifacts\board-check`, restores the previous selection and closes the
-board. The previous selection is kept as `system-widget.before.json` in the
-output directory.
+desktop host is left alone), opens the board, captures the requested
+layouts to `artifacts\board-check`, restores the previous selection and
+closes the board. The previous selection is kept as
+`system-widget.before.json` in the output directory.
 
 If the board shows no System card, add it via **+ → Eigene Widgets → System**
 and set it to medium. If **Eigene Widgets** does not appear in the picker yet,
@@ -55,7 +55,8 @@ provider on open. The script stops with that hint instead of capturing an
 empty board.
 
 The script checks that the provider starts; the PNGs are the actual check.
-Review `system-4values.png` and `system-3values.png`:
+Review `system-3values.png`, and `system-4values.png` when a battery is
+present:
 
 - four values: four rings, the battery state, GPU memory as `x GB`;
 - three values: three rings, GPU memory as `x GB VRAM`, no battery;

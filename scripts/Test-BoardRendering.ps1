@@ -82,6 +82,10 @@ namespace BoardRendering
         [DllImport("user32.dll")]
         public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
 
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool GetSystemPowerStatus(out SYSTEM_POWER_STATUS status);
+
         [StructLayout(LayoutKind.Sequential)]
         public struct RECT
         {
@@ -89,6 +93,17 @@ namespace BoardRendering
             public int Top;
             public int Right;
             public int Bottom;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct SYSTEM_POWER_STATUS
+        {
+            public byte ACLineStatus;
+            public byte BatteryFlag;
+            public byte BatteryLifePercent;
+            public byte SystemStatusFlag;
+            public uint BatteryLifeTime;
+            public uint BatteryFullLifeTime;
         }
     }
 }
@@ -161,6 +176,19 @@ function Stop-BoardProvider {
     if ($providers.Count -gt 0) {
         Start-Sleep -Milliseconds 500
     }
+}
+
+function Test-BatteryPresent {
+    $status = [BoardRendering.Native+SYSTEM_POWER_STATUS]::new()
+    if (-not [BoardRendering.Native]::GetSystemPowerStatus([ref]$status)) {
+        # SystemMetricsService keeps Unknown when the probe fails, and Unknown
+        # still shows the battery tile.
+        return $true
+    }
+
+    # Same rule as SystemMetricsService.IsBatteryPresent: 128 means no
+    # battery; 255 is unknown and still shows the battery tile.
+    return $status.BatteryFlag -eq 255 -or ($status.BatteryFlag -band 128) -eq 0
 }
 
 function Set-ValueSelection([int]$Count) {
@@ -251,8 +279,7 @@ if ($Values.Count -eq 0) {
     throw 'Specify at least one value count (3 or 4).'
 }
 
-$batteryAvailable = $null -ne (Get-CimInstance -ClassName Win32_Battery -ErrorAction SilentlyContinue |
-    Select-Object -First 1)
+$batteryAvailable = Test-BatteryPresent
 if (-not $batteryAvailable -and ($Values -contains 4)) {
     $Values = @($Values | Where-Object { $_ -ne 4 })
     Write-Warning 'No battery found; skipping the four-value layout (CPU, RAM, GPU, Akku).'

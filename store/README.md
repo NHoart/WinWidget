@@ -21,15 +21,15 @@ Einreichung braucht, steht im [Paketstand](#paketstand). `Verify-Appx.ps1` und
 WACK liefen für beide 1.3.1.0-Builds; Belege, Zeiten und die zwei optionalen
 FAILs #58/#88: WACK-Zeile in der Tabelle.
 
-Die deutsche Beschreibung liegt in Submission 1; `store/listing.md` gibt den
-gespeicherten Text wortgleich wieder (2.007 Zeichen Beschreibung, 256 Zeichen
-Kurzbeschreibung, 20 Features). Preise und Verfügbarkeit, Eigenschaften,
-Altersfreigabe und Submission Options sind vollständig ausgefüllt. Die
-Namensreservierung verfällt am **4. März 2027**, wenn das Produkt bis dahin
-nicht zur Zertifizierung übermittelt ist. Kanonisch für den Stand der fünf
-Punkte ist die Tabelle [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punkte);
-die übrigen Abschnitte liefern Details und Historie; den Paketstand fasst
-[Paketstand](#paketstand) zusammen.
+Die deutsche Beschreibung liegt in Submission 1; `store/listing.md` trägt
+seit dem 5. Dezember 2026 die Fassung für die nächste Submission ohne
+Temperatur. Die gespeicherte Submission-1-Fassung und ihre Zeichenzahlen
+stehen in der Tabelle [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punkte).
+Preise und Verfügbarkeit, Eigenschaften, Altersfreigabe und Submission
+Options sind vollständig ausgefüllt. Die Namensreservierung verfällt am
+**4. März 2027**, wenn das Produkt bis dahin nicht zur Zertifizierung
+übermittelt ist. Die übrigen Abschnitte liefern Details und Historie; den
+Paketstand fasst [Paketstand](#paketstand) zusammen.
 
 | | |
 | --- | --- |
