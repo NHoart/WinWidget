@@ -5,6 +5,15 @@ braucht hier einen Abschnitt `### Neu in <major>.<minor>.<build>` mit mindestens
 einem Punkt. `scripts\Check-ReleaseNotes.ps1` prüft das; der Store-Build und der
 Workflow brechen ab, wenn der Abschnitt fehlt oder leer ist.
 
+### Neu in 1.3.2
+
+- Im Desktop-Host lässt sich das gewählte Design optional auf die Karten im
+  Windows-Board und auf dem Sperrbildschirm übertragen; standardmäßig bleiben
+  dort das Systemdesign und das bisherige Verhalten erhalten.
+- Bei vier sichtbaren Systemwerten bleiben die Beschriftungen im Board
+  einzeilig: „Arbeitsspeicher“ wird zu „RAM“, die Thermalzonen-Detailzeile zu
+  „Zone“.
+
 ### Neu in 1.3.1
 
 - Das Zahnrad ersetzt den Stift und bündelt die Einstellungen: Im System-Widget
@@ -17,15 +26,9 @@ Workflow brechen ab, wenn der Abschnitt fehlt oder leer ist.
 - Der Desktop-Host ist neu gestaltet: klarere Karten, überarbeitete
   Wiedergabesteuerung und ein kompakteres Fenster.
 - Für den Desktop-Host gibt es mehrere Farbdesigns; die Auswahl wird gespeichert
-  und bleibt nach einem Neustart erhalten. Das gewählte Design lässt sich
-  optional auch auf die Karten im Windows-Board und auf dem Sperrbildschirm
-  übertragen; standardmäßig bleiben dort das Systemdesign und das bisherige
-  Verhalten erhalten.
+  und bleibt nach einem Neustart erhalten.
 - Das Fenster skaliert auf Monitoren mit unterschiedlicher Skalierung korrekt
   und bleibt es auch nach dem Verschieben zwischen Bildschirmen.
-- Bei vier sichtbaren Systemwerten bleiben die Beschriftungen im Board
-  einzeilig: „Arbeitsspeicher“ wird zu „RAM“, die Thermalzonen-Detailzeile zu
-  „Zone“.
 
 ### Neu in 1.3.0
 

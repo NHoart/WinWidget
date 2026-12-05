@@ -1,6 +1,7 @@
 # Microsoft Store
 
-Status: **Produkt reserviert, Entwurf angelegt, nicht eingereicht.** Identität und
+Status: **Produkt reserviert, Entwurf angelegt; 1.3.1.0 hochgeladen und
+validiert, nicht zur Zertifizierung übermittelt.** Identität und
 Store-ID stehen in `store/store.config.json`, der Store-Build-Check ist grün.
 Submission 1 (`1152921505702597734`) enthält jetzt das hochgeladene, validierte
 Store-Paket 1.3.1.0 (SHA256 `6848d9b5…`); es hat beim Speichern das Paket
@@ -10,19 +11,29 @@ wurden am 5. Dezember 2026 mit der Fassung 1.3.1.0 neu aufgenommen (mit
 Temperatur-Kachel und Zahnrad-Menü) und mit `CheckStoreScreenshots.ps1`
 geprüft; der Upload in Partner Center steht noch aus und ist nicht lokal
 verifiziert.
-Die deutsche Beschreibung ist im Entwurf hinterlegt; `store/listing.md` enthält
-die Temperatur inzwischen und wird vor der Übermittlung mit dem
-Partner-Center-Entwurf abgeglichen. Preise und Verfügbarkeit, Eigenschaften,
-Altersfreigabe und
+Die deutsche Beschreibung ist im Entwurf hinterlegt; `store/listing.md` gibt den
+gespeicherten Entwurf jetzt wortgleich wieder (2.007 Zeichen Beschreibung,
+256 Zeichen Kurzbeschreibung, 20 Features). Preise und
+Verfügbarkeit, Eigenschaften, Altersfreigabe und
 Submission Options sind im Entwurf vollständig ausgefüllt; „Zur Zertifizierung
 übermitteln“ wurde nicht ausgelöst. Die Namensreservierung verfällt am
-**4. März 2027**, wenn das Produkt bis dahin nicht eingereicht ist.
+**4. März 2027**, wenn das Produkt bis dahin nicht zur Zertifizierung übermittelt ist.
+
+**Screenshots fehlen weiter im Entwurf.** Der Upload über die
+Store-Listing-Seite wurde am 5. Dezember 2026 mehrfach versucht (sechs Dateien,
+einzeln und als Satz): Die Kacheln bleiben im Ladezustand, und nach dem
+Speichern und Neuladen zeigt der Entwurf keine Bilder (`activeAssets` bleibt
+`null`). Der Import der Liste als Ordner scheitert auch mit dem unveränderten
+`Export listings` („We couldn’t process this .csv file“). Die sechs PNGs unter
+`store\screenshots\de` müssen deshalb von Hand in die Screenshot-Kacheln
+gezogen werden; das ist der letzte Schritt vor der Übermittlung.
 
 Der Partner-Center-Stand in diesem Dokument (Submission 1 mit 1.3.1.0,
 `Validated`, im Entwurf) wurde am 4. Dezember 2026 gelesen; Beschreibung und
 Features wurden am 5. Dezember 2026 auf den 1.3.1-Stand gebracht und über
 `Export listings` bestätigt. Die Screenshots wurden am 5. Dezember 2026 lokal
-neu aufgenommen und geprüft; ihr Upload in Partner Center steht noch aus.
+neu aufgenommen und geprüft; der Upload ist mehrfach versucht worden und hat
+im Entwurf nichts hinterlassen (siehe oben).
 
 | | |
 | --- | --- |
@@ -30,9 +41,10 @@ neu aufgenommen und geprüft; ihr Upload in Partner Center steht noch aus.
 | Store-ID | `9MXZ7T3CXJ60` |
 | Store-Paket | `artifacts\store\CustomWidgets-<Version>.appx` (unsigniert) |
 | Gebautes Paket | `artifacts\store\CustomWidgets-1.3.1.0.appx` (114,9 MB, SHA256 `6848d9b5…`, gebaut 2026-12-04 21:43 aus uncommittetem Arbeitsbaum; aus keinem Commit reproduzierbar) |
+| Sauberes Gerät | Windows Sandbox (Windows 10 Enterprise, Build 26100): mit einem selbstsignierten Zertifikat auf den Store-Publisher test-signiert, Zertifikat in `TrustedPeople`, `Add-AppxPackage` grün, `Get-AppxPackage` zeigt 1.3.1.0 x64 Status `Ok`, Startmenü-Eintrag „Eigene Widgets“ vorhanden; kein eigenständiger Prozess nach der Aktivierung beobachtet (Widget-Anbieter startet über den Widget-Host) |
 | Einreichung | Submission 1 (`1152921505702597734`), Entwurf; enthält Paket 1.3.1.0 (SHA256 `6848d9b5…`), `Validated` und gespeichert, nicht übermittelt; 1.3.0.0 wurde beim Speichern ersetzt |
 | WACK | `artifacts\wack\WACK-1.3.1.0-store.xml`: Overall `PASS`, DPI `PASS`; optionale FAILs #58/#88; XML-SHA256 `11036302…` |
-| Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive am 2026-12-05 neu aufgenommen, Checker grün; zeigen Temperatur-Kachel und Zahnrad-Menü; Upload in Partner Center noch nicht erfolgt/nicht lokal verifiziert |
+| Store-Screenshots | `store\screenshots\de\de-01…de-06`, sechs Motive am 2026-12-05 neu aufgenommen, Checker grün; zeigen Temperatur-Kachel und Zahnrad-Menü; im Entwurf **nicht** gespeichert (Upload mehrfach versucht, Ordner-Import scheitert) |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
 | Sprachen | `de-DE` (Paket und Listing) |
@@ -42,16 +54,16 @@ neu aufgenommen und geprüft; ihr Upload in Partner Center steht noch aus.
 | Workflow | [`.github/workflows/windows-store.yml`](../.github/workflows/windows-store.yml) |
 | Release Notes | [`.github/windows-release-notes.md`](../.github/windows-release-notes.md) |
 
-## Architektur: x64-only in 1.3.0
+## Architektur: x64-only in 1.3.x
 
-Die Entscheidung wurde für 1.3.0 getroffen; sie gilt unverändert für den
-1.3.1.0-Build. Die aktuelle Paketversion ist 1.3.1.0.
+Die Architektur-Entscheidung gilt für 1.3.x; die aktuelle Paketversion ist
+1.3.1.0.
 
-**Entscheidung (2026-12-04):** Version 1.3.0 wird ausschließlich als
-x64-Paket ausgeliefert. Ein zusätzliches ARM64-Paket wird für diese Version
-nicht gebaut. **x64-only wird damit für 1.3.0 bewusst akzeptiert; ARM64 ist
-nicht zugesagt. Dieselbe Entscheidung gilt für den 1.3.1.0-Build.** Für die
-x64-Freigabe ist kein ARM64-Paket nötig. Ein
+**Entscheidung (2026-12-04):** Die 1.3.x-Linie wird ausschließlich als
+x64-Paket ausgeliefert. Ein zusätzliches ARM64-Paket wird für diese Linie
+nicht gebaut. **x64-only wird damit für 1.3.x bewusst akzeptiert; ARM64 ist
+nicht zugesagt. Die aktuelle Paketversion 1.3.1.0 folgt derselben
+Entscheidung.** Für die x64-Freigabe ist kein ARM64-Paket nötig. Ein
 ARM64-Paket wäre für native ARM64-Unterstützung und eine belastbare
 ARM64-Store-Zusage nötig, nicht für die x64-Freigabe.
 
@@ -84,9 +96,9 @@ ARM64-Store-Zusage nötig, nicht für die x64-Freigabe.
 **Folgen:**
 
 - Unterstützt und getestet ist **Windows 11 x64, Build 22621 oder neuer**.
-- ARM64 ist in 1.3 **nicht zugesagt**: Es gibt kein ARM64-Paket und keine
+- ARM64 ist in 1.3.x **nicht zugesagt**: Es gibt kein ARM64-Paket und keine
   garantierte ARM64-Store-Auslieferung. Damit wird bewusst in Kauf genommen,
-  dass ARM64-Nutzer die Store-Fassung von 1.3 möglicherweise nicht erhalten.
+  dass ARM64-Nutzer die Store-Fassung von 1.3.x möglicherweise nicht erhalten.
   Auf ARM64 kann die x64-Fassung per Sideload unter Emulation laufen; für
   diese Version ist das weder getestet noch unterstützt.
 - Das Store-Listing nennt entsprechend einen x64-Prozessor; an der
@@ -108,6 +120,16 @@ weiterer `dotnet publish`:
    wählen.
 4. Widget-Aktivierung, Desktop-Host und Update-Pfad auf einem echten
    ARM64-Gerät testen; erst danach ARM64 im Listing als unterstützt ausweisen.
+
+## 1.3.2: Board-Übertragung vorbereitet
+
+Seit `c697e02` überträgt der Desktop-Host das gewählte Design optional auf
+Board und Sperrbildschirm; `3f24122` hält die Beschriftungen bei vier
+Systemwerten einzeilig. Beides steht in `main`, aber **nicht** im validierten
+1.3.1.0-Paket. Die Release Notes führen es deshalb im neuen Abschnitt
+`### Neu in 1.3.2`; das 1.3.1-Listing nennt es nicht. Ein 1.3.2.0-Build ist
+nicht vorbereitet: Das Manifest steht auf 1.3.1.0, und für diese Einreichung
+bleibt es dabei.
 
 ## So unterscheidet sich die Store-Fassung
 
@@ -325,7 +347,7 @@ Prüfkopien sind temporär und werden nach der Prüfung gelöscht; sie werden ni
 als Einreichung dokumentiert. Für das Store-Paket werden Dateiname, SHA256,
 Workflow-Lauf, Commit und Datum bei der Einreichung in der Tabelle unten
 festgehalten; die Quellen sind dann das Workflow-Artefakt (30 Tage) und das bei
-Partner Center hochgeladene Paket.
+später bei Partner Center hochgeladene Paket.
 
 Die Store-Fassung lässt sich ohne lokale Testsigatur nicht installieren, weil
 sie unsigniert ist. Geprüft sind Manifest, Identität, Sprachen und das Fehlen
@@ -346,11 +368,11 @@ Zertifizierungsprüfung, kein Installations- oder Laufzeittest; der Test auf
 einem sauberen Gerät/VM bleibt offen. Das Paket liegt lokal in
 `artifacts\store` (gitignoriert, nicht im Repository). Der Commit `b964907`
 entstand erst um 21:50, also nach dem Build; `ThemePalette.cs` und
-`WidgetTheme.cs` sind bis heute uncommittet. Das Paket ist damit aus keinem
-Commit reproduzierbar.
-Die Version ist 1.3.1.0 und nicht 1.3.0.1, weil der Store die vierte
-Versionsstelle reserviert und sie 0 sein muss; `Bump-Version.ps1` erzwingt das.
-1.3.1.0 ist damit der kleinste gültige Sprung über 1.3.0.0.
+`WidgetTheme.cs` sind inzwischen mit `c697e02` committet, der Build bleibt aber
+vor beiden Commits. Das Paket ist damit aus keinem Commit reproduzierbar.
+Die Version ist 1.3.1.0, weil der Store die vierte Versionsstelle reserviert
+und sie 0 sein muss; `Bump-Version.ps1` erzwingt das. 1.3.1.0 ist damit der
+kleinste gültige Sprung.
 
 Das Paket wurde in Submission 1 hochgeladen, validiert und gespeichert und hat
 dort das Paket 1.3.0.0 aus `40f4a51` (SHA256 `d5d585b1…`) ersetzt. Nichts wurde
@@ -363,7 +385,7 @@ und für den Tag-Workflow wirksam.
 | --- | --- | --- | --- | --- |
 | 1.2.9.0 | — | Testpaket 1.2.9.0 (114,9 MB, SHA256 2266c72b…), verifiziert und gelöscht, nicht eingereicht | 2026-12-04 | nur Test |
 | 1.3.0.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, hochgeladen und `Validated`; sechs Screenshots lokal geprüft, Partner-Center-Upload nicht lokal verifiziert; Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright und vier Mindest-Systemanforderungen gespeichert | 2026-12-04 | Entwurf, nicht übermittelt (von 1.3.1.0 ersetzt) |
-| 1.3.1.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.1.0 (114,9 MB, SHA256 6848d9b5…), gebaut 21:43 aus uncommittetem Arbeitsbaum (Commit `b964907` erst 21:50; `ThemePalette.cs`/`WidgetTheme.cs` uncommittet), Identität `6872d42`, hochgeladen und `Validated`; ersetzt 1.3.0.0 | 2026-12-04 | Entwurf, nicht übermittelt |
+| 1.3.1.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.1.0 (114,9 MB, SHA256 6848d9b5…), gebaut 21:43 aus uncommittetem Arbeitsbaum (Commit `b964907` erst 21:50; `ThemePalette.cs`/`WidgetTheme.cs` seit `c697e02` committet), Identität `6872d42`, hochgeladen und `Validated`; ersetzt 1.3.0.0 | 2026-12-04 | Entwurf, nicht übermittelt |
 
 Die Einreichung enthält nach dem Speichern nur noch das Paket 1.3.1.0; 1.3.0.0
 wurde von Partner Center als „higher-versioned package“ ersetzt und entfernt.
@@ -375,7 +397,9 @@ Stand: Submission 1 (`1152921505702597734`), 5. Dezember 2026, **Entwurf**
 
 | Feld | Stand |
 | --- | --- |
+| Beschreibung | im Entwurf gespeichert (2.007 Zeichen, mit Temperatur-Kachel, Zahnrad-Menü und „Einstellungen“-Absatz); `store/listing.md` wortgleich – am 2026-12-05 abgeglichen |
 | Kurzbeschreibung | im Entwurf gespeichert (256 Zeichen, mit Temperatur); `store/listing.md` ebenfalls 256 Zeichen – am 2026-12-05 abgeglichen |
+| Screenshots | keine im Entwurf (2026-12-05); sechs PNGs lokal bereit, Upload über die Listing-Seite nicht persistiert, Ordner-Import scheitert |
 | Produktfeatures | alle 20 gespeichert |
 | Keywords | alle 7 gespeichert |
 | Copyright | gespeichert |
@@ -418,6 +442,10 @@ Die vier gespeicherten Mindest-Systemanforderungen:
 | 2026-12-04 | Store-Paket 1.3.0.0 aus `2713d70` neu gebaut, mit `Verify-Appx.ps1` geprüft und WACK Overall `PASS`; damals nicht hochgeladen. |
 | 2026-12-04 | Paketversion auf 1.3.1.0 erhöht: 1.3.0.1 ist nicht zulässig, weil der Store die vierte Versionsstelle reserviert; 1.3.1.0 ist der kleinste gültige Sprung. Paket neu gebaut (SHA256 `6848d9b5…`), `Verify-Appx.ps1` grün, WACK Overall `PASS`; in Submission 1 hochgeladen, `Validated` und gespeichert, ersetzt dort 1.3.0.0; nichts übermittelt. |
 | 2026-12-05 | Sechs Store-Screenshots mit der Sideloading-Fassung 1.3.1.0 neu aufgenommen (Board, Jetzt läuft, System mit Temperatur-Kachel, Sperrbildschirm-Einstellungen, Desktop-Host, Lautstärke/Stumm); `CheckStoreScreenshots.ps1` grün; nichts in Partner Center hochgeladen. |
+| 2026-12-05 | `store/listing.md` wortgleich mit dem gespeicherten Entwurf gezogen (2.007 Zeichen Beschreibung, 256 Kurzbeschreibung, 20 Features); die Board-Übertragung aus dem Text entfernt, weil sie nicht im 1.3.1.0-Paket steckt. |
+| 2026-12-05 | Release Notes: Board-Übertragung und einzeilige Beschriftungen aus `Neu in 1.3.1` nach `Neu in 1.3.2` verschoben (`c697e02`, `3f24122` sind auf `main`, aber nicht im Paket). |
+| 2026-12-05 | Sauberes Gerät: 1.3.1.0 in Windows Sandbox (Build 26100) test-signiert installiert; `Add-AppxPackage` grün, Status `Ok`, Startmenü-Eintrag vorhanden; Oberfläche und Widget-Aktivierung dort nicht geprüft. |
+| 2026-12-05 | Screenshot-Upload erneut versucht: Kacheln bleiben im Ladezustand, die Bilder werden nicht gespeichert; der Ordner-Import scheitert auch mit dem unveränderten `Export listings` („We couldn’t process this .csv file“). Die sechs PNGs bleiben bereit und müssen von Hand eingefügt werden. |
 
 ## Was ist neu
 
@@ -602,16 +630,18 @@ Partner Center erlaubt 6.000 Zeichen; der Text unten bleibt darunter.
 | --- | --- | --- |
 | Partner-Center-Konto und Produktname | nein | erledigt (reserviert 2026-12-04; Einreichung bis 2027-03-04, sonst verfällt der Name) |
 | `store.config.json` mit Identität, Anzeigename, Store-ID | nein | erledigt (Store-ID `9MXZ7T3CXJ60`; mit `6872d42` committet) |
-| Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | ja (vor der Übermittlung) | sechs Motive am 2026-12-05 neu aufgenommen (Temperatur-Kachel und Zahnrad-Menü), Checker grün; Upload in Partner Center noch nicht erfolgt/nicht lokal verifiziert |
+| Store-Screenshots (1366 × 768 bis 3840 × 2160, ≤ 50 MB) | ja (vor der Übermittlung) | sechs Motive am 2026-12-05 neu aufgenommen (Temperatur-Kachel und Zahnrad-Menü), Checker grün; Upload über die Listing-Seite mehrfach versucht, im Entwurf nicht gespeichert, Ordner-Import scheitert – die sechs PNGs müssen von Hand in die Kacheln gezogen werden |
 | Preise/Verfügbarkeit, Eigenschaften, Altersfreigabe, Submission Options | ja (vor Übermittlung) | erledigt (Entwurf vollständig, nicht übermittelt; kostenlos für alle 240 Märkte, IARC 3+/USK 0, Begründung und Zertifizierungsnotizen gespeichert) |
 | Datenschutz-URL gepusht (Support-URL ist bereits öffentlich) | nein | erledigt (Commit `fff2a97`) |
 | Freigabe `runFullTrust` | ja (Zertifizierung) | Begründung vorbereitet; die Freigabe gilt erst nach der Zertifizierung als erteilt |
 | Freigabe `globalMediaControl` | nein (allgemeine Capability) | — |
-| Store-Paket bauen | nein | erledigt (1.3.1.0, Identität `6872d42`, `Verify-Appx.ps1` grün); aus keinem Commit reproduzierbar (Build 21:43 vor `b964907`, Theme-Dateien uncommittet) |
+| Store-Paket bauen | nein | erledigt (1.3.1.0, Identität `6872d42`, `Verify-Appx.ps1` grün); aus keinem Commit reproduzierbar (Build 21:43 vor `b964907` und `c697e02`; Theme-Dateien seit `c697e02` committet) |
 | Neuen Store-Build in Partner Center hochladen und validieren | nein | erledigt (1.3.1.0 in Submission 1 hochgeladen, `Validated` und gespeichert; ersetzt 1.3.0.0) |
 | Windows App Certification Kit | empfohlen, nicht blockierend | erledigt für 1.3.1.0: Overall `PASS`, DPI `PASS`; optionale FAILs #58/#88 (siehe `artifacts\wack\WACK-1.3.1.0-store.xml`) |
 | Beschreibung und Features auf 1.3.1 nachziehen | nein | erledigt (2026-12-05): Beschreibung um Temperatur-Kachel und Zahnrad-Menü ergänzt (2.007 Zeichen), `Feature4` nennt die Temperatur, `Feature18` das Einstellungssymbol; im Entwurf gespeichert und über `Export listings` bestätigt; nichts übermittelt |
-| Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | du |
+| Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | Installation in Windows Sandbox geprüft (1.3.1.0, Status `Ok`, Startmenü-Eintrag); Oberfläche, Widget-Board und Sperrbildschirm dort nicht geprüft – das bleibt bei dir |
+| Board-Übertragung gegen 1.3.1.0 | nein | erledigt: Release Notes nach `Neu in 1.3.2` verschoben, das 1.3.1-Listing nennt die Funktion nicht; der 1.3.2.0-Build bleibt für die nächste Runde offen |
+| Einreichung zur Zertifizierung | ja | offen: blockiert durch die fehlenden Screenshots im Entwurf |
 | Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | Beschreibung, Kurzbeschreibung, sechs Screenshots lokal geprüft (Upload in Partner Center nicht lokal verifiziert), Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen gespeichert; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
 
 ## Checkliste

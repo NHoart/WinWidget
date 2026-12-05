@@ -25,41 +25,27 @@ Lautstärkeregler.
 
 ## Beschreibung
 
-Eigene Widgets bringt zwei schlanke Widgets auf das Windows-11-Widgets-Board und
-– sofern die installierte Windows-Version es anbietet – auf den Sperrbildschirm.
+Eigene Widgets bringt zwei schlanke Widgets auf das Windows-11-Widgets-Board und – sofern die installierte Windows-Version es anbietet – auf den Sperrbildschirm.
 
 Jetzt läuft:
-Titel, Interpret, Album und Cover der gerade laufenden Wiedergabe. Die Daten
-kommen über die System-Mediensteuerung (GSMTC); das Cover wird direkt im Widget
-eingebettet. Es gibt keinen Server und keinen Upload; die Store-Fassung enthält
-keinen Netzwerkcode und keinen Updater.
+Titel, Interpret, Album und Cover der gerade laufenden Wiedergabe. Die Daten kommen über die System-Mediensteuerung (GSMTC); das Cover wird direkt im Widget eingebettet. Es gibt keinen Server und keinen Upload; die Store-Fassung enthält keinen Netzwerkcode und keinen Updater.
 
 System:
-CPU-Auslastung, belegter und gesamter Arbeitsspeicher, die Temperatur der
-ACPI-Thermalzone sowie der Akkustand mit Ladezustand und Netzbetrieb; in der
-mittleren Größe kommt die GPU-Auslastung mit belegtem Grafikspeicher hinzu. Auf
-Geräten ohne Akku entfällt die Akku-Zeile automatisch; CPU und Arbeitsspeicher
-nutzen dann die volle Breite.
+CPU-Auslastung, belegter und gesamter Arbeitsspeicher, in der mittleren Größe die GPU-Auslastung mit belegtem Grafikspeicher sowie der Akkustand mit Ladezustand und Netzbetrieb. Dazu kommt die Temperatur der heißesten ACPI-Thermalzone; ohne verwertbare Thermalzone entfällt die Kachel. Auf Geräten ohne Akku entfällt die Akku-Zeile automatisch, in der kleinen Größe zeigt das Widget dann die Temperatur.
 
-Beide Widgets unterstützen die kleine Größe und sind damit für den
-Sperrbildschirm geeignet, wenn Windows dort Widgets anbietet. Sie passen sich
-automatisch an das helle oder dunkle Systemdesign an.
+Beide Widgets unterstützen die kleine Größe und sind damit für den Sperrbildschirm geeignet, wenn Windows dort Widgets anbietet. Sie passen sich automatisch an das helle oder dunkle Systemdesign an.
+
+Einstellungen:
+Das Zahnrad im System-Widget blendet CPU, Arbeitsspeicher, GPU (mittlere Größe), Temperatur und Akku einzeln ein und wieder aus; die Auswahl wird gespeichert. Im Desktop-Host öffnet dasselbe Zahnrad zusätzlich die Design-Auswahl.
 
 Desktop-Host:
-Derselbe Host zeigt die Karten optional direkt auf dem Desktop: Wiedergabe mit
-Zurück, Play/Pause und Weiter, Cover und Metadaten sowie ein Lautstärkeregler
-mit Prozentwert, dem Namen des aktiven Ausgabegeräts und Stummschaltung. Der
-Host ist randlos, ohne Taskleisten- oder Alt-Tab-Eintrag, lässt sich ziehen,
-rastet nahe der Bildschirmmitte ein und erscheint nur, solange der Desktop im
-Vordergrund ist.
+Derselbe Host zeigt die Karten optional direkt auf dem Desktop: Wiedergabe mit Zurück, Play/Pause und Weiter, Cover und Metadaten sowie ein Lautstärkeregler mit Prozentwert, dem Namen des aktiven Ausgabegeräts und Stummschaltung. Der Host ist randlos, ohne Taskleisten- oder Alt-Tab-Eintrag, lässt sich ziehen, rastet nahe der Bildschirmmitte ein und erscheint nur, solange der Desktop im Vordergrund ist.
 
 Sprache:
 Die Oberfläche ist derzeit deutsch.
 
 Datenschutz:
-Alles bleibt auf dem Gerät: keine Konten, keine Cloud, keine Telemetrie, keine
-Werbung und keine Netzwerkzugriffe. Medienmetadaten, Systemwerte und
-Lautstärkepegel werden ausschließlich lokal gelesen und angezeigt.
+Alles bleibt auf dem Gerät: keine Konten, keine Cloud, keine Telemetrie, keine Werbung und keine Netzwerkzugriffe. Medienmetadaten, Systemwerte und Lautstärkepegel werden ausschließlich lokal gelesen und angezeigt.
 
 ## Features (max. 20, je max. 200 Zeichen)
 
@@ -68,7 +54,7 @@ Lautstärkepegel werden ausschließlich lokal gelesen und angezeigt.
 Widget „Jetzt läuft“ für das Windows-11-Widgets-Board
 Titel, Interpret und Album der laufenden Wiedergabe
 Cover direkt im Widget, ohne Netzwerkzugriff
-Widget „System“ mit CPU-, RAM-, GPU-Auslastung und Temperatur
+Widget „System“ mit CPU-, RAM- und GPU-Auslastung (mittlere Größe) sowie Temperatur
 Akkustand mit Ladezustand und Netzbetrieb
 Ohne Akku entfällt die Akku-Zeile automatisch
 Beide Widgets in klein und mittel, klein ist sperrbildschirm-tauglich
