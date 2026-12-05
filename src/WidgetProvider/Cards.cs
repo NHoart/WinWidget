@@ -271,11 +271,13 @@ internal static class Cards
         // on one line. The small card never holds five values.
         bool dense = !small && SystemMetricsLayout.IsCompact(valueCount);
 
-        // At four medium columns the full words "Arbeitsspeicher" and
-        // "Thermalzone" wrap in the 300 px board card. Keep the meaning while
-        // staying within one line: RAM and a short thermal-zone label. Reuse
-        // the compact-value breakpoint so both thresholds stay aligned.
+        // Four medium columns leave 67 px each: "Arbeitsspeicher" and
+        // "Thermalzone" wrap there, so the labels take their short forms.
         bool compactLabels = !small && compactValues;
+
+        // The detail lines are longer than the labels. From three columns on,
+        // "logische Kerne" and "14,9 von 15,6 GB" no longer fit their column.
+        bool compactDetails = !small && valueCount >= 3;
 
         var columns = new List<object>();
         if (selection.Cpu)
@@ -285,7 +287,7 @@ internal static class Cards
                 "CPU",
                 small
                     ? null
-                    : dense
+                    : compactDetails
                         ? $"{snapshot.LogicalProcessors} Kerne"
                         : $"{snapshot.LogicalProcessors} logische Kerne",
                 compactValues));
@@ -295,10 +297,16 @@ internal static class Cards
         {
             // "RAM" keeps the small card's three value columns from wrapping,
             // and the four/five-value medium card needs the short label as well.
+            string? ramDetail = small || dense
+                ? null
+                : compactDetails
+                    ? CompactMemoryDetail(snapshot)
+                    : memoryDetail;
+
             columns.Add(Stat(
                 ram,
                 small || compactLabels ? "RAM" : "Arbeitsspeicher",
-                small || dense ? null : memoryDetail,
+                ramDetail,
                 compactValues));
         }
 
@@ -825,6 +833,28 @@ internal static class Cards
 
     private static string Gigabytes(ulong bytes) =>
         (bytes / (1024.0 * 1024.0 * 1024.0)).ToString("0.0", German);
+
+    private static string WholeGigabytes(ulong bytes) =>
+        (bytes / (1024.0 * 1024.0 * 1024.0)).ToString("0", German);
+
+    /// <summary>
+    /// Used and installed memory on one line. The installed total is rounded to
+    /// whole GB so that "14,9/15,6 GB" (67.1 px) fits the 67 px column; a
+    /// three-digit total drops the used value's decimal as well.
+    /// </summary>
+    private static string? CompactMemoryDetail(SystemSnapshot snapshot)
+    {
+        if (snapshot.MemoryTotalBytes == 0)
+        {
+            return null;
+        }
+
+        string total = WholeGigabytes(snapshot.MemoryTotalBytes);
+        string used = total.Length >= 3
+            ? WholeGigabytes(snapshot.MemoryUsedBytes)
+            : Gigabytes(snapshot.MemoryUsedBytes);
+        return $"{used}/{total} GB";
+    }
 
     private static string Clip(string value, int maxLength)
     {
