@@ -14,6 +14,10 @@
          settings; otherwise the MSIX/PRI targets demand the UAP 22621 SDK
          on CI. -->
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <!-- The test host loads the Windows App SDK through the referenced
+         provider. Do not inject a second unpackaged auto-initializer: it
+         duplicates AutoInitialize/NativeMethods and produces CS0436. -->
+    <WindowsAppSdkUndockedRegFreeWinRTInitialize>false</WindowsAppSdkUndockedRegFreeWinRTInitialize>
     <WindowsPackageType>None</WindowsPackageType>
     <EnableMsixTooling>false</EnableMsixTooling>
     <Nullable>enable</Nullable>
