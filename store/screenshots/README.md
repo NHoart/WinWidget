@@ -34,10 +34,12 @@ klein für das Store-Listing und zählen nicht.
 ## Stand nach der Korrektur (5. Dezember 2026)
 
 Submission 1 (`1152921505702597734`) trägt in `DesktopScreenshot1` bis
-`DesktopScreenshot6` die lokalen Dateien in der Reihenfolge `de-01` bis
-`de-06`; alle sechs Felder sind byte- und hashgleich (SHA256) mit den lokalen
-Dateien. Nach dem Upload wurden die sechs Assets erneut abgerufen (HTTP 200)
-und byteweise geprüft. Die neuen IDs der `listingassets`-URLs:
+`DesktopScreenshot6` die damaligen lokalen Dateien in der Reihenfolge `de-01`
+bis `de-06`; alle sechs Felder waren beim Upload byte- und hashgleich (SHA256)
+mit den damaligen lokalen Dateien. Die vier System-Aufnahmen wurden am
+6. Dezember 2026 lokal ersetzt; Submission 1 enthält weiterhin die Fassung
+vom 5. Dezember. Nach dem Upload wurden die sechs Assets erneut abgerufen
+(HTTP 200) und byteweise geprüft. Die neuen IDs der `listingassets`-URLs:
 
 | Slot | Lokale Datei | Asset-ID im Export |
 | --- | --- | --- |
@@ -63,7 +65,7 @@ geladen; die Original-Bytes liegen in
 Ablauf und vollständige Hashes in
 [`../cleanvm/2026-12-05-partner-center-vergleich.md`](../cleanvm/2026-12-05-partner-center-vergleich.md).
 Verglichen wurde byteweise (SHA256) und pixelweise. Es wurde nichts geändert und
-nichts hochgeladen. Die lokalen Dateien stammen vom 5. Dezember 2026:
+nichts hochgeladen. Die damaligen lokalen Dateien stammten vom 5. Dezember 2026:
 `de-01`, `de-03`, `de-05` und `de-06` wurden um 19:28–19:29 geschrieben,
 `de-02` um 14:51 und `de-04` um 14:43; dieser Stand wurde verglichen.
 

@@ -10,9 +10,12 @@ Submission 1 (`1152921505702597734`) enthält das validierte Store-Paket
 1.3.1.0 (siehe [Paketstand](#paketstand)); es hat beim Speichern 1.3.0.0 aus
 `40f4a51` (SHA256 `d5d585b1…`) ersetzt. Am 5. Dezember 2026 wurde die
 Zertifizierung abgebrochen, um die sechs Store-Screenshots zu ersetzen. Alle
-sechs Felder `DesktopScreenshot1`–`6` tragen jetzt die lokalen Dateien
-`de-01`–`de-06`; Export und SHA256-Abgleich der sechs Assets sind im
-[Upload-Beleg](cleanvm/2026-12-05-upload.md) dokumentiert. Danach wurde
+sechs Felder `DesktopScreenshot1`–`6` tragen seit dem Upload die damaligen
+lokalen Dateien `de-01`–`de-06`; Export und SHA256-Abgleich der sechs Assets
+sind im [Upload-Beleg](cleanvm/2026-12-05-upload.md) dokumentiert. Die vier
+System-Aufnahmen `de-01`, `de-03`, `de-05` und `de-06` wurden am
+6. Dezember 2026 lokal durch Fassungen ohne Temperatur-Kachel ersetzt;
+Submission 1 enthält weiterhin die Fassung vom 5. Dezember. Danach wurde
 Submission 1 erneut übermittelt und steht wieder auf `In certification`.
 Paket, Listing-Texte und Submission-Optionen blieben unverändert.
 
@@ -39,7 +42,7 @@ Paketstand fasst [Paketstand](#paketstand) zusammen.
 | Store-ID | `9MXZ7T3CXJ60` |
 | Store-Paket | `artifacts\store\CustomWidgets-<Version>.appx` (unsigniert) |
 | Gebautes Paket | [eingereichtes und lokales Paket](#paketstand) |
-| Sauberes Gerät | Windows Sandbox (Build 26100), 2026-12-05: Laufzeit des Desktop-Hosts nachgewiesen – test-signiertes 1.3.1.0 installiert (Status `Ok`), Anbieter startet über den Startmenü-Eintrag als Prozess, schreibt `provider.log` und rendert beide Karten (Belege in `store\cleanvm\`); der frühere stille Nichtstart war Smart App Control (`0x800711C7`), nicht die App |
+| Sauberes Gerät (historisch, 1.3.1.0) | Windows Sandbox (Build 26100), 2026-12-05: Laufzeit des Desktop-Hosts nachgewiesen – test-signiertes 1.3.1.0 installiert (Status `Ok`), Anbieter startet über den Startmenü-Eintrag als Prozess, schreibt `provider.log` und rendert beide Karten (Belege in `store\cleanvm\`); der frühere stille Nichtstart war Smart App Control (`0x800711C7`), nicht die App |
 | Einreichung | Submission 1 (`1152921505702597734`), am 2026-12-05 nach der Screenshot-Korrektur erneut zur Zertifizierung übermittelt (`In certification`, Pre-processing); Paket: siehe [Paketstand](#paketstand); 1.3.0.0 wurde beim Speichern ersetzt |
 | WACK | `artifacts\wack\WACK-1.3.1.0-store.xml` (21:43-Build, `6848d9b5…`, erzeugt 2026-12-04 21:45:35, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58 (Richtigkeit allgemeiner Metadaten) / #88 (Blockierte ausführbare Dateien), XML-SHA256 `110363021f29b7ba9ca3e4bff2aef788c265241bd9f1debb68cf5c9cc3007f53`, Report-ID `3a6f57f57c0e5326399346e72e19fee8` · `artifacts\wack\WACK-1.3.1.0-store-ca80fd83.xml` (lokaler Build `ca80fd83…`, damals Submission-Kandidat, erzeugt 2026-12-05 19:36:58, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58/#88, XML-SHA256 `6f802e2bb3c93f552288f77de828eb76fc444105eb6a374a17414671cf1e6768`, Report-ID `a3af84e81c20db3ec50e3821056e5300` · beide `VALIDATION_TYPE=CommandLine` |
 | Store-Screenshots | `store\screenshots\de\de-01…de-06`, Checker grün (sechs Motive). Die vier System-Aufnahmen `de-01`, `de-03`, `de-05` und `de-06` wurden am 2026-12-06 mit der Sideloading-Fassung 1.3.2.0 ersetzt und enthalten keine Temperatur-Kachel mehr; `de-02` und `de-04` blieben unverändert. Submission 1 (1.3.1) trägt noch die früheren Bilder; der neue lokale Satz ist für die nächste Submission vorbereitet, aber noch nicht hochgeladen ([Screenshot-README](screenshots/README.md)): [Upload-Beleg](cleanvm/2026-12-05-upload.md) |
@@ -61,7 +64,7 @@ Abschnitte verweisen hierher; Belege und Historieneinträge bleiben vollständig
 | Feld | Stand |
 | --- | --- |
 | In Submission 1 (`1152921505702597734`) | 1.3.1.0, SHA256 `6848d9b5…`, 114,9 MB (120.532.931 Bytes), gebaut 2026-12-04 21:43 aus uncommittetem Arbeitsbaum, ohne Sichtbarkeits-Korrektur; `Validated`; aus keinem Commit reproduzierbar |
-| Lokal (1.3.2.0) | `artifacts\store\CustomWidgets-1.3.2.0.appx`: 1.3.2.0, SHA256 `49786e18…`, 115 MB (120.546.629 Bytes), Datei-Mtime 2026-12-06 15:32:56, gebaut aus dem Arbeitsbaum mit dem 1.3.2.0-Bump und den Screenshot-/Doku-Änderungen, `Verify-Appx.ps1` grün, WACK noch nicht gelaufen; **nicht** in Submission 1. Sideloading-Pendant: `artifacts\CustomWidgets.msix`, 1.3.2.0, SHA256 `45617927…`, 115 MB (120.579.807 Bytes), Mtime 2026-12-06 14:51:13 |
+| Lokal (1.3.2.0) | `artifacts\store\CustomWidgets-1.3.2.0.appx`: 1.3.2.0, SHA256 `49786e18…`, 115 MB (120.546.629 Bytes), Datei-Mtime 2026-12-06 15:32:56, gebaut aus dem Arbeitsbaum (Commit `2cb9d62` erst 15:34:02; aus keinem Commit reproduzierbar), `Verify-Appx.ps1` grün, WACK noch nicht gelaufen; **nicht** in Submission 1. Sideloading-Pendant: `artifacts\CustomWidgets.msix`, 1.3.2.0, SHA256 `45617927…`, 115 MB (120.579.807 Bytes), Mtime 2026-12-06 14:51:13 |
 | Lokal (1.3.1.0, früherer Kandidat) | `artifacts\store\CustomWidgets-1.3.1.0.appx`: 1.3.1.0, SHA256 `ca80fd83…`, 115 MB (120.548.993 Bytes), Datei-Mtime 2026-12-05 19:23:08, mit der Sichtbarkeits-Korrektur (kein Einblenden mehr beim App-Wechsel über die Taskleiste), `Verify-Appx.ps1` grün, WACK Overall `PASS`; der Neubau hat die eingereichte Datei ersetzt (sie liegt lokal nicht mehr vor); **nicht** in Submission 1; aus keinem Commit reproduzierbar |
 | Nächste Einreichung | Das lokale Artefakt trägt 1.3.2.0; die vier System-Screenshots liegen ohne Temperaturanzeige vor, `CheckStoreScreenshots.ps1` ist grün, der Lauf von Desktop-Host und Board ist geprüft. Vor der Einreichung noch WACK laufen lassen und das Paket samt Bildern in Partner Center hochladen. Submission 1 enthält weiterhin 1.3.1.0 |
 | Belege | WACK-Befunde, Zeiten und Report-IDs: WACK-Zeile in der Tabelle oben; eingereichtes Paket: [Store-Einreichungen](#store-einreichungen); lokale 1.3.1.0-Datei: [Status-Beleg](cleanvm/2026-12-05-status-check.txt); 1.3.2.0: SHA256 und Größe in der Zeile „Lokal (1.3.2.0)“; Reproduzierbarkeit/Commits: [Geprüfte Pakete](#geprüfte-pakete) |
