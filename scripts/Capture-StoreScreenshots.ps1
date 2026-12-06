@@ -9,10 +9,10 @@ cards ("System" and "Jetzt laeuft"), no foreign feed cards and no open picker
 or context menu. de-06 is a 1366 x 768 crop of the desktop host at 50 % volume,
 clearly different from the 4 % full-frame host in de-05.
 
-Everything happens in one process: hide Settings, move Chrome and Freebuff
-off-screen, show the board if it is hidden, wait for both own cards, remove
-foreign cards, capture, then move the board off-screen for the host capture,
-set the host volume, capture and restore all state. Freebuff is moved
+Everything happens in one process: hide Settings, move Chrome, Freebuff and
+other visible app windows off-screen, show the board if it is hidden, wait for
+both own cards, remove foreign cards, capture, then move the board off-screen
+for the host capture, set the host volume, capture and restore all state. Freebuff is moved
 off-screen instead of minimized, because minimizing changes focus and closes
 the board. Desktop icons are hidden and shown again.
 
@@ -56,6 +56,7 @@ public static class StoreCaptureNative
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string className, IntPtr windowName);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int count);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetClassName(IntPtr hWnd, StringBuilder text, int count);
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int command);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
@@ -282,6 +283,61 @@ function Move-FreebuffOffScreen {
     return $state
 }
 
+function Move-OtherWindowsOffScreen {
+    param([switch]$KeepHost)
+
+    $script:otherWindowStates = New-Object System.Collections.Generic.List[object]
+    $currentProcessId = $PID
+    $skipClasses = @(
+        'Progman', 'WorkerW', 'Shell_TrayWnd', 'Shell_SecondaryTrayWnd',
+        'WindowsDashboard', 'DummyDWMListenerWindow', 'ThumbnailDeviceHelperWnd',
+        'XamlExplorerHostIslandWindow_WASDK', 'EdgeUiInputTopWndClass',
+        'Microsoft.UI.Content.PopupWindowSiteBridge'
+    )
+    $callback = [StoreCaptureNative+EnumProc]{
+        param($hWnd, $lParam)
+        if (-not [StoreCaptureNative]::IsWindowVisible($hWnd)) { return $true }
+
+        $title = [System.Text.StringBuilder]::new(512)
+        $null = [StoreCaptureNative]::GetWindowText($hWnd, $title, $title.Capacity)
+        $titleText = $title.ToString()
+        if ([string]::IsNullOrWhiteSpace($titleText)) { return $true }
+        if ($titleText -eq 'Einstellungen' -or
+            $titleText -eq 'Windows-Eingabeerfahrung' -or
+            $titleText -eq 'Windows-Widgets') { return $true }
+
+        $class = [System.Text.StringBuilder]::new(256)
+        $null = [StoreCaptureNative]::GetClassName($hWnd, $class, $class.Capacity)
+        if ($skipClasses -contains $class.ToString()) { return $true }
+
+        [uint32]$ownerProcessId = 0
+        [StoreCaptureNative]::GetWindowThreadProcessId($hWnd, [ref]$ownerProcessId) | Out-Null
+        if ($ownerProcessId -eq $currentProcessId) { return $true }
+
+        $process = Get-Process -Id $ownerProcessId -ErrorAction SilentlyContinue
+        $processName = if ($process) { $process.ProcessName } else { '' }
+        if ($processName -eq 'WidgetBoard' -or $processName -eq 'Freebuff' -or $processName -eq 'chrome') {
+            return $true
+        }
+        if ($KeepHost -and ($processName -eq 'CustomWidgets.WidgetProvider' -or $titleText -eq 'Eigene Widgets')) {
+            return $true
+        }
+
+        $rect = New-Object StoreCaptureNative+RECT
+        [StoreCaptureNative]::GetWindowRect($hWnd, [ref]$rect) | Out-Null
+        if ($rect.Left -ge $script:screenWidth -or ($rect.Right - $rect.Left) -le 1 -or ($rect.Bottom - $rect.Top) -le 1) {
+            return $true
+        }
+
+        $state = Move-WindowOffScreen $hWnd ("other window '{0}'" -f $titleText)
+        if ($null -ne $state) { $script:otherWindowStates.Add($state) }
+        return $true
+    }
+    [StoreCaptureNative]::EnumWindows($callback, [IntPtr]::Zero) | Out-Null
+    if ($script:otherWindowStates.Count -gt 0) { Start-Sleep -Milliseconds 500 }
+    return $script:otherWindowStates.ToArray()
+}
+
 function Get-BoardWindowHandle {
     $handle = Find-WindowByClass 'WindowsDashboard'
     if ($handle -ne [IntPtr]::Zero) { return $handle }
@@ -440,6 +496,7 @@ function Capture-Board {
     $chromeStates = Move-ChromeWindowsOffScreen
     $icons = Hide-DesktopIcons
     $freebuffState = Move-FreebuffOffScreen
+    $otherStates = Move-OtherWindowsOffScreen
     try {
         $handle = Show-BoardWindow
         Close-OpenPickerOrMenu
@@ -489,10 +546,15 @@ function Capture-Board {
         Write-Host ("Saved {0}" -f $path)
     }
     finally {
-        Restore-SettingsWindow $settingsState
-        Restore-MovedWindows $chromeStates
-        Restore-MovedWindow $freebuffState
-        Show-DesktopIcons $icons
+        $cleanupErrors = New-Object System.Collections.Generic.List[string]
+        try { Restore-SettingsWindow $settingsState } catch { $cleanupErrors.Add(("Settings: {0}" -f $_.Exception.Message)) | Out-Null }
+        try { Restore-MovedWindows $chromeStates } catch { $cleanupErrors.Add(("Chrome: {0}" -f $_.Exception.Message)) | Out-Null }
+        try { Restore-MovedWindows $otherStates } catch { $cleanupErrors.Add(("Other windows: {0}" -f $_.Exception.Message)) | Out-Null }
+        try { Restore-MovedWindow $freebuffState } catch { $cleanupErrors.Add(("Freebuff: {0}" -f $_.Exception.Message)) | Out-Null }
+        try { Show-DesktopIcons $icons } catch { $cleanupErrors.Add(("Desktop icons: {0}" -f $_.Exception.Message)) | Out-Null }
+        if ($cleanupErrors.Count -gt 0) {
+            throw ("Capture cleanup failed: {0}" -f ($cleanupErrors -join ' | '))
+        }
     }
 }
 
@@ -512,6 +574,7 @@ function Capture-Host {
 
     $icons = Hide-DesktopIcons
     $freebuffState = Move-FreebuffOffScreen
+    $otherStates = Move-OtherWindowsOffScreen -KeepHost
     $slider = $null
     $originalVolume = $null
     try {
@@ -564,31 +627,44 @@ function Capture-Host {
         Write-Host ("Saved {0}" -f $path)
     }
     finally {
+        $cleanupErrors = New-Object System.Collections.Generic.List[string]
         if ($null -ne $slider -and $null -ne $originalVolume) {
-            $slider.SetValue([double]$originalVolume)
-            Start-Sleep -Milliseconds 500
-            $restoredVolume = [int]$slider.Current.Value
-            if ($restoredVolume -ne $originalVolume) {
-                throw ("Volume restore failed: expected {0}, got {1}." -f $originalVolume, $restoredVolume)
+            try {
+                $slider.SetValue([double]$originalVolume)
+                Start-Sleep -Milliseconds 500
+                $restoredVolume = [int]$slider.Current.Value
+                if ($restoredVolume -ne $originalVolume) {
+                    throw ("expected {0}, got {1}" -f $originalVolume, $restoredVolume)
+                }
+                Write-Host ("Volume restored to {0}." -f $restoredVolume)
             }
-            Write-Host ("Volume restored to {0}." -f $restoredVolume)
+            catch { $cleanupErrors.Add(("Volume: {0}" -f $_.Exception.Message)) | Out-Null }
         }
-        Restore-MovedWindow $boardState
-        if ($boardState -and $boardWasVisible) {
-            [StoreCaptureNative]::ShowWindow($boardState.Handle, 5) | Out-Null
-            $deadline = (Get-Date).AddSeconds(2)
-            while ((Get-Date) -lt $deadline -and -not [StoreCaptureNative]::IsWindowVisible($boardState.Handle)) {
-                Start-Sleep -Milliseconds 100
+        if ($boardState) {
+            try { Restore-MovedWindow $boardState } catch { $cleanupErrors.Add(("Board position: {0}" -f $_.Exception.Message)) | Out-Null }
+            if ($boardWasVisible) {
+                try {
+                    [StoreCaptureNative]::ShowWindow($boardState.Handle, 5) | Out-Null
+                    $deadline = (Get-Date).AddSeconds(2)
+                    while ((Get-Date) -lt $deadline -and -not [StoreCaptureNative]::IsWindowVisible($boardState.Handle)) {
+                        Start-Sleep -Milliseconds 100
+                    }
+                    if (-not [StoreCaptureNative]::IsWindowVisible($boardState.Handle)) {
+                        throw 'The Widgets Board is still hidden after the capture.'
+                    }
+                    Write-Host 'Widgets Board visibility restored.'
+                }
+                catch { $cleanupErrors.Add(("Board visibility: {0}" -f $_.Exception.Message)) | Out-Null }
             }
-            if (-not [StoreCaptureNative]::IsWindowVisible($boardState.Handle)) {
-                throw 'The Widgets Board is still hidden after the capture.'
-            }
-            Write-Host 'Widgets Board visibility restored.'
         }
-        Restore-SettingsWindow $settingsState
-        Restore-MovedWindows $chromeStates
-        Restore-MovedWindow $freebuffState
-        Show-DesktopIcons $icons
+        try { Restore-SettingsWindow $settingsState } catch { $cleanupErrors.Add(("Settings: {0}" -f $_.Exception.Message)) | Out-Null }
+        try { Restore-MovedWindows $chromeStates } catch { $cleanupErrors.Add(("Chrome: {0}" -f $_.Exception.Message)) | Out-Null }
+        try { Restore-MovedWindows $otherStates } catch { $cleanupErrors.Add(("Other windows: {0}" -f $_.Exception.Message)) | Out-Null }
+        try { Restore-MovedWindow $freebuffState } catch { $cleanupErrors.Add(("Freebuff: {0}" -f $_.Exception.Message)) | Out-Null }
+        try { Show-DesktopIcons $icons } catch { $cleanupErrors.Add(("Desktop icons: {0}" -f $_.Exception.Message)) | Out-Null }
+        if ($cleanupErrors.Count -gt 0) {
+            throw ("Capture cleanup failed: {0}" -f ($cleanupErrors -join ' | '))
+        }
     }
 }
 

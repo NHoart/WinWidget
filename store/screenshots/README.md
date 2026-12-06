@@ -151,8 +151,9 @@ Die beiden geänderten Motive werden in **einem** PowerShell-Lauf erzeugt:
 powershell -ExecutionPolicy Bypass -File .\scripts\Capture-StoreScreenshots.ps1
 ```
 
-Das Skript blendet das Einstellungsfenster aus, verschiebt Chrome und Freebuff
-außerhalb des Bildschirms, öffnet ein vorhandenes, aber verstecktes Board,
+Das Skript blendet das Einstellungsfenster aus, verschiebt Chrome, Freebuff und
+andere sichtbare App-Fenster außerhalb des Bildschirms, öffnet ein vorhandenes,
+aber verstecktes Board,
 entfernt fremde Feed-Karten, wartet auf beide eigenen Karten und schreibt den
 1366 × 768-Ausschnitt `de-01-board.png`. Danach verschiebt es das Board außerhalb des
 Bildschirms, stellt den Host auf 50 % Lautstärke, schreibt den 1366 × 768-
