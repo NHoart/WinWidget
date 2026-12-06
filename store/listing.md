@@ -89,19 +89,9 @@ Lautstärke
 > Bei der ersten Einreichung bleibt dieses Feld in Partner Center leer. Ab dem
 > ersten Update steht hier der Text aus `.github\windows-release-notes.md`
 > (Abschnitt `### Neu in <version>`), höchstens 1.500 Zeichen. Für die erste
-> Einreichung (1.3.1) gibt es deshalb keinen Text.
->
-> Für die nächste Einreichung (1.3.2) diesen Text einfügen:
->
-> Im Desktop-Host lässt sich das gewählte Design optional auf die Karten im
-> Windows-Board und auf dem Sperrbildschirm übertragen; standardmäßig bleiben
-> dort das Systemdesign und das bisherige Verhalten erhalten. Bei vier
-> sichtbaren Systemwerten bleiben die Beschriftungen im Board einzeilig:
-> „Arbeitsspeicher“ wird zu „RAM“. Im Board wechseln die Detailzeilen von CPU
-> und Arbeitsspeicher ab drei sichtbaren Werten auf ihre kurze Form, die
-> GPU-Zeile lässt bei vier Werten „VRAM“ weg. Die Temperaturanzeige wurde
-> entfernt: Das System-Widget und der Desktop-Host zeigen keine Temperatur
-> mehr; die ACPI-Thermalzone war kein verlässlicher Messwert für die CPU.
+> Einreichung (1.3.1) gibt es deshalb keinen Text. Auch die aktuelle
+> 1.3.2.0-Einreichung lässt das Feld leer; der Text für 1.3.2 steht nur in
+> `.github\windows-release-notes.md` und wird nicht eingetragen.
 
 ## Zusätzliche Systemanforderungen
 

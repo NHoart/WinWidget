@@ -335,8 +335,8 @@ Nur zum Testen der Verpackung gibt es `-AllowPlaceholderIdentity` (oder
   Abweichung oder ein doppelter Treffer endet mit Exit 1. `-Check -Tag v<Version>`
   prüft zusätzlich den Release-Tag.
 - Regeln: vier Teile, der vierte ist `0`, und jede neue Einreichung muss höher
-  sein als die im Store aktive Version; die erste Einreichung ist `1.3.1.0`.
-  Die aktuelle Einreichung trägt `1.3.2.0`.
+  sein als die im Store aktive Version; die erste eingereichte Paketversion war
+  `1.3.1.0`. Die aktuelle Einreichung trägt `1.3.2.0`.
 - Jede Version braucht in `.github\windows-release-notes.md` einen Abschnitt
   `### Neu in <major>.<minor>.<build>` mit mindestens einem Punkt;
   `scripts\Check-ReleaseNotes.ps1` prüft das, der Store-Build und der Workflow
@@ -520,8 +520,8 @@ Die Texte stehen in `store\listing.md` und werden aus
 bleibt das Feld „Was ist neu in dieser Version“ in Partner Center leer; ab dem
 ersten Update steht dort der Abschnitt `### Neu in <version>`, höchstens 1.500
 Zeichen. Für die erste Einreichung (1.3.1) gibt es keinen Text; die aktuelle
-1.3.2.0-Einreichung lässt das Feld ebenfalls leer. Der vorbereitete 1.3.2-Text
-in `store/listing.md` wird dort nicht verwendet.
+1.3.2.0-Einreichung lässt das Feld ebenfalls leer. Der Text für 1.3.2 steht
+nur in `.github\windows-release-notes.md` und wurde nicht eingetragen.
 
 ## Screenshots
 
@@ -810,7 +810,7 @@ die Tabellen hier und die Checkliste verweisen dorthin. Der Laufzeitnachweis ste
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | erledigt für 1.3.1.0 (2026-12-05): Laufzeit in Windows Sandbox nachgewiesen (Prozess, Log, gerenderte Karten, COM-Aktivierung, siehe „Sauberes Gerät: Laufzeitnachweis“); das Widget-Board selbst fehlt im Sandbox-Image, deshalb dort nicht prüfbar; für 1.3.2.0 noch nicht gelaufen |
 | Board-Übertragung im 1.3.2.0-Paket | nein | erledigt: Release Notes führen sie unter `Neu in 1.3.2`; das eingereichte 1.3.2.0-Paket und die Listing-Fassung sind gespeichert (siehe [Paketstand](#paketstand)) |
 | Einreichung zur Zertifizierung | nein | erledigt (2026-12-06): Submission 1 nach dem 1.3.2.0-Paket-/Listing-Tausch erneut übermittelt (`In certification`); Status im [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punkte) |
-| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | für Submission 1 (1.3.2.0) gespeichert: Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen; die gespeicherten Texte sind tempertur- und `1.3.1`-frei, „Was ist neu“ bleibt bei der ersten Einreichung leer; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
+| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | für Submission 1 (1.3.2.0) gespeichert: Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen; die gespeicherten Texte sind temperatur- und `1.3.1`-frei, „Was ist neu“ bleibt bei der ersten Einreichung leer; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
 
 ## Checkliste
 
