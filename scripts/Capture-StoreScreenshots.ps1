@@ -283,10 +283,10 @@ function Move-FreebuffOffScreen {
 }
 
 function Get-BoardWindowHandle {
-    $handle = [StoreCaptureNative]::FindWindow('WindowsDashboard', [IntPtr]::Zero)
+    $handle = Find-WindowByClass 'WindowsDashboard'
     if ($handle -ne [IntPtr]::Zero) { return $handle }
 
-    # FindWindow can miss the Widgets Board when it is owned by a different
+    # EnumWindows can miss the Widgets Board when it is owned by a different
     # window station. The process handle is still valid, so use it as a
     # fallback and verify the class before returning it.
     foreach ($process in (Get-Process WidgetBoard -ErrorAction SilentlyContinue)) {
@@ -567,12 +567,22 @@ function Capture-Host {
         if ($null -ne $slider -and $null -ne $originalVolume) {
             $slider.SetValue([double]$originalVolume)
             Start-Sleep -Milliseconds 500
-            Write-Host ("Volume restored to {0}." -f $slider.Current.Value)
+            $restoredVolume = [int]$slider.Current.Value
+            if ($restoredVolume -ne $originalVolume) {
+                throw ("Volume restore failed: expected {0}, got {1}." -f $originalVolume, $restoredVolume)
+            }
+            Write-Host ("Volume restored to {0}." -f $restoredVolume)
         }
         Restore-MovedWindow $boardState
         if ($boardState -and $boardWasVisible) {
             [StoreCaptureNative]::ShowWindow($boardState.Handle, 5) | Out-Null
-            Start-Sleep -Milliseconds 500
+            $deadline = (Get-Date).AddSeconds(2)
+            while ((Get-Date) -lt $deadline -and -not [StoreCaptureNative]::IsWindowVisible($boardState.Handle)) {
+                Start-Sleep -Milliseconds 100
+            }
+            if (-not [StoreCaptureNative]::IsWindowVisible($boardState.Handle)) {
+                throw 'The Widgets Board is still hidden after the capture.'
+            }
             Write-Host 'Widgets Board visibility restored.'
         }
         Restore-SettingsWindow $settingsState
