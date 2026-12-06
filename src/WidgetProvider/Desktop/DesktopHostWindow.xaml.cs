@@ -430,7 +430,7 @@ public partial class DesktopHostWindow : Window
             _hasGpu ? "PrimaryTextBrush" : "TertiaryTextBrush");
         GpuSettingDetail.Text = _hasGpu
             ? "Last der Grafik-Engine"
-            : "Keine GPU gefunden";
+            : $"Keine {SystemMetricLabels.Gpu} gefunden";
 
         BatteryToggle.IsEnabled = _hasBattery;
         BatteryRow.Cursor = _hasBattery ? Cursors.Hand : Cursors.Arrow;
@@ -439,7 +439,7 @@ public partial class DesktopHostWindow : Window
             _hasBattery ? "PrimaryTextBrush" : "TertiaryTextBrush");
         BatterySettingDetail.Text = _hasBattery
             ? "Ladestand und Netzbetrieb"
-            : "Kein Akku vorhanden";
+            : $"Kein {SystemMetricLabels.Battery} vorhanden";
 
         bool allVisible = _settings.ShowCpu &&
                           _settings.ShowRam &&
@@ -523,6 +523,7 @@ public partial class DesktopHostWindow : Window
 
         SettingsOverlay.Visibility = Shown(open);
         ApplyMetricLayout();
+        OnSettingsVisibilityChanged(open);
     }
 
     private void OnBoardThemeToggleChanged(object sender, RoutedEventArgs e)

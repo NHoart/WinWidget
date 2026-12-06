@@ -45,9 +45,10 @@ Die App legt ihn beim nächsten Start neu an.
 
 ## Update-Prüfung (nur Sideloading-Fassung)
 
-Die Sideloading-Fassung fragt höchstens einmal täglich die GitHub-Releases des
-Projekts (`api.github.com`) nach einer neueren Version und lädt auf Wunsch das
-neue MSIX herunter. Dabei wird nur der öffentliche Release-Eintrag gelesen
+Die Sideloading-Fassung fragt beim Start, danach höchstens einmal täglich und
+auf Anforderung über **Einstellungen → Nach Updates suchen** die GitHub-Releases
+des Projekts (`api.github.com`) nach einer neueren Version und lädt auf Wunsch
+das neue MSIX herunter. Dabei wird nur der öffentliche Release-Eintrag gelesen
 (HTTP-Anfrage mit eigenem User-Agent); es werden keine Medien-, System- oder
 Nutzungsdaten übertragen, und nach einem Fehler versucht sie es nach vier
 Stunden erneut. Wie bei jeder HTTP-Anfrage sieht GitHub dabei die IP-Adresse

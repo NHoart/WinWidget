@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Threading;
 using CustomWidgets.WidgetProvider.Services;
 
@@ -6,9 +7,9 @@ namespace CustomWidgets.WidgetProvider.Desktop;
 
 /// <summary>
 /// The self-updater of the sideloaded build: a daily check against the GitHub
-/// releases, an in-app offer and the installation of the downloaded MSIX. Store
-/// installations never get here because <see cref="UpdateService"/> disables
-/// itself for them.
+/// releases, the manual check in the settings, an in-app offer and the
+/// installation of the downloaded MSIX. Store installations never get here
+/// because <see cref="UpdateService"/> disables itself for them.
 /// </summary>
 #if STORE_BUILD
 public partial class DesktopHostWindow
@@ -17,17 +18,11 @@ public partial class DesktopHostWindow
     {
     }
 
+    private void OnSettingsVisibilityChanged(bool open)
+    {
+    }
+
     private void DisposeUpdates()
-    {
-    }
-
-    // The full window XAML references these handlers even when the updater is
-    // compiled out; the banner stays collapsed, so they never run.
-    private void OnUpdateInstallClick(object sender, RoutedEventArgs e)
-    {
-    }
-
-    private void OnUpdateLaterClick(object sender, RoutedEventArgs e)
     {
     }
 }
@@ -35,6 +30,12 @@ public partial class DesktopHostWindow
 
 public partial class DesktopHostWindow
 {
+    private const string UpdateStatusDefault = "Automatische Prüfung täglich.";
+    private const string UpdateStatusCurrent = "Sie verwenden die neueste Version.";
+    private const string UpdateStatusNoRelease = "Kein Release veröffentlicht.";
+    private const string UpdateStatusFailed = "Update-Prüfung fehlgeschlagen.";
+    private const string UpdateStatusUnavailable = "Updates nur in der installierten App verfügbar.";
+
     private double _baseWindowHeight = 300;
     private static readonly TimeSpan FirstCheckDelay = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan CheckTimerInterval = TimeSpan.FromMinutes(30);
@@ -51,7 +52,12 @@ public partial class DesktopHostWindow
     private bool _updatesInitialized;
     private bool _updateCheckInProgress;
     private bool _updateInstallInProgress;
+    private bool _updateInstallerStarted;
     private bool _updateFailureVisible;
+    private bool _settingsOpen;
+    private bool _offerPostponed;
+    private string _updateSettingsStatus = UpdateStatusDefault;
+    private string? _updateSettingsHint;
 
     private void InitializeUpdates()
     {
@@ -68,6 +74,8 @@ public partial class DesktopHostWindow
         if (!UpdateService.TryCreateForCurrentPackage(out UpdateService? service, out string reason))
         {
             Log.Info($"Update checks are disabled: {reason}");
+            _updateSettingsStatus = UpdateStatusUnavailable;
+            SyncUpdateSettingsSection();
             return;
         }
 
@@ -89,6 +97,7 @@ public partial class DesktopHostWindow
             $"Update checks enabled for {service.Context.DisplayVersion} " +
             $"({service.Context.PackageName}).");
 
+        SyncUpdateSettingsSection();
         _ = RunInitialUpdateCheckAsync();
     }
 
@@ -127,6 +136,9 @@ public partial class DesktopHostWindow
         }
 
         _updateCheckInProgress = true;
+        _updateSettingsStatus = "Suche nach Updates …";
+        _updateSettingsHint = null;
+        SyncUpdateSettingsSection();
         try
         {
             CancellationToken token = _updateLifetime?.Token ?? CancellationToken.None;
@@ -136,6 +148,8 @@ public partial class DesktopHostWindow
             if (!result.Succeeded)
             {
                 Log.Warn($"Update check failed: {result.Error}");
+                _updateSettingsStatus = UpdateStatusFailed;
+                _updateSettingsHint = result.Error;
                 return;
             }
 
@@ -143,13 +157,16 @@ public partial class DesktopHostWindow
             {
                 if (_pendingUpdate is null && !_updateFailureVisible)
                 {
+                    _updateSettingsStatus = result.ReleaseMissing
+                        ? UpdateStatusNoRelease
+                        : UpdateStatusCurrent;
+                    _updateSettingsHint = null;
                     SetUpdateBannerVisible(false);
                 }
 
                 return;
             }
 
-            _pendingUpdate = result.Offer;
             ShowUpdateOffer(result.Offer);
         }
         catch (OperationCanceledException)
@@ -159,15 +176,190 @@ public partial class DesktopHostWindow
         catch (Exception ex)
         {
             _updateSchedule.Record(DateTimeOffset.UtcNow, succeeded: false);
+            _updateSettingsStatus = UpdateStatusFailed;
+            _updateSettingsHint = null;
             Log.Error("Update check failed unexpectedly.", ex);
         }
         finally
         {
             _updateCheckInProgress = false;
+            SyncUpdateSettingsSection();
+        }
+    }
+
+    /// <summary>
+    /// The check behind the settings button (and behind the banner's retry
+    /// button when no offer is pending). It ignores the daily schedule, but it
+    /// records the timestamp so the automatic check does not run right after.
+    /// </summary>
+    private async Task CheckForUpdatesNowAsync(bool fromSettings)
+    {
+        if (_updates is null || _updateCheckInProgress || _updateInstallInProgress)
+        {
+            return;
+        }
+
+        _updateCheckInProgress = true;
+        _updateSettingsStatus = "Suche nach Updates …";
+        _updateSettingsHint = null;
+
+        if (!fromSettings)
+        {
+            UpdateInstallButton.IsEnabled = false;
+            UpdateLaterButton.IsEnabled = false;
+            UpdateDetailText.Text = "Update wird gesucht …";
+        }
+
+        SyncUpdateSettingsSection();
+
+        try
+        {
+            CancellationToken token = _updateLifetime?.Token ?? CancellationToken.None;
+            UpdateCheckResult result = await _updates.CheckAsync(token);
+            _updateSchedule.Record(DateTimeOffset.UtcNow, result.Succeeded);
+
+            if (result.Offer is not null)
+            {
+                ShowUpdateOffer(result.Offer);
+                return;
+            }
+
+            if (result.Succeeded)
+            {
+                _pendingUpdate = null;
+                _updateFailureVisible = false;
+                _updateSettingsStatus = result.ReleaseMissing
+                    ? UpdateStatusNoRelease
+                    : UpdateStatusCurrent;
+                _updateSettingsHint = null;
+
+                if (!fromSettings)
+                {
+                    // The retry button lives in the banner; it takes the result
+                    // directly instead of the settings status.
+                    ShowUpdateFailure(
+                        result.ReleaseMissing
+                            ? "Es ist noch kein Release veröffentlicht."
+                            : "Für diese Version ist kein Update verfügbar.",
+                        result.ReleaseMissing
+                            ? "Kein Release veröffentlicht"
+                            : "Kein Update verfügbar");
+                }
+                else
+                {
+                    SetUpdateBannerVisible(false);
+                    Log.Info(result.ReleaseMissing
+                        ? "Manual update check: no release published."
+                        : "Manual update check: no newer release.");
+                }
+
+                return;
+            }
+
+            _updateSettingsStatus = UpdateStatusFailed;
+            _updateSettingsHint = result.Error;
+            Log.Warn($"Update check failed: {result.Error}");
+
+            if (!fromSettings)
+            {
+                ShowUpdateFailure(
+                    "Die Update-Prüfung ist fehlgeschlagen.",
+                    "Update-Prüfung fehlgeschlagen");
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The window closed while the check was running.
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Update check failed unexpectedly.", ex);
+            _updateSettingsStatus = UpdateStatusFailed;
+            _updateSettingsHint = null;
+            if (!fromSettings)
+            {
+                ShowUpdateFailure(
+                    "Die Update-Prüfung ist fehlgeschlagen.",
+                    "Update-Prüfung fehlgeschlagen");
+            }
+        }
+        finally
+        {
+            _updateCheckInProgress = false;
+            SyncUpdateSettingsSection();
+        }
+    }
+
+    private async void OnSettingsUpdateCheckClick(object sender, RoutedEventArgs e)
+    {
+        if (_updates is null || _updateCheckInProgress || _updateInstallInProgress)
+        {
+            return;
+        }
+
+        if (_pendingUpdate is not null)
+        {
+            await InstallUpdateAsync();
+            return;
+        }
+
+        await CheckForUpdatesNowAsync(fromSettings: true);
+    }
+
+    /// <summary>
+    /// Called when the settings panel opens or closes. While it is open the
+    /// overlay covers the banner, so the banner is collapsed: the panel keeps
+    /// its height and a check that finds an update reports in the panel first.
+    /// The banner follows when the panel closes again.
+    /// </summary>
+    private void OnSettingsVisibilityChanged(bool open)
+    {
+        _settingsOpen = open;
+
+        if (open)
+        {
+            SetUpdateBannerVisible(false);
+            SyncUpdateSettingsSection();
+            return;
+        }
+
+        ShowUpdateBannerAfterSettings();
+    }
+
+    private void ShowUpdateBannerAfterSettings()
+    {
+        // Opening the settings collapsed the banner, so showing it always
+        // includes the resize through SetUpdateBannerVisible.
+        if (_updateFailureVisible || (_pendingUpdate is not null && !_offerPostponed))
+        {
+            SetUpdateBannerVisible(true);
         }
     }
 
     private void ShowUpdateOffer(UpdateOffer offer)
+    {
+        _pendingUpdate = offer;
+        _offerPostponed = false;
+        _updateSettingsStatus = $"Update {offer.DisplayVersion} verfügbar.";
+        _updateSettingsHint = null;
+        ApplyUpdateOfferTexts(offer);
+
+        if (_settingsOpen)
+        {
+            // The settings panel is the visible surface; its own button offers
+            // the installation. The banner appears after "Fertig".
+            Log.Info($"Update offer {offer.DisplayVersion} shown in the settings panel.");
+            SyncUpdateSettingsSection();
+            return;
+        }
+
+        SetUpdateBannerVisible(true);
+        ResizeForUpdateBanner();
+        SyncUpdateSettingsSection();
+        Log.Info($"Update offer shown: {offer.DisplayVersion}.");
+    }
+
+    private void ApplyUpdateOfferTexts(UpdateOffer offer)
     {
         UpdateTitleText.Text = $"Update {offer.DisplayVersion} verfügbar";
         UpdateDetailText.Text =
@@ -179,20 +371,20 @@ public partial class DesktopHostWindow
         UpdateLaterButton.IsEnabled = true;
         UpdateLaterButton.Visibility = Visibility.Visible;
         _updateFailureVisible = false;
-
-        SetUpdateBannerVisible(true);
-        ResizeForUpdateBanner();
-        Log.Info($"Update offer shown: {offer.DisplayVersion}.");
     }
 
     private void OnUpdateLaterClick(object sender, RoutedEventArgs e)
     {
         _updateFailureVisible = false;
+        _offerPostponed = true;
         SetUpdateBannerVisible(false);
         Log.Info("Update offer postponed by the user.");
     }
 
-    private async void OnUpdateInstallClick(object sender, RoutedEventArgs e)
+    private async void OnUpdateInstallClick(object sender, RoutedEventArgs e) =>
+        await InstallUpdateAsync();
+
+    private async Task InstallUpdateAsync()
     {
         if (_updates is null || _updateInstallInProgress)
         {
@@ -203,32 +395,43 @@ public partial class DesktopHostWindow
         {
             // A previous installation failed before an offer existed again;
             // the retry button starts a fresh check.
-            await ForceUpdateCheckAsync();
+            await CheckForUpdatesNowAsync(fromSettings: false);
             return;
         }
 
         UpdateOffer offer = _pendingUpdate;
         _updateInstallInProgress = true;
+        _updateInstallerStarted = false;
+        _offerPostponed = false;
+        _updateSettingsStatus = $"Update {offer.DisplayVersion} wird geladen …";
+        _updateSettingsHint = null;
         UpdateInstallButton.IsEnabled = false;
         UpdateLaterButton.IsEnabled = false;
         UpdateInstallButton.Content = "Wird geladen …";
-        UpdateDetailText.Text = $"Update {offer.DisplayVersion} wird geladen …";
+        UpdateDetailText.Text = _updateSettingsStatus;
+        SyncUpdateSettingsSection();
 
         try
         {
             var progress = new Progress<double?>(value =>
             {
-                UpdateDetailText.Text = value is double fraction
+                string text = value is double fraction
                     ? $"Update wird geladen … {(fraction * 100).ToString("0", German)} %"
                     : "Update wird geladen …";
+                UpdateDetailText.Text = text;
+                _updateSettingsStatus = text;
+                SyncUpdateSettingsSection();
             });
 
             CancellationToken token = _updateLifetime?.Token ?? CancellationToken.None;
             string packagePath = await _updates.DownloadAsync(offer, progress, token);
 
-            UpdateDetailText.Text = "Update wird installiert. Die App startet gleich neu.";
+            _updateSettingsStatus = "Update wird installiert. Die App startet gleich neu.";
+            _updateInstallerStarted = true;
+            UpdateDetailText.Text = _updateSettingsStatus;
             UpdateInstallButton.Content = "Wird installiert …";
             UpdateLaterButton.Visibility = Visibility.Collapsed;
+            SyncUpdateSettingsSection();
 
             _updates.StartInstaller(packagePath);
 
@@ -253,54 +456,6 @@ public partial class DesktopHostWindow
         }
     }
 
-    private async Task ForceUpdateCheckAsync()
-    {
-        if (_updates is null || _updateCheckInProgress || _updateInstallInProgress)
-        {
-            return;
-        }
-
-        _updateCheckInProgress = true;
-        UpdateInstallButton.IsEnabled = false;
-        UpdateLaterButton.IsEnabled = false;
-        UpdateDetailText.Text = "Update wird gesucht …";
-
-        try
-        {
-            CancellationToken token = _updateLifetime?.Token ?? CancellationToken.None;
-            UpdateCheckResult result = await _updates.CheckAsync(token);
-            _updateSchedule.Record(DateTimeOffset.UtcNow, result.Succeeded);
-
-            if (result.Offer is not null)
-            {
-                _pendingUpdate = result.Offer;
-                ShowUpdateOffer(result.Offer);
-                return;
-            }
-
-            ShowUpdateFailure(
-                result.Succeeded
-                    ? "Für diese Version ist kein Update verfügbar."
-                    : "Die Update-Prüfung ist fehlgeschlagen.",
-                result.Succeeded ? "Kein Update verfügbar" : "Update-Prüfung fehlgeschlagen");
-        }
-        catch (OperationCanceledException)
-        {
-            // The window closed while the check was running.
-        }
-        catch (Exception ex)
-        {
-            Log.Error("Update check failed unexpectedly.", ex);
-            ShowUpdateFailure(
-                "Die Update-Prüfung ist fehlgeschlagen.",
-                "Update-Prüfung fehlgeschlagen");
-        }
-        finally
-        {
-            _updateCheckInProgress = false;
-        }
-    }
-
     private void ShowUpdateFailure(string message, string title = "Update nicht installiert")
     {
         UpdateTitleText.Text = title;
@@ -311,7 +466,20 @@ public partial class DesktopHostWindow
         UpdateLaterButton.IsEnabled = true;
         UpdateLaterButton.Visibility = Visibility.Visible;
         _updateInstallInProgress = false;
+        _updateInstallerStarted = false;
         _updateFailureVisible = true;
+
+        // The settings column is narrow; it names the state and keeps the full
+        // message in the tooltip. The banner (after "Fertig") shows the text.
+        _updateSettingsStatus = title;
+        _updateSettingsHint = message;
+        SyncUpdateSettingsSection();
+
+        if (_settingsOpen)
+        {
+            // The panel shows the message; the banner follows after "Fertig".
+            return;
+        }
 
         // A failure can be the first thing shown after startup, so make the
         // banner visible before measuring it.
@@ -366,6 +534,69 @@ public partial class DesktopHostWindow
             Height = targetHeight;
             EnsureVisible();
         }
+    }
+
+    /// <summary>
+    /// Mirrors the update state into the settings section. The Store window
+    /// XAML has no such section, so only the sideloaded build sees this code.
+    /// </summary>
+    private void SyncUpdateSettingsSection()
+    {
+        // Download progress changes the text on every tick; that must not
+        // flood a screen reader. Phase changes are still announced politely.
+        AutomationProperties.SetLiveSetting(
+            SettingsUpdateStatusText,
+            _updateInstallInProgress ? AutomationLiveSetting.Off : AutomationLiveSetting.Polite);
+
+        if (_updates is null)
+        {
+            SettingsUpdateVersionText.Text = string.Empty;
+            SettingsUpdateStatusText.Text = UpdateStatusUnavailable;
+            SettingsUpdateStatusText.ToolTip = null;
+            SettingsUpdateCheckButton.Content = "Nach Updates suchen";
+            SettingsUpdateCheckButton.Style = (Style)FindResource("BannerButton");
+            SettingsUpdateCheckButton.IsEnabled = false;
+            SettingsUpdateCheckButton.ToolTip =
+                "Updates sind nur in der installierten App verfügbar.";
+            return;
+        }
+
+        SettingsUpdateVersionText.Text = $"Installiert: {_updates.Context.DisplayVersion}";
+        SettingsUpdateStatusText.Text = _updateSettingsStatus;
+        SettingsUpdateStatusText.ToolTip = _updateSettingsHint;
+        SettingsUpdateCheckButton.ToolTip = null;
+
+        Style secondary = (Style)FindResource("BannerButton");
+        Style primary = (Style)FindResource("BannerPrimaryButton");
+
+        if (_updateInstallInProgress)
+        {
+            SettingsUpdateCheckButton.Content =
+                _updateInstallerStarted ? "Wird installiert …" : "Wird geladen …";
+            SettingsUpdateCheckButton.Style = primary;
+            SettingsUpdateCheckButton.IsEnabled = false;
+            return;
+        }
+
+        if (_updateCheckInProgress)
+        {
+            SettingsUpdateCheckButton.Content = "Nach Updates suchen";
+            SettingsUpdateCheckButton.Style = secondary;
+            SettingsUpdateCheckButton.IsEnabled = false;
+            return;
+        }
+
+        if (_pendingUpdate is not null)
+        {
+            SettingsUpdateCheckButton.Content = "Installieren";
+            SettingsUpdateCheckButton.Style = primary;
+            SettingsUpdateCheckButton.IsEnabled = true;
+            return;
+        }
+
+        SettingsUpdateCheckButton.Content = "Nach Updates suchen";
+        SettingsUpdateCheckButton.Style = secondary;
+        SettingsUpdateCheckButton.IsEnabled = true;
     }
 
     private void DisposeUpdates()

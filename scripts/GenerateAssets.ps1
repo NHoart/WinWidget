@@ -28,6 +28,28 @@ if ([string]::IsNullOrEmpty($OutputRoot)) {
 $PalettePath = [System.IO.Path]::GetFullPath($PalettePath)
 $OutputRoot = [System.IO.Path]::GetFullPath($OutputRoot)
 
+# The picker artwork reuses the metric labels from the app so the mock cannot
+# drift from the cards. Reading the constants keeps this script free of a
+# second copy of the labels.
+$metricLabelsPath = Join-Path $scriptRoot '..\src\WidgetProvider\SystemMetricLabels.cs'
+$metricLabelsSource = [System.IO.File]::ReadAllText($metricLabelsPath, [System.Text.UTF8Encoding]::new($false, $true))
+
+function Read-MetricLabel([string]$Name) {
+    $match = [regex]::Match($metricLabelsSource, 'public const string ' + $Name + ' = "([^"]+)";')
+    if (-not $match.Success) {
+        throw "SystemMetricLabels.cs has no $Name label."
+    }
+
+    return $match.Groups[1].Value
+}
+
+$metricLabels = [ordered]@{
+    Cpu = Read-MetricLabel 'Cpu'
+    Ram = Read-MetricLabel 'Ram'
+    Gpu = Read-MetricLabel 'Gpu'
+    Battery = Read-MetricLabel 'Battery'
+}
+
 function Convert-WpfColor {
     param(
         [string]$Value,
@@ -368,7 +390,7 @@ function New-Screenshot {
         Draw-Text $graphics 'Aktualisiert um 18:42' $smallFont $secondaryBrush 20 50 260 18
 
         $values = @('23 %', '61 %', '73 %', '87 %')
-        $labels = @('CPU', 'RAM', 'GPU', 'Akku')
+        $labels = @($metricLabels.Cpu, $metricLabels.Ram, $metricLabels.Gpu, $metricLabels.Battery)
         $details = @('16 Kerne', '19,5 GB', '7,7 GB', 'Lädt')
 
         for ($i = 0; $i -lt 4; $i++) {

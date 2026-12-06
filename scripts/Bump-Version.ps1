@@ -41,8 +41,10 @@ $storeReadmePattern = '(\|\s*Paketversion\s*\|\s*)(\d+\.\d+\.\d+\.\d+)(\s*\|)'
 # sources; the prose references for the person doing the upload are maintained
 # by hand and only checked. Patterns stay ASCII: Windows PowerShell reads
 # BOM-less scripts as ANSI and would otherwise compare a mangled umlaut against
-# the UTF-8 documentation. The first-submission sentences become obsolete once
-# that submission is live; remove them and their rows together.
+# the UTF-8 documentation. Sentences about Submission 1 are historical: while a
+# later version is prepared they keep naming 1.3.1, so they are pinned instead
+# of following the manifest. Remove a pinned sentence and its row together when
+# Submission 1 is retired.
 $versionSources = @(
     @{ Path = $manifestPath; Pattern = $manifestPattern; Label = 'Package.appxmanifest'; Hint = 'the Identity version'; Primary = $true; Short = $false },
     @{ Path = $appManifestPath; Pattern = $appManifestPattern; Label = 'app.manifest'; Hint = 'the assemblyIdentity version'; Primary = $true; Short = $false },
@@ -52,10 +54,10 @@ $versionSources = @(
     @{ Path = $screenshotGuidePath; Pattern = '(Erwartet:\s*`)(\d+\.\d+\.\d+\.\d+)(`)'; Label = 'store/screenshots/README.md: the expected installed version'; Primary = $false; Short = $false },
     @{ Path = $screenshotGuidePath; Pattern = '(\[Release v)(\d+\.\d+\.\d+)(\])'; Label = 'store/screenshots/README.md: the release link text'; Primary = $false; Short = $true },
     @{ Path = $screenshotGuidePath; Pattern = '(releases/tag/v)(\d+\.\d+\.\d+)(\))'; Label = 'store/screenshots/README.md: the release link URL'; Primary = $false; Short = $true },
-    @{ Path = $storeReadmePath; Pattern = '(die erste Einreichung ist\s+`)(\d+\.\d+\.\d+\.\d+)(`)'; Label = 'store/README.md: the first-submission version'; Primary = $false; Short = $false },
-    @{ Path = $storeReadmePath; Pattern = '(Einreichung \()(\d+\.\d+\.\d+)(\) gibt es)'; Label = 'store/README.md: the first submission in "Was ist neu"'; Primary = $false; Short = $true },
+    @{ Path = $storeReadmePath; Pattern = '(die erste Einreichung ist\s+`)(\d+\.\d+\.\d+\.\d+)(`)'; Label = 'store/README.md: the first-submission version'; Primary = $false; Short = $false; Pinned = '1.3.1.0' },
+    @{ Path = $storeReadmePath; Pattern = '(Einreichung \()(\d+\.\d+\.\d+)(\) gibt es)'; Label = 'store/README.md: the first submission in "Was ist neu"'; Primary = $false; Short = $true; Pinned = '1.3.1' },
     @{ Path = $storeReadmePath; Pattern = '(listing are in German\. Version\s+)(\d+\.\d+\.\d+\.\d+)(\.)'; Label = 'store/README.md: the certification notes'; Primary = $false; Short = $false },
-    @{ Path = $storeListingPath; Pattern = '(Einreichung \()(\d+\.\d+\.\d+)(\) gibt es)'; Label = 'store/listing.md: the first submission in "Was ist neu"'; Primary = $false; Short = $true }
+    @{ Path = $storeListingPath; Pattern = '(Einreichung \()(\d+\.\d+\.\d+)(\) gibt es)'; Label = 'store/listing.md: the first submission in "Was ist neu"'; Primary = $false; Short = $true; Pinned = '1.3.1' }
 )
 
 function Find-VersionValue {
@@ -155,7 +157,7 @@ if ($Check) {
             continue
         }
 
-        $expected = if ($source.Short) { $shortVersion } else { $manifestVersion }
+        $expected = if ($source.Pinned) { $source.Pinned } elseif ($source.Short) { $shortVersion } else { $manifestVersion }
 
         if (-not $found.FileExists) {
             $problems += "$($source.Label): file not found at '$($source.Path)'."
@@ -167,7 +169,12 @@ if ($Check) {
             $problems += "$($source.Label): $($found.Count) matches ($($found.Values -join ', ')); expected exactly one."
         }
         elseif ($found.Value -ne $expected) {
-            $problems += "$($source.Label) says $($found.Value), the manifest has $expected."
+            if ($source.Pinned) {
+                $problems += "$($source.Label) says $($found.Value), the historical sentence needs $expected."
+            }
+            else {
+                $problems += "$($source.Label) says $($found.Value), the manifest has $expected."
+            }
         }
     }
 

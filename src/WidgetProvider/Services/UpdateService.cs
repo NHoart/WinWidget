@@ -36,9 +36,17 @@ internal sealed class UpdateCheckResult
 {
     public static UpdateCheckResult None { get; } = new();
 
+    /// <summary>
+    /// The check succeeded, but the repository has no published release yet
+    /// (HTTP 404). That is not the same as being on the newest version.
+    /// </summary>
+    public static UpdateCheckResult NoRelease { get; } = new() { ReleaseMissing = true };
+
     public UpdateOffer? Offer { get; private init; }
 
     public string? Error { get; private init; }
+
+    public bool ReleaseMissing { get; private init; }
 
     public bool Succeeded => Error is null;
 
@@ -262,7 +270,7 @@ internal sealed class UpdateService : IDisposable
             {
                 // The repository exists but no release has been published yet.
                 Log.Info("Update check: no published release found.");
-                return UpdateCheckResult.None;
+                return UpdateCheckResult.NoRelease;
             }
 
             if (!response.IsSuccessStatusCode)

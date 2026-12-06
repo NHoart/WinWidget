@@ -177,20 +177,31 @@ else {
     }
 }
 
+# Windows PowerShell reads a BOM-less script as ANSI, so the umlaut comes
+# from a code point instead of a literal in this file.
+$updateAvailable = 'Update verf' + [char]0x00FC + 'gbar'
+
 $signature = Get-AuthenticodeSignature -FilePath $packagePath
 if ($signature.Status -ne 'NotSigned') {
     $problems += "The package is '$($signature.Status)'; Store submissions stay unsigned because the Store signs them."
 }
 
-# Store packages never carry the self-updater or its updates banner: Build.ps1
+# Store packages never carry the self-updater or any updates UI: Build.ps1
 # builds them with -p:StoreBuild=true (the updater code is compiled out) and
-# New-StoreWindowXaml.ps1 generates the window XAML without the banner.
+# New-StoreWindowXaml.ps1 generates the window XAML without the banner, without
+# the updates section of the settings, and with a subtitle that does not
+# mention updates.
 $dllBytes = Read-PackageEntryBytes -Package $packagePath -Name 'CustomWidgets.WidgetProvider.dll'
 if (-not $dllBytes) {
     $problems += 'The package has no CustomWidgets.WidgetProvider.dll.'
 }
-elseif ((Test-TextInEntry -Bytes $dllBytes -Text 'api.github.com') -or (Test-TextInEntry -Bytes $dllBytes -Text 'UpdateBanner') -or (Test-TextInEntry -Bytes $dllBytes -Text 'Update verfügbar')) {
-    $problems += 'The package still contains the self-updater or its updates banner; Store builds must compile them out.'
+elseif ((Test-TextInEntry -Bytes $dllBytes -Text 'api.github.com') -or
+    (Test-TextInEntry -Bytes $dllBytes -Text 'UpdateBanner') -or
+    (Test-TextInEntry -Bytes $dllBytes -Text 'SettingsUpdateSection') -or
+    (Test-TextInEntry -Bytes $dllBytes -Text 'Nach Updates suchen') -or
+    (Test-TextInEntry -Bytes $dllBytes -Text $updateAvailable) -or
+    (Test-TextInEntry -Bytes $dllBytes -Text 'Werte, Design und Updates')) {
+    $problems += 'The package still contains the self-updater or its updates UI; Store builds must compile them out.'
 }
 
 if ($problems.Count -gt 0) {

@@ -1,6 +1,6 @@
 # Eigene Widgets für Windows 11
 
-Eine paketierte C#/.NET-10-App (WPF, Windows App SDK 2.6.4), die zwei eigene Widgets für das Windows-11-Widgets-Board und den Sperrbildschirm bereitstellt. Zusätzlich startet bei der Anmeldung ein schlanker Desktop-Host, der dieselben Karten direkt auf dem Desktop in sechs wählbaren Designs anzeigt und bedienbar macht (sichtbar, sobald der Desktop den Vordergrund hat – nach dem Anmelden per Klick auf die Desktopfläche oder Win+D; bei einer App im Vordergrund bleibt er ausgeblendet; ein echter Anmeldevorgang ist dabei nicht geprüft); die Designs lassen sich optional auch auf Board und Sperrbildschirm übertragen. Die Sideloading-Fassung prüft außerdem einmal täglich GitHub-Releases und bietet eine neue Version im Desktop-Host zur Installation an (siehe [Updates (Sideloading)](#updates-sideloading)).
+Eine paketierte C#/.NET-10-App (WPF, Windows App SDK 2.6.4), die zwei eigene Widgets für das Windows-11-Widgets-Board und den Sperrbildschirm bereitstellt. Zusätzlich startet bei der Anmeldung ein schlanker Desktop-Host, der dieselben Karten direkt auf dem Desktop in sechs wählbaren Designs anzeigt und bedienbar macht (sichtbar, sobald der Desktop den Vordergrund hat – nach dem Anmelden per Klick auf die Desktopfläche oder Win+D; bei einer App im Vordergrund bleibt er ausgeblendet; ein echter Anmeldevorgang ist dabei nicht geprüft); die Designs lassen sich optional auch auf Board und Sperrbildschirm übertragen. Die Sideloading-Fassung prüft außerdem einmal täglich GitHub-Releases und bietet eine neue Version im Desktop-Host und in den Einstellungen zur Installation an (siehe [Updates (Sideloading)](#updates-sideloading)).
 
 | Widget | Größen | Inhalt |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Der Desktop-Host ist ein randloses Tool-Fenster ohne Taskleisten- oder Alt-Tab-E
 ## Voraussetzungen
 
 - **Windows 11 x64**, Build 22621 (22H2) oder neuer.
-  ARM64 ist in 1.3.1 kein unterstütztes Ziel; die bewusste Entscheidung und die Bedingungen für ein späteres ARM64-Paket stehen in der [Architektur-Entscheidung](store/README.md#architektur-x64-only-in-13x).
+  ARM64 ist in 1.3.x kein unterstütztes Ziel; die bewusste Entscheidung und die Bedingungen für ein späteres ARM64-Paket stehen in der [Architektur-Entscheidung](store/README.md#architektur-x64-only-in-13x).
   Sperrbildschirm-Widgets sind erst in neueren Windows-11-Builds verfügbar; ob der eigene Build sie anbietet, zeigt `Einstellungen → Personalisierung → Sperrbildschirm`.
 - **Developer Mode** aktiviert:
   `Einstellungen → System → Für Entwickler → Entwicklermodus`.
@@ -28,7 +28,7 @@ Der Desktop-Host ist ein randloses Tool-Fenster ohne Taskleisten- oder Alt-Tab-E
 - **Windows SDK / MSIX Packaging Tools** sind für den Skript-Build nicht erforderlich: `makeappx.exe` und `signtool.exe` kommen aus dem NuGet-Paket `Microsoft.Windows.SDK.BuildTools`.
 - Internetzugang beim ersten Build für die NuGet-Wiederherstellung.
 
-> Die App wird in 1.3.1 bewusst nur für **x64** gebaut. Microsoft empfiehlt für Widget-Provider explizite Architekturen statt AnyCPU; 1.3.1 nutzt x64, ARM64 ist nicht zugesagt. Details: [Architektur-Entscheidung](store/README.md#architektur-x64-only-in-13x).
+> Die App wird in 1.3.x bewusst nur für **x64** gebaut. Microsoft empfiehlt für Widget-Provider explizite Architekturen statt AnyCPU; 1.3.x nutzt x64, ARM64 ist nicht zugesagt. Details: [Architektur-Entscheidung](store/README.md#architektur-x64-only-in-13x).
 
 ---
 
@@ -51,7 +51,7 @@ src/WidgetProvider/
     DesktopHost.cs             STA-Thread und Single-Instance-Mutex
     DesktopHostWindow.xaml     Zwei Karten, Update-Banner, Einstellungen, Transparenz
     DesktopHostWindow.xaml.cs  Medien-/Systemdaten, Einstellungen, Sichtbarkeit, Ziehen, Befehle
-    DesktopHostWindow.Updates.cs  Tägliche Update-Prüfung und Angebot im Banner
+    DesktopHostWindow.Updates.cs  Tägliche/manuelle Update-Prüfung, Angebot, Installation
     DesktopHostSettings.cs     Fensterposition, Design und sichtbare Systemwerte (JSON)
     MetricGauge.cs             WPF-Tachoring mit der Zahl in der Mitte für die Systemwerte
     GaugeRing.cs               Gemeinsame Ringgeometrie für Desktop und Board
@@ -204,9 +204,10 @@ Das Skript:
 
 Die Fassung außerhalb des Microsoft Store aktualisiert sich selbst; die Store-Fassung nicht, dort übernimmt der Store die Updates.
 
-- **Quelle:** das neueste veröffentlichte Release von [NHoart/WinWidget](https://github.com/NHoart/WinWidget/releases) über die GitHub-API (`releases/latest`). Das Release muss ein `.msix`-Asset enthalten, und sein Tag muss die Paketversion sein (`v1.3.1` oder `1.3.1`, keine Vorabversionen). Erzeugt wird es vom Workflow [`.github/workflows/windows-release.yml`](.github/workflows/windows-release.yml).
+- **Quelle:** das neueste veröffentlichte Release von [NHoart/WinWidget](https://github.com/NHoart/WinWidget/releases) über die GitHub-API (`releases/latest`). Das Release muss ein `.msix`-Asset enthalten, und sein Tag muss die Paketversion sein (`v<Version>` oder `<Version>`, keine Vorabversionen). Erzeugt wird es vom Workflow [`.github/workflows/windows-release.yml`](.github/workflows/windows-release.yml).
 - **Zeitplan:** Der Desktop-Host prüft beim Start und danach einmal alle 24 Stunden. Der Zeitpunkt steht in `%LOCALAPPDATA%\CustomWidgets\update-state.json`, damit ein Neustart keine zusätzliche Prüfung auslöst. Nach einem Fehler (etwa offline) folgt ein neuer Versuch nach vier Stunden; ein 404 gilt als „kein Release veröffentlicht“ und wird erst am nächsten Tag erneut geprüft.
-- **Angebot:** Ist eine höhere Version verfügbar, erscheint über den beiden Karten ein Banner mit Version, **Installieren** und **Später**. „Später“ blendet es bis zur nächsten täglichen Prüfung aus. Ohne laufenden Desktop-Host (Autostart deaktiviert, App geschlossen) findet keine Prüfung statt.
+- **Manuell:** **Einstellungen → Nach Updates suchen** prüft sofort, ohne den Tagesrhythmus abzuwarten. Das Ergebnis steht im Abschnitt **UPDATES** samt installierter Version; er meldet „Sie verwenden die neueste Version.“, „Kein Release veröffentlicht.“ oder eine Fehlermeldung, deren Details der Tooltip nennt. Die vollständige Meldung steht im Protokoll. Die Prüfung gilt als letzte Prüfung: Nach einer erfolgreichen Prüfung folgt der nächste automatische Lauf 24 Stunden später, nach einem Fehler wie bisher nach vier Stunden.
+- **Angebot:** Ist eine höhere Version verfügbar, erscheint über den beiden Karten ein Banner mit Version, **Installieren** und **Später**. „Später“ blendet es bis zur nächsten täglichen Prüfung aus. Solange die Einstellungen offen sind, bleibt das Banner aus und die Schaltfläche im Abschnitt UPDATES heißt **Installieren**; nach **Fertig** erscheint das Banner. Ohne laufenden Desktop-Host (Autostart deaktiviert, App geschlossen) findet keine Prüfung statt.
 - **Installation:** **Installieren** lädt das MSIX nach `%LOCALAPPDATA%\CustomWidgets\updates`, prüft Paketname, Publisher und Version gegen die installierte App (die Signatur prüft Windows beim Installieren), beendet den Host und installiert mit `Add-AppxPackage -ForceUpdateFromAnyVersion`. Danach startet der Host neu. Voraussetzungen sind dieselben wie bei der ersten Installation: vertrautes Entwicklungszertifikat und Sideloading/Entwicklermodus.
 - **Store-Fassung:** `Package.SignatureKind` erkennt eine Store-Installation; dort ist der Updater vollständig abgeschaltet. Store-Pakete aktualisiert weiterhin der Store.
 - **Daten:** Die Prüfung ist ein HTTPS-Aufruf an die GitHub-API mit eigenem User-Agent; GitHub sieht dabei die IP-Adresse. Medien-, System- oder Nutzungsdaten werden nicht übertragen, und die App speichert IP-Adresse und User-Agent nicht. Abgesehen davon bleibt die App ohne Netzwerkzugriff.
@@ -236,17 +237,17 @@ Danach für jedes Release:
 1. Version anheben und Release Notes ergänzen:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\scripts\Bump-Version.ps1 1.3.1
+   powershell -ExecutionPolicy Bypass -File .\scripts\Bump-Version.ps1 <Version>
    powershell -ExecutionPolicy Bypass -File .\scripts\Check-ReleaseNotes.ps1
    ```
 
-   `Bump-Version.ps1` ändert `Package.appxmanifest`, `app.manifest`, `README.md` und `store/README.md`. Die Versionsangaben in `store/listing.md`, `store/screenshots/README.md`, der Ersteinreichungs-Zeile und den Zertifizierungsnotizen ziehst du von Hand nach; `-Check` vergleicht sie mit dem Manifest und bricht bei einer Abweichung oder einer doppelt genannten Version ab. Vor `Check-ReleaseNotes.ps1` den Abschnitt `### Neu in 1.3.1` mit mindestens einem Punkt in `.github\windows-release-notes.md` anlegen; sonst bricht die Prüfung ab.
+   `Bump-Version.ps1` ändert `Package.appxmanifest`, `app.manifest`, `README.md` und `store/README.md`. Die Versionsangaben in `store/listing.md`, `store/screenshots/README.md`, der Ersteinreichungs-Zeile und den Zertifizierungsnotizen ziehst du von Hand nach; `-Check` vergleicht sie mit dem Manifest und bricht bei einer Abweichung oder einer doppelt genannten Version ab. Vor `Check-ReleaseNotes.ps1` den Abschnitt `### Neu in <Version>` mit mindestens einem Punkt in `.github\windows-release-notes.md` anlegen; sonst bricht die Prüfung ab.
 
 2. Committen und `main` pushen (noch ohne Tag):
 
    ```powershell
    git add -A
-   git commit -m "Release 1.3.1"
+   git commit -m "Release <Version>"
    git push origin main
    ```
 
@@ -255,15 +256,15 @@ Danach für jedes Release:
 4. Tag setzen und pushen:
 
    ```powershell
-   git tag v1.3.1
-   git push origin v1.3.1
+   git tag v<Version>
+   git push origin v<Version>
    ```
 
-5. Der Workflow prüft Version, Tag und Release Notes, signiert mit dem Release-Schlüssel aus den Repository-Secrets und prüft das Paket mit `scripts\Verify-Msix.ps1`: Manifest, Identität, Version, Signatur gegen den Vertrauensanker und Updater-Endpunkt. Danach legt er das Release an beziehungsweise aktualisiert es und hängt `CustomWidgets.msix`, `CustomWidgets.cer` und `SHA256SUMS.txt` an; den Text liefert `### Neu in 1.3.1` beim Anlegen (ein vorhandenes Release behält seinen Text). Ein vorhandener Draft oder Pre-Release wird veröffentlicht, ein bereits veröffentlichtes Release bekommt die Dateien ersetzt.
+5. Der Workflow prüft Version, Tag und Release Notes, signiert mit dem Release-Schlüssel aus den Repository-Secrets und prüft das Paket mit `scripts\Verify-Msix.ps1`: Manifest, Identität, Version, Signatur gegen den Vertrauensanker und Updater-Endpunkt. Danach legt er das Release an beziehungsweise aktualisiert es und hängt `CustomWidgets.msix`, `CustomWidgets.cer` und `SHA256SUMS.txt` an; den Text liefert `### Neu in <Version>` beim Anlegen (ein vorhandenes Release behält seinen Text). Ein vorhandener Draft oder Pre-Release wird veröffentlicht, ein bereits veröffentlichtes Release bekommt die Dateien ersetzt.
 
    Das Release muss genau ein `.msix`-Asset enthalten; hängt schon ein anderes MSIX daran, bricht der Workflow ab. Ein erneuter Lauf ist gefahrlos, weil die Dateien ersetzt werden. Fehler und Logs stehen unter **Actions → Windows sideload release**. Das Store-Paket (`.appx`) gehört nicht an dieses Release.
 
-Ohne GitHub Actions geht derselbe Ablauf lokal: `Build.ps1` (für den Release-Schlüssel mit `-CertificatePath` und dem Kennwort in `CUSTOMWIDGETS_CERTIFICATE_PASSWORD`), danach `Verify-Msix.ps1 -Path .\artifacts\CustomWidgets.msix -Tag v1.3.1 -CertificatePath .\.github\sideload-signing.cer` (das Zertifikat muss dafür bereits in `Cert:\LocalMachine\TrustedPeople` liegen, siehe `Install.ps1`) und das Paket mit `CustomWidgets.cer` von Hand an ein **veröffentlichtes** Release hängen (`gh release create v1.3.1 ...`, kein Draft, kein Pre-Release).
+Ohne GitHub Actions geht derselbe Ablauf lokal: `Build.ps1` (für den Release-Schlüssel mit `-CertificatePath` und dem Kennwort in `CUSTOMWIDGETS_CERTIFICATE_PASSWORD`), danach `Verify-Msix.ps1 -Path .\artifacts\CustomWidgets.msix -Tag v<Version> -CertificatePath .\.github\sideload-signing.cer` (das Zertifikat muss dafür bereits in `Cert:\LocalMachine\TrustedPeople` liegen, siehe `Install.ps1`) und das Paket mit `CustomWidgets.cer` von Hand an ein **veröffentlichtes** Release hängen (`gh release create v<Version> ...`, kein Draft, kein Pre-Release).
 
 ---
 
@@ -274,7 +275,7 @@ Die Store-Fassung ist eingereicht und steht in Zertifizierung; eingereichtes Pak
 - **Identität:** `Name` und `Publisher` kommen aus Partner Center und stehen in [`store/store.config.json`](store/store.config.json); der Store-Build setzt sie beim Packen ein.
 - **Signatur:** Store-Pakete werden nicht lokal signiert, der Store signiert sie.
 - **Eintrag:** Die App erscheint im Startmenü, weil der Store reine Headless-Apps ohne Sonderfreigabe ablehnt.
-- **Updates:** kein Selbstupdater; die Store-Fassung enthält weder Update-Prüfung noch Updates-Banner, der Store aktualisiert sie.
+- **Updates:** kein Selbstupdater; die Store-Fassung enthält weder Update-Prüfung noch Updates-Banner noch den Update-Abschnitt in den Einstellungen, der Store aktualisiert sie.
 
 Der Store-Build läuft auf GitHub in [`.github/workflows/windows-store.yml`](.github/workflows/windows-store.yml): ein Tag `v<Version>` baut das echte Paket als Artefakt `CustomWidgets-appx`, alle anderen Läufe ein Testpaket `CustomWidgets-appx-test` (30 Tage Aufbewahrung). Enthält `store\store.config.json` keine Partner-Center-Identität, überspringt der Workflow den Store-Build bei einem Tag; ein Sideloading-Release ist davon nicht betroffen. Store-Pakete werden nie an ein GitHub-Release gehängt; das Release enthält nur das signierte Sideloading-MSIX für den Updater.
 
@@ -286,7 +287,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\Build.ps1 -Store -Check
 powershell -ExecutionPolicy Bypass -File .\scripts\Build.ps1 -Store
 
 # Version anheben und alle Versionsquellen prüfen
-powershell -ExecutionPolicy Bypass -File .\scripts\Bump-Version.ps1 1.3.1
+powershell -ExecutionPolicy Bypass -File .\scripts\Bump-Version.ps1 <Version>
 powershell -ExecutionPolicy Bypass -File .\scripts\Bump-Version.ps1 -Check
 
 # Release Notes (### Neu in <Version>) und Store-Screenshots prüfen
@@ -405,7 +406,8 @@ Der COM-Prozess bleibt am Leben, solange Widgets angeheftet sind, und beendet si
 
 ### Einstellungen im Desktop-Host
 
-- Das Zahnrad im Kopf der System-Karte des Desktop-Hosts öffnet die Einstellungen. Sie umfassen die angezeigten Werte und das Design: CPU, Arbeitsspeicher, GPU-Auslastung und Akkustand lassen sich einzeln aus- und wieder einblenden, und eines der sechs Designs lässt sich direkt wählen. „Fertig“ schließt die Einstellungen, ein Klick auf eine Wertezeile schaltet den zugehörigen Wert ebenfalls um.
+- Das Zahnrad im Kopf der System-Karte des Desktop-Hosts öffnet die Einstellungen. Sie umfassen die angezeigten Werte, das Design und die Update-Prüfung: CPU, Arbeitsspeicher, GPU-Auslastung und Akkustand lassen sich einzeln aus- und wieder einblenden, und eines der sechs Designs lässt sich direkt wählen. „Fertig“ schließt die Einstellungen, ein Klick auf eine Wertezeile schaltet den zugehörigen Wert ebenfalls um.
+- Unter **UPDATES** stehen die installierte Version und **Nach Updates suchen**. Die manuelle Prüfung läuft sofort und meldet ihr Ergebnis an derselben Stelle („Sie verwenden die neueste Version.“, „Kein Release veröffentlicht.“, „Update … verfügbar.“ oder einen Fehler, dessen Details der Tooltip nennt). Ist ein Update verfügbar, wird die Schaltfläche zu **Installieren**; das Banner mit **Später** erscheint erst nach **Fertig**, damit die Panelhöhe unverändert bleibt. Ohne paketierte Installation (etwa beim direkten Start der EXE) ist der Abschnitt deaktiviert.
 - Die System-Karte stellt jeden Wert als runden Tachoring dar: Der gefüllte Bogen bezieht sich auf die Skala des jeweiligen Werts (CPU, Arbeitsspeicher, GPU und Akku 0–100 %), läuft ab zwölf Uhr im Uhrzeigersinn und trägt die Zahl in der Mitte. Bei weniger sichtbaren Werten wachsen die Ringe mit der freien Breite.
 - Der Schalter **„Auch im Windows-Board“** überträgt das aktuell gewählte Design zusätzlich auf die Karten im Windows-Board und auf dem Sperrbildschirm. Er ist standardmäßig **aus**; ohne ihn bleibt dort das bisherige Systemdesign unverändert. Der Schalter speichert seinen Zustand und wirkt sofort auf bereits angeheftete Karten.
 - Die Auswahl wirkt sofort: Ausgeblendete Werte geben ihre Breite an die verbleibenden ab. Sind alle Werte ausgeblendet, zeigt die Karte einen Hinweis mit „Alle wieder einblenden“.
@@ -564,10 +566,10 @@ Get-ChildItem Cert:\LocalMachine\TrustedPeople |
 
 ## Grenzen dieses Projekts
 
-- **Store-Fassung in Zertifizierung:** Das eingereichte Paket enthält die Sichtbarkeits-Korrektur nicht; das lokale 1.3.1.0-Artefakt ist nicht eingereicht. Welches Paket wo liegt und was als Nächstes ansteht, steht im [Paketstand](store/README.md#paketstand); offene Screenshot-Aufgaben im [Screenshot-README](store/screenshots/README.md). Die Kachel-Vorschau der Listing-Seite wurde nach dem Screenshot-Upload nicht visuell geprüft.
+- **Store-Fassung in Zertifizierung:** Das eingereichte Paket enthält die Sichtbarkeits-Korrektur nicht; weder das lokale 1.3.1.0-Artefakt noch der 1.3.2.0-Build ist eingereicht. Welches Paket wo liegt und was als Nächstes ansteht, steht im [Paketstand](store/README.md#paketstand); offene Screenshot-Aufgaben im [Screenshot-README](store/screenshots/README.md). Die Kachel-Vorschau der Listing-Seite wurde nach dem Screenshot-Upload nicht visuell geprüft.
 - **Updates nur mit Release:** Der Selbstupdater der Sideloading-Fassung braucht ein veröffentlichtes GitHub-Release mit einem `.msix`-Asset und Internet. Ohne beides bleibt die installierte Version bestehen.
 - **Sperrbildschirm-Widgets sind OS-abhängig.** Die App liefert die technische Voraussetzung (kleine Größe), aber Windows entscheidet, ob und wo Sperrbildschirm-Widgets angeboten werden.
-- **Nur x64 (bewusst).** Für 1.3.1 ist ausschließlich x64 gebaut; die Laufzeit von 1.3.1.0 ist am 5. Dezember 2026 in einer frischen Windows Sandbox geprüft (Prozess, Log, gerenderte Karten). Ein ARM64-Paket gibt es nicht. Eine ARM64-Store-Auslieferung ist **nicht zugesagt und nicht verifiziert**; damit wird bewusst in Kauf genommen, dass ARM64-Nutzer die Store-Fassung möglicherweise nicht erhalten. Für eine belastbare Zusage wäre ein ARM64-Paket oder Bundle nötig. Ein x64-Sideload kann auf Windows 11 ARM64 unter Emulation laufen, ist dort aber nicht verifiziert. Entscheidung und späterer ARM64-Pfad: [store/README.md](store/README.md#architektur-x64-only-in-13x).
+- **Nur x64 (bewusst).** Für 1.3.x ist ausschließlich x64 gebaut; die Laufzeit von 1.3.1.0 ist am 5. Dezember 2026 in einer frischen Windows Sandbox geprüft (Prozess, Log, gerenderte Karten). Ein ARM64-Paket gibt es nicht. Eine ARM64-Store-Auslieferung ist **nicht zugesagt und nicht verifiziert**; damit wird bewusst in Kauf genommen, dass ARM64-Nutzer die Store-Fassung möglicherweise nicht erhalten. Für eine belastbare Zusage wäre ein ARM64-Paket oder Bundle nötig. Ein x64-Sideload kann auf Windows 11 ARM64 unter Emulation laufen, ist dort aber nicht verifiziert. Entscheidung und späterer ARM64-Pfad: [store/README.md](store/README.md#architektur-x64-only-in-13x).
 - **Keine Hintergrundaktualisierung bei geschlossenem Board.** Medienänderungen werden nur verarbeitet, solange der Anbieterprozess aktiv ist; das Board aktiviert ihn bei Bedarf erneut. Das ist bewusst ressourcenschonend. Der Desktop-Host ist davon unabhängig und läuft ab der Anmeldung.
 - **Board-Designs sind optional und hostabhängig.** Standardmäßig folgen Board und Sperrbildschirm dem Systemdesign. Der Schalter „Auch im Windows-Board“ überträgt das aktuelle Design als Hintergrundbild und Hell-/Dunkel-Text; Host-Chrome, Aktionsschaltflächen und Systemakzent bleiben hostgesteuert. Ob und wie der Sperrbildschirm die Karten anzeigt, entscheidet Windows.
 - **Desktop-Host kann Desktop-Symbole überdecken.** Die Position ist frei wählbar und wird gespeichert; beim Start wird sie auf den sichtbaren Bereich begrenzt.
@@ -580,13 +582,13 @@ Get-ChildItem Cert:\LocalMachine\TrustedPeople |
 
 | Komponente | Version |
 | --- | --- |
-| App-Paket | 1.3.1.0 |
+| App-Paket | 1.3.2.0 |
 | Ziel-Framework | `net10.0-windows10.0.22621.0` |
 | Windows App SDK | 2.6.4 (self-contained) |
 | .NET SDK | 10.0.404 |
 | MSIX-Buildtools | `Microsoft.Windows.SDK.BuildTools` 10.0.28000.2957 |
 | Minimale Windows-Version | 10.0.22621.0 |
-| Architektur | x64 (bewusst; kein ARM64-Paket in 1.3.1) |
+| Architektur | x64 (bewusst; kein ARM64-Paket in 1.3.x) |
 
 Zum Aktualisieren des Windows App SDK die `PackageReference` in `WidgetProvider.csproj` anpassen und neu bauen. Die Widget-APIs sind seit 1.6 stabil; das Projekt nutzt die aktuelle 2.x-Linie.
 

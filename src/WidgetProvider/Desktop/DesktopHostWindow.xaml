@@ -857,7 +857,8 @@
                             <TextBlock Text="EINSTELLUNGEN"
                                        Style="{StaticResource SectionLabel}"
                                        VerticalAlignment="Center" />
-                            <TextBlock Text="Angezeigte Werte und Design · Änderungen wirken sofort."
+                            <TextBlock x:Name="SettingsSubtitleText"
+                                       Text="Angezeigte Werte, Design und Updates · Änderungen wirken sofort."
                                        FontSize="10"
                                        Foreground="{DynamicResource SecondaryTextBrush}"
                                        Margin="12,0,0,0"
@@ -882,6 +883,7 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <TextBlock Text="ANGEZEIGTE WERTE"
                                        Style="{StaticResource SectionLabel}" />
@@ -1013,6 +1015,44 @@
                                                   Unchecked="OnMetricToggleChanged"
                                                   AutomationProperties.Name="Akkustand anzeigen"
                                                   ToolTip="Akkustand anzeigen" />
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- Updates: installierte Version, Ergebnis und die
+                                 manuelle Prüfung an einer Stelle. Der Store-Build
+                                 erhält dieses XAML ohne den Abschnitt. -->
+                            <StackPanel x:Name="SettingsUpdateSection"
+                                        Grid.Row="2"
+                                        Margin="0,6,0,0">
+                                <Grid>
+                                    <TextBlock Text="UPDATES"
+                                               Style="{StaticResource SectionLabel}"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock x:Name="SettingsUpdateVersionText"
+                                               FontSize="9.5"
+                                               Foreground="{DynamicResource TertiaryTextBrush}"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="0,4,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="SettingsUpdateStatusText"
+                                               Text="Automatische Prüfung täglich."
+                                               FontSize="9.5"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                               TextWrapping="Wrap"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,10,0"
+                                               AutomationProperties.LiveSetting="Polite" />
+                                    <Button x:Name="SettingsUpdateCheckButton"
+                                            Grid.Column="1"
+                                            Style="{StaticResource BannerButton}"
+                                            Content="Nach Updates suchen"
+                                            VerticalAlignment="Center"
+                                            Click="OnSettingsUpdateCheckClick" />
                                 </Grid>
                             </StackPanel>
                         </Grid>

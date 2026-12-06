@@ -10,30 +10,23 @@ Icons oder Werbetexte im Bild, und nur die aktuelle Version zeigen. Empfohlen
 sind vier bis sechs; dieser Plan liefert sechs. `CheckStoreScreenshots.ps1`
 verlangt standardmäßig alle sechs Motive.
 
-Die sechs Aufnahmen wurden am 5. Dezember 2026 mit der Sideloading-Fassung
-1.3.1.0 neu aufgenommen und mit `CheckStoreScreenshots.ps1` geprüft. Sie zeigen
-das Zahnrad-Menü und die damalige Temperatur-Kachel, die die App inzwischen
-nicht mehr enthält. Den Stand nach Upload und erneuter
-Übermittlung beschreibt
-[Stand nach der Korrektur](#stand-nach-der-korrektur-5-dezember-2026); Beleg
-und Status stehen im [Upload-Beleg](../cleanvm/2026-12-05-upload.md) und im
-[Auftragsstand](../README.md#auftragsstand-fünf-punkte). Der Abgleich unten
-beschreibt den Stand **vor** der Korrektur und ist historisch.
+Die vier Aufnahmen mit sichtbarer System-Karte (`de-01`, `de-03`, `de-05`,
+`de-06`) wurden am 6. Dezember 2026 mit der Sideloading-Fassung 1.3.2.0
+ersetzt und mit `CheckStoreScreenshots.ps1` geprüft. Sie enthalten keine
+Temperatur-Kachel mehr. `de-01` ist ein
+1366 × 768-Ausschnitt des Boards, `de-03` das vollständige Board
+(1920 × 1032), `de-05` der vollständige Desktop-Host (1920 × 1032) und
+`de-06` ein 1366 × 768-Ausschnitt des Hosts mit der Lautstärkezeile. Die
+bestehenden Aufnahmen `de-02` („Jetzt läuft“) und `de-04`
+(Sperrbildschirm-Einstellungen) zeigen die System-Karte nicht und blieben
+unverändert.
 
-Die Tachoringe sind in allen vier Aufnahmen mit sichtbarer System-Karte
-(`de-01`, `de-03`, `de-05`, `de-06`) zu sehen: Jede Kennzahl steht in einem
-Ring mit dem Wert als Text darin; die Bogenlänge zeigt den Wert an (bei 0 %
-null). Die abgelegten PNGs zeigen in der System-Karte allerdings noch die
-Temperatur-Kachel (`TEMP`; in `de-01-board.png` zum Beispiel CPU 4 %, RAM 46 %,
-GPU 0 % und `TEMP 17 °C`). Die App enthält seit dem 5. Dezember 2026 keine
-Temperaturanzeige mehr; Submission 1 (1.3.1) trägt die alten Bilder. Vor der
-nächsten Submission die vier Aufnahmen mit sichtbarer System-Karte (`de-01`,
-`de-03`, `de-05`, `de-06`) ohne die Temperatur-Kachel neu aufnehmen und mit
-`CheckStoreScreenshots.ps1` prüfen. `de-02` zeigt nur „Jetzt läuft“; `de-04`
-zeigt die Sperrbildschirm-Einstellungen mit „Jetzt läuft“. Beide zeigen die
-System-Karte nicht und bleiben unberührt. Soll das Listing die System-Ringe
-auf dem Sperrbildschirm zeigen, wäre `de-04` mit dem System-Widget statt
-„Jetzt läuft“ neu aufzunehmen; das wäre eine spätere Aufnahme und Einreichung.
+Die Tachoringe sind in allen vier System-Aufnahmen zu sehen: Jede Kennzahl
+steht in einem Ring mit dem Wert als Text darin; die Bogenlänge zeigt den Wert
+an (bei 0 % null). Submission 1 (1.3.1) trägt noch die früheren Bilder mit
+Temperatur-Kachel; der lokale Satz oben ist für die nächste Submission vorbereitet und
+noch nicht hochgeladen. Der historische Upload-Stand steht im
+[Upload-Beleg](../cleanvm/2026-12-05-upload.md).
 
 Die Bilder aus `Assets\*Screenshot*.png` (Widget-Picker, 300 × 304) sind zu
 klein für das Store-Listing und zählen nicht.
@@ -135,12 +128,12 @@ eingestellt sind; die Schritte gelten entsprechend.
 
 | Datei | Motiv | Bildbereich |
 | --- | --- | --- |
-| `de-01-board.png` | Widgets-Board mit „Jetzt läuft“ und „System“ | Vollbild 1920 × 1080 |
+| `de-01-board.png` | Widgets-Board mit der System-Karte | Ausschnitt 1366 × 768 |
 | `de-02-jetzt-laeuft.png` | „Jetzt läuft“ mittel mit Titel, Interpret und Album | Board plus Desktop, ≥ 1366 × 768 |
-| `de-03-system.png` | „System“ mittel mit CPU, RAM, GPU und, falls vorhanden, Akku | Board plus Desktop, ≥ 1366 × 768 |
+| `de-03-system.png` | „System“ mittel mit CPU, RAM und GPU (ohne Akku auf diesem Gerät) | Vollbild 1920 × 1032 |
 | `de-04-sperrbildschirm.png` | Sperrbildschirm-Einstellungen mit hinzugefügtem Widget | Inhaltsbereich der Einstellungen, ≥ 1366 × 768 |
 | `de-05-desktop-host.png` | Desktop-Host mit Wiedergabe- und Systemkarte | Vollbild 1920 × 1032 |
-| `de-06-lautstaerke.png` | Lautstärkeregler mit Prozentwert, Gerätenamen, Stumm; Desktop-Host mit beiden Karten | Vollbild, bei Bedarf zugeschnitten |
+| `de-06-lautstaerke.png` | Lautstärkeregelung mit Prozentwert und Gerätenamen; Desktop-Host mit beiden Karten | Ausschnitt 1366 × 768 |
 
 In der Reihenfolge `01` bis `06` hochladen, damit das Listing mit dem Board
 beginnt. Bietet der Windows-Build keine Sperrbildschirm-Widgets, Motiv 4
@@ -149,12 +142,13 @@ Bilder hochladen. Der Store verlangt nur eines.
 
 ## Aufnehmen
 
-1. **Auf die Einreichungsversion aktualisieren.** Für die nächste Submission
-   wird die Fassung nach dem Versions-Bump eingereicht (1.3.2.0), **nicht
-   1.3.1.0**: 1.3.1 zeigt noch die entfernte Temperatur-Kachel. Die installierte
-   Version muss zur Einreichung passen. Dafür das lokal gebaute
-   `CustomWidgets.msix` aus dem neuen Build verwenden (ein Release gibt es erst
-   mit dem Tag der Fassung):
+1. **Auf die Einreichungsversion aktualisieren.** Eingereicht wird 1.3.2.0;
+   die installierte Version muss dazu passen. **Nicht 1.3.1.0 verwenden**:
+   1.3.1 zeigt noch die entfernte Temperatur-Kachel. Ist eine ältere Version
+   installiert, am schnellsten `CustomWidgets.msix` aus der
+   [Release v1.3.2](https://github.com/NHoart/WinWidget/releases/tag/v1.3.2)
+   herunterladen und installieren (das Release entsteht erst mit dem Tag
+   `v1.3.2`; bis dahin das lokal gebaute `CustomWidgets.msix` verwenden):
 
    ```powershell
    Add-AppxPackage -Path "$env:USERPROFILE\Downloads\CustomWidgets.msix" -ForceApplicationShutdown
@@ -166,7 +160,7 @@ Bilder hochladen. Der Store verlangt nur eines.
    Get-AppxPackage CustomWidgets.WidgetProvider | Select-Object Name, Version, Status
    ```
 
-   Erwartet: die gebaute Fassung (1.3.2.0 nach dem Bump), `Ok`. Danach den
+   Erwartet: `1.3.2.0`, `Ok`. Danach den
    Desktop-Host über das Startmenü neu starten und das Widgets-Board einmal
    schließen und wieder öffnen, damit die Widgets die neue Fassung laden. Die
    Sideloading-Fassung zeigt dieselbe Oberfläche wie das Store-Paket, das ohne
@@ -225,7 +219,7 @@ Bilder hochladen. Der Store verlangt nur eines.
    Store screenshots: ok (1 languages x 6 motifs, 1366x768 to 3840x2160, max 50 MB).
    ```
 
-Stand der Aufnahmen: 5. Dezember 2026. Nach einer neuen Einreichung zusätzlich
+Stand der Aufnahmen: 6. Dezember 2026. Nach einer neuen Einreichung zusätzlich
 gegen das Live-Listing prüfen:
 
 ```powershell

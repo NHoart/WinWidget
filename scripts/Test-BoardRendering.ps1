@@ -282,7 +282,7 @@ if ($Values.Count -eq 0) {
 $batteryAvailable = Test-BatteryPresent
 if (-not $batteryAvailable -and ($Values -contains 4)) {
     $Values = @($Values | Where-Object { $_ -ne 4 })
-    Write-Warning 'No battery found; skipping the four-value layout (CPU, RAM, GPU, Akku).'
+    Write-Warning 'No battery found; skipping the four-value layout.'
 }
 
 if ($Values.Count -eq 0) {
