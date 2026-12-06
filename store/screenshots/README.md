@@ -13,10 +13,10 @@ verlangt standardmäßig alle sechs Motive.
 Die vier Aufnahmen mit sichtbarer System-Karte (`de-01`, `de-03`, `de-05`,
 `de-06`) wurden am 6. Dezember 2026 mit der Sideloading-Fassung 1.3.2.0
 ersetzt und mit `CheckStoreScreenshots.ps1` geprüft. Sie enthalten keine
-Temperatur-Kachel mehr. `de-01` ist ein
-1366 × 768-Ausschnitt des Boards, `de-03` das vollständige Board
-(1920 × 1032), `de-05` der vollständige Desktop-Host (1920 × 1032) und
-`de-06` ein 1366 × 768-Ausschnitt des Hosts mit der Lautstärkezeile. Die
+Temperatur-Kachel mehr. `de-01` und `de-03` sind 1366 × 768-Ausschnitte aus
+dem maximierten Board auf dunklem Grund, `de-05` ist der vollständige
+Desktop-Host (1920 × 1032) und `de-06` ein 1366 × 768-Ausschnitt des Hosts mit
+der Lautstärkezeile. Die
 bestehenden Aufnahmen `de-02` („Jetzt läuft“) und `de-04`
 (Sperrbildschirm-Einstellungen) zeigen die System-Karte nicht und blieben
 unverändert.
@@ -92,7 +92,7 @@ und Submission 1 erneut eingereicht; siehe
 | --- | --- |
 | Monitor | 1 × 1920 × 1080 (primär) |
 | Skalierung | 100 % (96 DPI) |
-| Arbeitsfläche | 1920 × 1080; Taskleiste für die Aufnahme ausgeblendet, danach wieder eingeblendet |
+| Arbeitsfläche | 1920 × 1080; Taskleiste im Bild nicht sichtbar (vom Board verdeckt bzw. unten weggeschnitten) |
 | Design | dunkel (Windows und Apps) |
 | Windows | 11, Build 26300.9974 (26H2) |
 | Desktopsymbole | für die Aufnahme ausgeblendet, danach wieder eingeblendet |
@@ -132,7 +132,7 @@ eingestellt sind; die Schritte gelten entsprechend.
 | --- | --- | --- |
 | `de-01-board.png` | Widgets-Board mit der System-Karte | Ausschnitt 1366 × 768 |
 | `de-02-jetzt-laeuft.png` | „Jetzt läuft“ mittel mit Titel, Interpret und Album | Board plus Desktop, ≥ 1366 × 768 |
-| `de-03-system.png` | „System“ mittel mit CPU, RAM und GPU (ohne Akku auf diesem Gerät) | Vollbild 1920 × 1032 |
+| `de-03-system.png` | „System“ mittel mit CPU, RAM und GPU (ohne Akku auf diesem Gerät) | Ausschnitt 1366 × 768 |
 | `de-04-sperrbildschirm.png` | Sperrbildschirm-Einstellungen mit hinzugefügtem Widget | Inhaltsbereich der Einstellungen, ≥ 1366 × 768 |
 | `de-05-desktop-host.png` | Desktop-Host mit Wiedergabe- und Systemkarte | Vollbild 1920 × 1032 |
 | `de-06-lautstaerke.png` | Lautstärkeregelung mit Prozentwert und Gerätenamen; Desktop-Host mit beiden Karten | Ausschnitt 1366 × 768 |
