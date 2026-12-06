@@ -282,13 +282,30 @@ function Move-FreebuffOffScreen {
     return $state
 }
 
-function Show-BoardWindow {
+function Get-BoardWindowHandle {
     $handle = [StoreCaptureNative]::FindWindow('WindowsDashboard', [IntPtr]::Zero)
+    if ($handle -ne [IntPtr]::Zero) { return $handle }
+
+    # FindWindow can miss the Widgets Board when it is owned by a different
+    # window station. The process handle is still valid, so use it as a
+    # fallback and verify the class before returning it.
+    foreach ($process in (Get-Process WidgetBoard -ErrorAction SilentlyContinue)) {
+        $candidate = [IntPtr]$process.MainWindowHandle
+        if ($candidate -eq [IntPtr]::Zero) { continue }
+        $class = New-Object System.Text.StringBuilder 256
+        [StoreCaptureNative]::GetClassName($candidate, $class, 256) | Out-Null
+        if ($class.ToString() -eq 'WindowsDashboard') { return $candidate }
+    }
+    return [IntPtr]::Zero
+}
+
+function Show-BoardWindow {
+    $handle = Get-BoardWindowHandle
     if ($handle -eq [IntPtr]::Zero -or -not [StoreCaptureNative]::IsWindowVisible($handle)) {
         Send-WinW
         $deadline = (Get-Date).AddSeconds(15)
         while ((Get-Date) -lt $deadline) {
-            $handle = [StoreCaptureNative]::FindWindow('WindowsDashboard', [IntPtr]::Zero)
+            $handle = Get-BoardWindowHandle
             if ($handle -ne [IntPtr]::Zero -and [StoreCaptureNative]::IsWindowVisible($handle)) { break }
             Start-Sleep -Milliseconds 250
         }
@@ -486,7 +503,7 @@ function Capture-Host {
     $chromeStates = Move-ChromeWindowsOffScreen
     $boardState = $null
     $boardWasVisible = $false
-    $board = [StoreCaptureNative]::FindWindow('WindowsDashboard', [IntPtr]::Zero)
+    $board = Get-BoardWindowHandle
     if ($board -ne [IntPtr]::Zero -and [StoreCaptureNative]::IsWindowVisible($board)) {
         $boardWasVisible = $true
         $boardState = Move-WindowOffScreen $board 'Widgets Board'
