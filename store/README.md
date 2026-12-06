@@ -16,7 +16,11 @@ Speichern und Neuladen wurden die sechs Bildinhalte über SHA256 in der
 Reihenfolge `de-01` bis `de-06` bestätigt. Ablauf und Vollhashes stehen im
 [Upload-Beleg vom 6. Dezember 2026](cleanvm/2026-12-06-upload.md); der ältere
 [Beleg vom 5. Dezember](cleanvm/2026-12-05-upload.md) bleibt historisch.
-Paket, Listing-Texte und Submission-Optionen blieben unverändert.
+Paket, Listing-Texte und Submission-Optionen blieben unverändert. Die Bilder
+zeigen die 1.3.2.0-Oberfläche ohne Temperatur-Kachel; das eingereichte Paket
+ist weiterhin 1.3.1.0 und die gespeicherte Beschreibung nennt die Temperatur
+noch. Das ist ein bewusster Screenshot-Tausch, kein vollständiger
+1.3.2.0-Upload.
 
 Welches Paket eingereicht ist, welches lokal liegt und was eine spätere
 Einreichung braucht, steht im [Paketstand](#paketstand). `Verify-Appx.ps1` und
@@ -44,7 +48,7 @@ Paketstand fasst [Paketstand](#paketstand) zusammen.
 | Sauberes Gerät (historisch, 1.3.1.0) | Windows Sandbox (Build 26100), 2026-12-05: Laufzeit des Desktop-Hosts nachgewiesen – test-signiertes 1.3.1.0 installiert (Status `Ok`), Anbieter startet über den Startmenü-Eintrag als Prozess, schreibt `provider.log` und rendert beide Karten (Belege in `store\cleanvm\`); der frühere stille Nichtstart war Smart App Control (`0x800711C7`), nicht die App |
 | Einreichung | Submission 1 (`1152921505702597734`), am 2026-12-06 nach dem Screenshot-Tausch erneut zur Zertifizierung übermittelt (`In certification`, Pre-processing); Paket: siehe [Paketstand](#paketstand); 1.3.0.0 wurde beim Speichern ersetzt |
 | WACK | `artifacts\wack\WACK-1.3.1.0-store.xml` (21:43-Build, `6848d9b5…`, erzeugt 2026-12-04 21:45:35, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58 (Richtigkeit allgemeiner Metadaten) / #88 (Blockierte ausführbare Dateien), XML-SHA256 `110363021f29b7ba9ca3e4bff2aef788c265241bd9f1debb68cf5c9cc3007f53`, Report-ID `3a6f57f57c0e5326399346e72e19fee8` · `artifacts\wack\WACK-1.3.1.0-store-ca80fd83.xml` (lokaler Build `ca80fd83…`, damals Submission-Kandidat, erzeugt 2026-12-05 19:36:58, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58/#88, XML-SHA256 `6f802e2bb3c93f552288f77de828eb76fc444105eb6a374a17414671cf1e6768`, Report-ID `a3af84e81c20db3ec50e3821056e5300` · beide `VALIDATION_TYPE=CommandLine` |
-| Store-Screenshots | `store\screenshots\de\de-01…de-06`, Checker grün (sechs Motive). Die vier System-Aufnahmen `de-01`, `de-03`, `de-05` und `de-06` wurden am 2026-12-06 mit der Sideloading-Fassung 1.3.2.0 ersetzt und enthalten keine Temperatur-Kachel mehr; `de-02` und `de-04` blieben unverändert. `de-01` zeigt das Board mit beiden eigenen Karten, `de-03` das Vollbild mit der System-Karte, `de-05` den Host bei 4 % und `de-06` einen Host-Ausschnitt bei 50 %. Die beiden neuen Motive erzeugt `scripts\Capture-StoreScreenshots.ps1` in einem Lauf ([Screenshot-README](screenshots/README.md)). Submission 1 trägt seit 2026-12-06 diese sechs Bilder in der Reihenfolge `de-01` bis `de-06`; nach dem Speichern und Neuladen per SHA256 bestätigt: [Upload-Beleg](cleanvm/2026-12-06-upload.md) |
+| Store-Screenshots | `store\screenshots\de\de-01…de-06`, Checker grün (sechs Motive). Die vier System-Aufnahmen `de-01`, `de-03`, `de-05` und `de-06` wurden am 2026-12-06 mit der Sideloading-Fassung 1.3.2.0 ersetzt und enthalten keine Temperatur-Kachel mehr; `de-02` und `de-04` blieben unverändert. `de-01` zeigt das Board mit beiden eigenen Karten, `de-03` das Vollbild mit der System-Karte, `de-05` den Host bei 4 % und `de-06` einen Host-Ausschnitt bei 50 %. Die vier neuen Motive erzeugt `scripts\Capture-StoreScreenshots.ps1` in einem Lauf ([Screenshot-README](screenshots/README.md)). Submission 1 trägt seit 2026-12-06 diese sechs Bilder in der Reihenfolge `de-01` bis `de-06`; nach dem Speichern und Neuladen per SHA256 bestätigt: [Upload-Beleg](cleanvm/2026-12-06-upload.md) |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
 | Sprachen | `de-DE` (Paket und Listing) |
@@ -148,7 +152,8 @@ Einstellung. Alles steht in `main`, aber **nicht** im validierten
 `### Neu in 1.3.2`; das 1.3.1-Listing nennt es nicht. Das Manifest steht
 inzwischen auf 1.3.2.0, der lokale Build ist gebaut und mit
 `Verify-Appx.ps1` geprüft (siehe [Paketstand](#paketstand)); die neuen
-Screenshots liegen lokal vor, WACK und die Einreichung stehen noch aus.
+Screenshots sind seit 2026-12-06 in Submission 1 gespeichert, WACK und die
+Einreichung des 1.3.2.0-Pakets stehen noch aus.
 
 ## So unterscheidet sich die Store-Fassung
 
@@ -420,9 +425,9 @@ das. 1.3.1.0 ist damit der kleinste gültige Sprung.
 
 Das Paket wurde in Submission 1 hochgeladen, validiert und gespeichert und hat
 dort das Paket 1.3.0.0 aus `40f4a51` (SHA256 `d5d585b1…`) ersetzt. Submission 1
-wurde am 5. Dezember 2026 zunächst zur Zertifizierung übermittelt und nach der
-Screenshot-Korrektur am selben Tag erneut übermittelt; seitdem steht sie auf
-`In certification`. Die Identität aus `store.config.json` ist mit `6872d42` committet
+wurde am 5. Dezember 2026 zur Zertifizierung übermittelt, am 6. Dezember für
+den Screenshot-Tausch abgebrochen und danach erneut übermittelt; seitdem steht
+sie auf `In certification`. Die Identität aus `store.config.json` ist mit `6872d42` committet
 und für den Tag-Workflow wirksam.
 
 ## Store-Einreichungen
@@ -431,7 +436,7 @@ und für den Tag-Workflow wirksam.
 | --- | --- | --- | --- | --- |
 | 1.2.9.0 | — | Testpaket 1.2.9.0 (114,9 MB, SHA256 2266c72b…), verifiziert und gelöscht, nicht eingereicht | 2026-12-04 | nur Test |
 | 1.3.0.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, hochgeladen und `Validated`; sechs Screenshots lokal geprüft, Partner-Center-Upload nicht lokal verifiziert; Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright und vier Mindest-Systemanforderungen gespeichert | 2026-12-04 | Entwurf, nicht übermittelt (von 1.3.1.0 ersetzt) |
-| 1.3.1.0 | Submission 1 (`1152921505702597734`) | Store-Paket 1.3.1.0 (114,9 MB, SHA256 6848d9b5…), gebaut 21:43 aus uncommittetem Arbeitsbaum (Commit `b964907` erst 21:50; `ThemePalette.cs`/`WidgetTheme.cs` seit `c697e02` committet), Identität `6872d42`, hochgeladen und `Validated`; ersetzt 1.3.0.0 | 2026-12-04 | am 2026-12-05 nach der Screenshot-Korrektur erneut zur Zertifizierung übermittelt (`In certification`) |
+| 1.3.1.0 | Submission 1 (`1152921505702597734`) | Store-Paket 1.3.1.0 (114,9 MB, SHA256 6848d9b5…), gebaut 21:43 aus uncommittetem Arbeitsbaum (Commit `b964907` erst 21:50; `ThemePalette.cs`/`WidgetTheme.cs` seit `c697e02` committet), Identität `6872d42`, hochgeladen und `Validated`; ersetzt 1.3.0.0 | 2026-12-04 | am 2026-12-06 nach dem Screenshot-Tausch erneut zur Zertifizierung übermittelt (`In certification`) |
 
 Die Einreichung enthält nach dem Speichern nur noch das Paket 1.3.1.0; 1.3.0.0
 wurde von Partner Center als „higher-versioned package“ ersetzt und entfernt.
@@ -439,7 +444,7 @@ Der 1.3.2.0-Build liegt nur lokal vor.
 
 ## Deutsch: gespeicherte Listing-Felder
 
-Stand: Submission 1 (`1152921505702597734`), 5. Dezember 2026, **zur
+Stand: Submission 1 (`1152921505702597734`), 6. Dezember 2026, **zur
 Zertifizierung übermittelt** (`In certification`).
 
 | Feld | Stand |
@@ -796,7 +801,7 @@ die Tabellen hier und die Checkliste verweisen dorthin. Der Laufzeitnachweis ste
 | Beschreibung und Features auf 1.3.1 nachziehen | nein | erledigt (2026-12-05): Beschreibung um Temperatur-Kachel und Zahnrad-Menü ergänzt (2.007 Zeichen), `Feature4` nennt die Temperatur, `Feature18` das Einstellungssymbol; in Submission 1 gespeichert, über `Export listings` bestätigt und mit Submission 1 übermittelt |
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | erledigt für 1.3.1.0 (2026-12-05): Laufzeit in Windows Sandbox nachgewiesen (Prozess, Log, gerenderte Karten, COM-Aktivierung, siehe „Sauberes Gerät: Laufzeitnachweis“); das Widget-Board selbst fehlt im Sandbox-Image, deshalb dort nicht prüfbar; für 1.3.2.0 noch nicht gelaufen |
 | Board-Übertragung gegen 1.3.1.0 | nein | erledigt: Release Notes nach `Neu in 1.3.2` verschoben, das 1.3.1-Listing nennt die Funktion nicht; der lokale 1.3.2.0-Build ist gebaut (siehe [Paketstand](#paketstand)), aber noch nicht eingereicht |
-| Einreichung zur Zertifizierung | nein | erledigt (2026-12-05): Submission 1 übermittelt; aktueller Status nur im [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punkte) |
+| Einreichung zur Zertifizierung | nein | erledigt (2026-12-06): Submission 1 nach dem Screenshot-Tausch erneut übermittelt; aktueller Status nur im [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punkte) |
 | Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | für Submission 1 (1.3.1.0) gespeichert: Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen; die 1.3.2.0-Fassung liegt in `store/listing.md` und `.github/windows-release-notes.md` bereit, ist aber noch nicht gespeichert; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
 
 ## Checkliste
