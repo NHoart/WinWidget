@@ -180,10 +180,13 @@ Für die beiden geänderten Motive ist der Skript-Aufruf oben der kanonische
 Weg. Die folgenden Schritte gelten für die eingefrorenen Vollbilder `de-03`
 und `de-05` sowie für manuelle Nachaufnahmen.
 
-1. **Auf die Einreichungsversion aktualisieren.** Eingereicht wird 1.3.2.0;
-   die installierte Version muss dazu passen. **Nicht 1.3.1.0 verwenden**:
-   1.3.1 zeigt noch die entfernte Temperatur-Kachel. Ist eine ältere Version
-   installiert, am schnellsten `CustomWidgets.msix` aus der
+1. **Auf die Zielversion aktualisieren.** Die Bilder sind für die künftige
+   1.3.2.0-Einreichung gedacht; dafür muss die installierte Version passen.
+   **Nicht 1.3.1.0 für neue 1.3.2-Aufnahmen verwenden**: 1.3.1 zeigt noch die
+   entfernte Temperatur-Kachel. Der aktuelle Screenshot-Tausch in Submission 1
+   gehört dagegen noch zum Paket 1.3.1.0; siehe Hinweis im Abschnitt „Stand nach
+   dem Upload“. Ist eine ältere Version installiert, am schnellsten
+   `CustomWidgets.msix` aus der
    [Release v1.3.2](https://github.com/NHoart/WinWidget/releases/tag/v1.3.2)
    herunterladen und installieren (das Release entsteht erst mit dem Tag
    `v1.3.2`; bis dahin das lokal gebaute `CustomWidgets.msix` verwenden):

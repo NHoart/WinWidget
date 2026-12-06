@@ -41,7 +41,7 @@ Paketstand fasst [Paketstand](#paketstand) zusammen.
 
 | | |
 | --- | --- |
-| Paketversion | 1.3.2.0 |
+| Paketversion (lokal) | 1.3.2.0; eingereicht ist 1.3.1.0 |
 | Store-ID | `9MXZ7T3CXJ60` |
 | Store-Paket | `artifacts\store\CustomWidgets-<Version>.appx` (unsigniert) |
 | Gebautes Paket | [eingereichtes und lokales Paket](#paketstand) |
@@ -503,7 +503,7 @@ Die vier gespeicherten Mindest-Systemanforderungen:
 | 2026-12-05 | Screenshot-Abgleich read-only: Eingereichtes Feld 2 war eine Dublette von Feld 4, der eigene Jetzt-läuft-Screenshot fehlte; Ablauf und Zahlen im [Vergleich](cleanvm/2026-12-05-partner-center-vergleich.md). Nichts geändert, nichts hochgeladen, nichts eingereicht. |
 | 2026-12-05 | Screenshot-Korrektur umgesetzt: Zertifizierung abgebrochen, alle sechs Screenshot-Felder in Submission 1 durch `de-01` bis `de-06` ersetzt, Export und sechs SHA256-Abgleiche geprüft; Submission 1 erneut zur Zertifizierung übermittelt (`In certification`). Paket und Listing-Texte unverändert. Beleg: [Upload](cleanvm/2026-12-05-upload.md). |
 | 2026-12-05 | Temperaturanzeige vollständig entfernt: ACPI-Sampler, Snapshot-Feld, Karte, Desktop-Host, Einstellung, Tests und Doku; `store/listing.md` nennt keine Temperatur mehr, die vier System-Screenshots sind für die nächste Submission neu aufzunehmen. |
-| 2026-12-06 | Die vier System-Screenshots `de-01`, `de-03`, `de-05` und `de-06` mit der Sideloading-Fassung 1.3.2.0 ersetzt; keine Temperatur-Kachel mehr, `CheckStoreScreenshots.ps1` grün. `de-01` zeigt das Board mit beiden eigenen Karten als 1366 × 768-Ausschnitt, `de-03` das Vollbild (1920 × 1032) mit der System-Karte, `de-05` den Host bei 4 % und `de-06` einen 1366 × 768-Ausschnitt desselben Hosts bei 50 %. Aufnahme: `scripts\Capture-StoreScreenshots.ps1`; damals noch nicht hochgeladen. |
+| 2026-12-06 | Die vier System-Screenshots `de-01`, `de-03`, `de-05` und `de-06` mit der Sideloading-Fassung 1.3.2.0 ersetzt; keine Temperatur-Kachel mehr, `CheckStoreScreenshots.ps1` grün. `de-01` zeigt das Board mit beiden eigenen Karten als 1366 × 768-Ausschnitt, `de-03` das Vollbild (1920 × 1032) mit der System-Karte, `de-05` den Host bei 4 % und `de-06` einen 1366 × 768-Ausschnitt desselben Hosts bei 50 %. Aufnahme: `scripts\Capture-StoreScreenshots.ps1`; zu diesem Zeitpunkt noch nicht hochgeladen. |
 | 2026-12-06 | Sechs Store-Screenshots in Submission 1 hochgeladen: Zertifizierung abgebrochen, die bisherigen sechs Bilder entfernt und `de-01` bis `de-06` in dieser Reihenfolge neu hochgeladen; gespeichert, nach dem Neuladen per SHA256 in Reihenfolge und Inhalt bestätigt. Anschließend erneut zur Zertifizierung übermittelt (`In certification`); Paket 1.3.1.0 und Listing-Texte unverändert. Beleg: [Upload](cleanvm/2026-12-06-upload.md). |
 
 ## Was ist neu
