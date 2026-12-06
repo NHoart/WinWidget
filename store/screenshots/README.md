@@ -156,8 +156,10 @@ Feed-Karten, wartet auf beide eigenen Karten und schreibt den 1366 × 768-
 Ausschnitt `de-01-board.png`. Danach verschiebt es das Board außerhalb des
 Bildschirms, stellt den Host auf 50 % Lautstärke, schreibt den 1366 × 768-
 Ausschnitt `de-06-lautstaerke.png` und stellt die vorherige Lautstärke,
-Fensterpositionen und Desktopsymbole wieder her. `de-03` und `de-05` bleiben
-die vorhandenen Vollbilder und werden vom Skript nicht angefasst.
+Fensterpositionen, Board-Sichtbarkeit und Desktopsymbole wieder her. Vor der
+Board-Aufnahme schließt es einen offenen Picker oder ein offenes Kontextmenü.
+`de-03` und `de-05` sind eingefrorene Vollbild-Referenzen: Das Skript prüft
+ihre Größe (1920 × 1032), überschreibt sie aber nie.
 
 Voraussetzungen: installierte Sideloading-Fassung 1.3.2.0, ein geöffnetes
 Board mit beiden eigenen Widgets in mittlerer Größe und ein laufender

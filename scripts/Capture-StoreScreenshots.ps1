@@ -15,8 +15,9 @@ for the host capture, set the host volume, capture and restore all state.
 Freebuff is moved off-screen instead of minimized, because minimizing changes
 focus and closes the board. Desktop icons are hidden and shown again.
 
-de-03 and de-05 remain the existing full-frame motifs; this script does not
-touch them. It does not run WACK, sign or upload anything.
+de-03 and de-05 are frozen full-frame references. The script validates their
+1920 x 1032 dimensions in All mode but never rewrites them. It does not run
+WACK, sign or upload anything.
 
 .PARAMETER Mode
 All (default), Board or Host. All captures de-01 first and de-06 afterwards.
@@ -57,9 +58,6 @@ public static class StoreCaptureNative
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int command);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
-    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
-    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, IntPtr processId);
-    [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint attach, uint attachTo, bool doAttach);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
@@ -73,6 +71,14 @@ if (-not (Test-Path $targetDirectory)) {
     throw "Screenshot directory not found: $targetDirectory"
 }
 
+# The Store set is captured on the documented 1920 x 1080 desktop. The two
+# full-frame references de-03 and de-05 are kept at 1920 x 1032.
+$screenWidth = 1920
+$screenHeight = 1080
+$boardCrop = [System.Drawing.Rectangle]::new(0, 0, 1366, 768)
+$hostCrop = [System.Drawing.Rectangle]::new(290, 0, 1366, 768)
+$frozenFullFrames = @('de-03-system.png', 'de-05-desktop-host.png')
+
 function Send-WinW {
     [StoreCaptureNative]::keybd_event(0x5B, 0, 0, [UIntPtr]::Zero)
     [StoreCaptureNative]::keybd_event(0x57, 0, 0, [UIntPtr]::Zero)
@@ -84,6 +90,51 @@ function Send-WinW {
 function Send-Escape {
     [StoreCaptureNative]::keybd_event(0x1B, 0, 0, [UIntPtr]::Zero)
     [StoreCaptureNative]::keybd_event(0x1B, 0, 2, [UIntPtr]::Zero)
+}
+
+function Assert-CaptureDesktop {
+    $bounds = [System.Windows.Forms.SystemInformation]::VirtualScreen
+    if ($bounds.Width -lt $screenWidth -or $bounds.Height -lt $screenHeight) {
+        throw ("The capture layout needs at least {0}x{1}; the virtual screen is {2}x{3}." -f $screenWidth, $screenHeight, $bounds.Width, $bounds.Height)
+    }
+}
+
+function Test-FrozenFullFrames {
+    foreach ($name in $frozenFullFrames) {
+        $path = Join-Path $targetDirectory $name
+        if (-not (Test-Path $path)) { throw ("Frozen full-frame motif is missing: {0}" -f $path) }
+        $image = [System.Drawing.Image]::FromFile($path)
+        try {
+            if ($image.Width -ne 1920 -or $image.Height -ne 1032) {
+                throw ("Frozen full-frame motif {0} is {1}x{2}, expected 1920x1032." -f $name, $image.Width, $image.Height)
+            }
+        }
+        finally {
+            $image.Dispose()
+        }
+    }
+    Write-Host 'Frozen full frames de-03 and de-05 are intact (1920x1032).'
+}
+
+function Close-OpenPickerOrMenu {
+    $picker = Find-WindowByTitlePrefix 'Widget hinzu'
+    if ($picker -ne [IntPtr]::Zero) {
+        Send-Escape
+        Start-Sleep -Seconds 1
+        $picker = Find-WindowByTitlePrefix 'Widget hinzu'
+        if ($picker -ne [IntPtr]::Zero) { throw 'The Widget picker is still open; close it and run the script again.' }
+        Write-Host 'Open Widget picker closed.'
+    }
+
+    foreach ($menuName in @('Widget ausblenden', 'Ausblenden', 'Widget entfernen', 'Entfernen')) {
+        $menu = Find-ElementByName ([System.Windows.Automation.AutomationElement]::RootElement) $menuName $null
+        if ($menu) {
+            Send-Escape
+            Start-Sleep -Milliseconds 700
+            Write-Host 'Open context menu closed.'
+            break
+        }
+    }
 }
 
 function Find-WindowByTitle([string]$title) {
@@ -100,6 +151,22 @@ function Find-WindowByTitle([string]$title) {
     }
     $null = [StoreCaptureNative]::EnumWindows($callback, [IntPtr]::Zero)
     return $script:titleResult
+}
+
+function Find-WindowByTitlePrefix([string]$prefix) {
+    $script:titlePrefixResult = [IntPtr]::Zero
+    $callback = [StoreCaptureNative+EnumProc]{
+        param($hWnd, $lParam)
+        $text = [System.Text.StringBuilder]::new(512)
+        $null = [StoreCaptureNative]::GetWindowText($hWnd, $text, $text.Capacity)
+        if ($text.ToString() -like ($prefix + '*') -and [StoreCaptureNative]::IsWindowVisible($hWnd)) {
+            $script:titlePrefixResult = $hWnd
+            return $false
+        }
+        return $true
+    }
+    $null = [StoreCaptureNative]::EnumWindows($callback, [IntPtr]::Zero)
+    return $script:titlePrefixResult
 }
 
 function Find-DesktopIconList {
@@ -308,14 +375,17 @@ function Save-Crop([System.Drawing.Bitmap]$source, [System.Drawing.Rectangle]$ar
 
 function Capture-Board {
     Write-Host 'Capturing de-01 (board with both own cards).'
+    Assert-CaptureDesktop
     $icons = Hide-DesktopIcons
     $freebuffState = Move-FreebuffOffScreen
     try {
         $handle = Show-BoardWindow
+        Close-OpenPickerOrMenu
         $board = [System.Windows.Automation.AutomationElement]::FromHandle($handle)
         if ($null -eq $board) { throw 'Could not attach UI Automation to the board.' }
 
         Hide-ForeignCards $board
+        Close-OpenPickerOrMenu
         Start-Sleep -Seconds 2
 
         $systemCard = $null
@@ -349,7 +419,7 @@ function Capture-Board {
             $graphics.CopyFromScreen($bounds.Left, $bounds.Top, 0, 0, $bitmap.Size)
             $graphics.Dispose()
             $path = Join-Path $targetDirectory 'de-01-board.png'
-            Save-Crop $bitmap ([System.Drawing.Rectangle]::new(0, 0, 1366, 768)) $path
+            Save-Crop $bitmap $boardCrop $path
         }
         finally {
             $bitmap.Dispose()
@@ -364,9 +434,12 @@ function Capture-Board {
 
 function Capture-Host {
     Write-Host 'Capturing de-06 (desktop host at a different volume).'
+    Assert-CaptureDesktop
     $boardState = $null
+    $boardWasVisible = $false
     $board = [StoreCaptureNative]::FindWindow('WindowsDashboard', [IntPtr]::Zero)
     if ($board -ne [IntPtr]::Zero -and [StoreCaptureNative]::IsWindowVisible($board)) {
+        $boardWasVisible = $true
         $boardState = Move-WindowOffScreen $board 'Widgets Board'
         Start-Sleep -Seconds 1
     }
@@ -417,7 +490,7 @@ function Capture-Host {
             $graphics.CopyFromScreen($bounds.Left, $bounds.Top, 0, 0, $bitmap.Size)
             $graphics.Dispose()
             $path = Join-Path $targetDirectory 'de-06-lautstaerke.png'
-            Save-Crop $bitmap ([System.Drawing.Rectangle]::new(290, 0, 1366, 768)) $path
+            Save-Crop $bitmap $hostCrop $path
         }
         finally {
             $bitmap.Dispose()
@@ -431,11 +504,20 @@ function Capture-Host {
             Write-Host ("Volume restored to {0}." -f $slider.Current.Value)
         }
         Restore-MovedWindow $boardState
+        if ($boardState -and $boardWasVisible) {
+            [StoreCaptureNative]::ShowWindow($boardState.Handle, 5) | Out-Null
+            Start-Sleep -Milliseconds 500
+            Write-Host 'Widgets Board visibility restored.'
+        }
         Restore-MovedWindow $freebuffState
         Show-DesktopIcons $icons
     }
 }
 
+if ($Mode -eq 'All') {
+    Assert-CaptureDesktop
+    Test-FrozenFullFrames
+}
 if ($Mode -eq 'All' -or $Mode -eq 'Board') { Capture-Board }
 if ($Mode -eq 'All' -or $Mode -eq 'Host') { Capture-Host }
 Write-Host 'Store capture complete.'
