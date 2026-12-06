@@ -388,7 +388,7 @@ Der COM-Prozess bleibt am Leben, solange Widgets angeheftet sind, und beendet si
 ### „Jetzt läuft“
 
 - Verwendet `GlobalSystemMediaTransportControlsSessionManager.RequestAsync()` und die aktuelle Sitzung.
-- Ein Klick auf Cover oder Titel holt die Quell-App der Sitzung in den Vordergrund. Der Provider liest die AppUserModelId aus der GSMTC-Sitzung, sucht das laufende Fenster über Fenster-AUMID, Prozess-AUMID oder Prozessname und aktiviert die App nur dann über `IApplicationActivationManager`, wenn kein Fenster läuft; scheitert beides, folgt der Shell-Aufruf. Im Windows-Board trägt die ganze Karte dafür `selectAction` mit dem Verb `openSourceApp`.
+- Ein Klick auf Cover oder Titel holt die Quell-App der Sitzung in den Vordergrund. Der Provider liest die AppUserModelId aus der GSMTC-Sitzung, sucht das laufende Fenster über Fenster-AUMID, Prozess-AUMID oder Prozessname und holt es in den Vordergrund. Gelingt das nicht, versucht er `IApplicationActivationManager`; lief gar kein Fenster und scheitert auch die Aktivierung, folgt der Shell-Aufruf. Im Windows-Board trägt die ganze Karte dafür `selectAction` mit dem Verb `openSourceApp`.
 - Reagiert auf `CurrentSessionChanged`, `MediaPropertiesChanged` und `PlaybackInfoChanged` – **ereignisgesteuert, kein Sekunden-Polling**.
 - Mehrfach ausgelöste Ereignisse beim Titelwechsel werden über eine kurze 250-ms-Entprellung zusammengefasst.
 - Das Cover wird auf maximal 144 px skaliert, als PNG kodiert und als Base64-Data-URI in die Adaptive Card eingebettet. Dadurch braucht das Widget keinen Webserver und keine externe Bild-URL.
