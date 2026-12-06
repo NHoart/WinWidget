@@ -101,8 +101,7 @@ Lautstärke
 > und Arbeitsspeicher ab drei sichtbaren Werten auf ihre kurze Form, die
 > GPU-Zeile lässt bei vier Werten „VRAM“ weg. Die Temperaturanzeige wurde
 > entfernt: Das System-Widget und der Desktop-Host zeigen keine Temperatur
-> mehr; die ACPI-Thermalzone war kein verlässlicher Messwert für die CPU. Für 1.3.2 wird der
-> Abschnitt `### Neu in 1.3.2` aus den Release Notes eingefügt.
+> mehr; die ACPI-Thermalzone war kein verlässlicher Messwert für die CPU.
 
 ## Zusätzliche Systemanforderungen
 
