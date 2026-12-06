@@ -189,8 +189,7 @@ und `de-05` sowie für manuelle Nachaufnahmen.
    Upload“. Ist eine ältere Version installiert, am schnellsten
    `CustomWidgets.msix` aus der
    [Release v1.3.2](https://github.com/NHoart/WinWidget/releases/tag/v1.3.2)
-   herunterladen und installieren (das Release entsteht erst mit dem Tag
-   `v1.3.2`; bis dahin das lokal gebaute `CustomWidgets.msix` verwenden):
+   herunterladen und installieren:
 
    ```powershell
    Add-AppxPackage -Path "$env:USERPROFILE\Downloads\CustomWidgets.msix" -ForceApplicationShutdown
