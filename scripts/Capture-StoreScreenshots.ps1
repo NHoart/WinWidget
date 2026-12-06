@@ -9,11 +9,12 @@ cards ("System" and "Jetzt laeuft"), no foreign feed cards and no open picker
 or context menu. de-06 is a 1366 x 768 crop of the desktop host at 50 % volume,
 clearly different from the 4 % full-frame host in de-05.
 
-Everything happens in one process: show the board if it is hidden, wait for
-both own cards, remove foreign cards, capture, then move the board off-screen
-for the host capture, set the host volume, capture and restore all state.
-Freebuff is moved off-screen instead of minimized, because minimizing changes
-focus and closes the board. Desktop icons are hidden and shown again.
+Everything happens in one process: hide Settings, move Chrome and Freebuff
+off-screen, show the board if it is hidden, wait for both own cards, remove
+foreign cards, capture, then move the board off-screen for the host capture,
+set the host volume, capture and restore all state. Freebuff is moved
+off-screen instead of minimized, because minimizing changes focus and closes
+the board. Desktop icons are hidden and shown again.
 
 de-03 and de-05 are frozen full-frame references. The script validates their
 1920 x 1032 dimensions in All mode but never rewrites them. It does not run
@@ -58,6 +59,7 @@ public static class StoreCaptureNative
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int command);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, uint message, IntPtr wParam, IntPtr lParam);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
@@ -117,11 +119,13 @@ function Test-FrozenFullFrames {
 }
 
 function Close-OpenPickerOrMenu {
-    $picker = Find-WindowByTitlePrefix 'Widget hinzu'
+    $picker = Find-PickerWindow
     if ($picker -ne [IntPtr]::Zero) {
-        Send-Escape
+        # Close the picker window directly. Escape can reach the board when
+        # the picker has already lost focus and would close the board too.
+        [StoreCaptureNative]::PostMessage($picker, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
         Start-Sleep -Seconds 1
-        $picker = Find-WindowByTitlePrefix 'Widget hinzu'
+        $picker = Find-PickerWindow
         if ($picker -ne [IntPtr]::Zero) { throw 'The Widget picker is still open; close it and run the script again.' }
         Write-Host 'Open Widget picker closed.'
     }
@@ -138,12 +142,17 @@ function Close-OpenPickerOrMenu {
 }
 
 function Find-WindowByTitle([string]$title) {
+    return Find-WindowByTitlePrefix $title -Exact
+}
+
+function Find-WindowByTitlePrefix([string]$prefix, [switch]$Exact) {
     $script:titleResult = [IntPtr]::Zero
     $callback = [StoreCaptureNative+EnumProc]{
         param($hWnd, $lParam)
         $text = [System.Text.StringBuilder]::new(512)
         $null = [StoreCaptureNative]::GetWindowText($hWnd, $text, $text.Capacity)
-        if ($text.ToString() -eq $title -and [StoreCaptureNative]::IsWindowVisible($hWnd)) {
+        $isMatch = if ($Exact) { $text.ToString() -eq $prefix } else { $text.ToString() -like ($prefix + '*') }
+        if ($isMatch -and [StoreCaptureNative]::IsWindowVisible($hWnd)) {
             $script:titleResult = $hWnd
             return $false
         }
@@ -153,20 +162,24 @@ function Find-WindowByTitle([string]$title) {
     return $script:titleResult
 }
 
-function Find-WindowByTitlePrefix([string]$prefix) {
-    $script:titlePrefixResult = [IntPtr]::Zero
+function Find-WindowByClass([string]$className) {
+    $script:classResult = [IntPtr]::Zero
     $callback = [StoreCaptureNative+EnumProc]{
         param($hWnd, $lParam)
-        $text = [System.Text.StringBuilder]::new(512)
-        $null = [StoreCaptureNative]::GetWindowText($hWnd, $text, $text.Capacity)
-        if ($text.ToString() -like ($prefix + '*') -and [StoreCaptureNative]::IsWindowVisible($hWnd)) {
-            $script:titlePrefixResult = $hWnd
+        $class = [System.Text.StringBuilder]::new(256)
+        $null = [StoreCaptureNative]::GetClassName($hWnd, $class, $class.Capacity)
+        if ($class.ToString() -eq $className -and [StoreCaptureNative]::IsWindowVisible($hWnd)) {
+            $script:classResult = $hWnd
             return $false
         }
         return $true
     }
     $null = [StoreCaptureNative]::EnumWindows($callback, [IntPtr]::Zero)
-    return $script:titlePrefixResult
+    return $script:classResult
+}
+
+function Find-PickerWindow {
+    return Find-WindowByClass 'ShellUXFrameWindowClass'
 }
 
 function Find-DesktopIconList {
@@ -224,6 +237,36 @@ function Restore-MovedWindow($state) {
         $state.Rect.Right - $state.Rect.Left,
         $state.Rect.Bottom - $state.Rect.Top,
         0x0004) | Out-Null
+}
+
+function Hide-SettingsWindow {
+    $settings = Find-WindowByTitle 'Einstellungen'
+    if ($settings -eq [IntPtr]::Zero) { return [IntPtr]::Zero }
+    [StoreCaptureNative]::ShowWindow($settings, 0) | Out-Null
+    Start-Sleep -Milliseconds 500
+    Write-Host 'Settings hidden.'
+    return $settings
+}
+
+function Restore-SettingsWindow([IntPtr]$settings) {
+    if ($settings -ne [IntPtr]::Zero) {
+        [StoreCaptureNative]::ShowWindow($settings, 5) | Out-Null
+        Write-Host 'Settings shown.'
+    }
+}
+
+function Move-ChromeWindowsOffScreen {
+    $states = @()
+    foreach ($chrome in (Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 })) {
+        $state = Move-WindowOffScreen ([IntPtr]$chrome.MainWindowHandle) ('Chrome (PID {0})' -f $chrome.Id)
+        if ($null -ne $state) { $states += $state }
+    }
+    if ($states.Count -gt 0) { Start-Sleep -Milliseconds 500 }
+    return $states
+}
+
+function Restore-MovedWindows($states) {
+    foreach ($state in @($states)) { Restore-MovedWindow $state }
 }
 
 function Move-FreebuffOffScreen {
@@ -376,6 +419,8 @@ function Save-Crop([System.Drawing.Bitmap]$source, [System.Drawing.Rectangle]$ar
 function Capture-Board {
     Write-Host 'Capturing de-01 (board with both own cards).'
     Assert-CaptureDesktop
+    $settingsState = Hide-SettingsWindow
+    $chromeStates = Move-ChromeWindowsOffScreen
     $icons = Hide-DesktopIcons
     $freebuffState = Move-FreebuffOffScreen
     try {
@@ -427,6 +472,8 @@ function Capture-Board {
         Write-Host ("Saved {0}" -f $path)
     }
     finally {
+        Restore-SettingsWindow $settingsState
+        Restore-MovedWindows $chromeStates
         Restore-MovedWindow $freebuffState
         Show-DesktopIcons $icons
     }
@@ -435,6 +482,8 @@ function Capture-Board {
 function Capture-Host {
     Write-Host 'Capturing de-06 (desktop host at a different volume).'
     Assert-CaptureDesktop
+    $settingsState = Hide-SettingsWindow
+    $chromeStates = Move-ChromeWindowsOffScreen
     $boardState = $null
     $boardWasVisible = $false
     $board = [StoreCaptureNative]::FindWindow('WindowsDashboard', [IntPtr]::Zero)
@@ -509,6 +558,8 @@ function Capture-Host {
             Start-Sleep -Milliseconds 500
             Write-Host 'Widgets Board visibility restored.'
         }
+        Restore-SettingsWindow $settingsState
+        Restore-MovedWindows $chromeStates
         Restore-MovedWindow $freebuffState
         Show-DesktopIcons $icons
     }

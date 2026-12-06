@@ -151,9 +151,10 @@ Die beiden geänderten Motive werden in **einem** PowerShell-Lauf erzeugt:
 powershell -ExecutionPolicy Bypass -File .\scripts\Capture-StoreScreenshots.ps1
 ```
 
-Das Skript öffnet ein vorhandenes, aber verstecktes Board, entfernt fremde
-Feed-Karten, wartet auf beide eigenen Karten und schreibt den 1366 × 768-
-Ausschnitt `de-01-board.png`. Danach verschiebt es das Board außerhalb des
+Das Skript blendet das Einstellungsfenster aus, verschiebt Chrome und Freebuff
+außerhalb des Bildschirms, öffnet ein vorhandenes, aber verstecktes Board,
+entfernt fremde Feed-Karten, wartet auf beide eigenen Karten und schreibt den
+1366 × 768-Ausschnitt `de-01-board.png`. Danach verschiebt es das Board außerhalb des
 Bildschirms, stellt den Host auf 50 % Lautstärke, schreibt den 1366 × 768-
 Ausschnitt `de-06-lautstaerke.png` und stellt die vorherige Lautstärke,
 Fensterpositionen, Board-Sichtbarkeit und Desktopsymbole wieder her. Vor der
@@ -170,6 +171,10 @@ Board mit beiden Karten geöffnet werden muss. Einzelne Motive lassen sich mit
 keinen WACK-Lauf aus und lädt nichts hoch.
 
 ## Aufnehmen
+
+Für die beiden geänderten Motive ist der Skript-Aufruf oben der kanonische
+Weg. Die folgenden Schritte gelten für die eingefrorenen Vollbilder `de-03`
+und `de-05` sowie für manuelle Nachaufnahmen.
 
 1. **Auf die Einreichungsversion aktualisieren.** Eingereicht wird 1.3.2.0;
    die installierte Version muss dazu passen. **Nicht 1.3.1.0 verwenden**:
