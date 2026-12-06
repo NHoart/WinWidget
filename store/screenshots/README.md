@@ -13,10 +13,11 @@ verlangt standardmäßig alle sechs Motive.
 Die vier Aufnahmen mit sichtbarer System-Karte (`de-01`, `de-03`, `de-05`,
 `de-06`) wurden am 6. Dezember 2026 mit der Sideloading-Fassung 1.3.2.0
 ersetzt und mit `CheckStoreScreenshots.ps1` geprüft. Sie enthalten keine
-Temperatur-Kachel mehr. `de-01` und `de-03` sind 1366 × 768-Ausschnitte aus
-dem maximierten Board auf dunklem Grund, `de-05` ist der vollständige
-Desktop-Host (1920 × 1032) und `de-06` ein 1366 × 768-Ausschnitt des Hosts mit
-der Lautstärkezeile. Die
+Temperatur-Kachel mehr. `de-01` ist ein 1366 × 768-Ausschnitt des geöffneten
+Boards mit beiden eigenen Karten (System und „Jetzt läuft“) und ohne
+Fremd-Feeds; `de-03` ist das vollständige Board (1920 × 1032) mit der
+System-Karte. `de-05` ist der vollständige Desktop-Host (1920 × 1032) bei
+4 %, `de-06` ein 1366 × 768-Ausschnitt desselben Hosts bei 50 %. Die
 bestehenden Aufnahmen `de-02` („Jetzt läuft“) und `de-04`
 (Sperrbildschirm-Einstellungen) zeigen die System-Karte nicht und blieben
 unverändert.
@@ -130,17 +131,41 @@ eingestellt sind; die Schritte gelten entsprechend.
 
 | Datei | Motiv | Bildbereich |
 | --- | --- | --- |
-| `de-01-board.png` | Widgets-Board mit der System-Karte | Ausschnitt 1366 × 768 |
+| `de-01-board.png` | Widgets-Board mit beiden eigenen Karten (System und „Jetzt läuft“), ohne Fremd-Feeds | Ausschnitt 1366 × 768 |
 | `de-02-jetzt-laeuft.png` | „Jetzt läuft“ mittel mit Titel, Interpret und Album | Board plus Desktop, ≥ 1366 × 768 |
-| `de-03-system.png` | „System“ mittel mit CPU, RAM und GPU (ohne Akku auf diesem Gerät) | Ausschnitt 1366 × 768 |
+| `de-03-system.png` | „System“ mittel mit CPU, RAM und GPU (ohne Akku auf diesem Gerät) | Vollbild 1920 × 1032 |
 | `de-04-sperrbildschirm.png` | Sperrbildschirm-Einstellungen mit hinzugefügtem Widget | Inhaltsbereich der Einstellungen, ≥ 1366 × 768 |
 | `de-05-desktop-host.png` | Desktop-Host mit Wiedergabe- und Systemkarte | Vollbild 1920 × 1032 |
-| `de-06-lautstaerke.png` | Lautstärkeregelung mit Prozentwert und Gerätenamen; Desktop-Host mit beiden Karten | Ausschnitt 1366 × 768 |
+| `de-06-lautstaerke.png` | Desktop-Host mit beiden Karten bei 50 % Lautstärke (de-05 zeigt 4 %); Prozentwert und Gerätename sichtbar | Ausschnitt 1366 × 768 |
 
 In der Reihenfolge `01` bis `06` hochladen, damit das Listing mit dem Board
 beginnt. Bietet der Windows-Build keine Sperrbildschirm-Widgets, Motiv 4
 weglassen; dann `CheckStoreScreenshots.ps1 -SkipLockScreen` verwenden und fünf
 Bilder hochladen. Der Store verlangt nur eines.
+
+## Reproduzierbare Aufnahme (de-01 und de-06)
+
+Die beiden geänderten Motive werden in **einem** PowerShell-Lauf erzeugt:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\Capture-StoreScreenshots.ps1
+```
+
+Das Skript öffnet ein vorhandenes, aber verstecktes Board, entfernt fremde
+Feed-Karten, wartet auf beide eigenen Karten und schreibt den 1366 × 768-
+Ausschnitt `de-01-board.png`. Danach verschiebt es das Board außerhalb des
+Bildschirms, stellt den Host auf 50 % Lautstärke, schreibt den 1366 × 768-
+Ausschnitt `de-06-lautstaerke.png` und stellt die vorherige Lautstärke,
+Fensterpositionen und Desktopsymbole wieder her. `de-03` und `de-05` bleiben
+die vorhandenen Vollbilder und werden vom Skript nicht angefasst.
+
+Voraussetzungen: installierte Sideloading-Fassung 1.3.2.0, ein geöffnetes
+Board mit beiden eigenen Widgets in mittlerer Größe und ein laufender
+Desktop-Host. Ist das Board nicht sichtbar, öffnet das Skript es einmal per
+`Win+W`; gelingt auch das nicht, bricht es mit der klaren Meldung ab, dass das
+Board mit beiden Karten geöffnet werden muss. Einzelne Motive lassen sich mit
+`-Mode Board` oder `-Mode Host` aufnehmen. Das Skript signiert nichts, führt
+keinen WACK-Lauf aus und lädt nichts hoch.
 
 ## Aufnehmen
 
@@ -187,8 +212,9 @@ Bilder hochladen. Der Store verlangt nur eines.
    Karten wie Wetter. Beide in mittlerer Größe („…“ → Größe → Mittel). Falls das
    Board Feeds zeigt, über das Zahnrad die Feed-Anzeige ausschalten, damit keine
    fremden Nachrichten im Bild stehen.
-   Motiv 1 als Vollbild mit beiden Karten. Für Motiv 2 die System-Karte lösen
-   und nur „Jetzt läuft“ stehen lassen, für Motiv 3 umgekehrt; so steht die
+   Motiv 1 als 1366 × 768-Ausschnitt mit beiden Karten. Für Motiv 2 die
+   System-Karte lösen und nur „Jetzt läuft“ stehen lassen, für Motiv 3
+   umgekehrt und das Board als Vollbild (1920 × 1032) aufnehmen; so steht die
    jeweilige Karte im Mittelpunkt. Der Bildbereich bleibt mindestens
    1366 × 768 groß.
 
@@ -199,10 +225,11 @@ Bilder hochladen. Der Store verlangt nur eines.
 
 6. **Motive 5–6.** Desktop anzeigen und den Host einblenden (Startmenü-Eintrag
    „Eigene Widgets“ zeigt ihn acht Sekunden, sonst Autostart abwarten). Host
-   dorthin ziehen, wo die Karten vollständig zu sehen sind. Für Motiv 6 die
-   Lautstärke über den Regler ändern; für „Stumm“ das Lautsprechersymbol
-   verwenden. Als Vollbild aufnehmen; die Taskleiste ist dann ausgeblendet oder
-   wird unten weggeschnitten.
+   dorthin ziehen, wo die Karten vollständig zu sehen sind. Motiv 5 als
+   Vollbild bei 4 % aufnehmen. Für Motiv 6 die Lautstärke auf 50 % stellen
+   (oder stumm schalten) und einen 1366 × 768-Ausschnitt mit der Lautstärkezeile
+   wählen; der Zustand muss sich klar von Motiv 5 unterscheiden. Die Taskleiste
+   ist im Bild nicht sichtbar oder wird unten weggeschnitten.
 
 7. **Zuschneiden.** In Paint oder im Snipping Tool nur **zuschneiden**, nicht
    „Größe ändern“. Als PNG speichern; ein umbenanntes JPEG erkennt der Checker
