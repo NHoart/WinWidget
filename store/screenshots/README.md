@@ -36,8 +36,8 @@ klein für das Store-Listing und zählen nicht.
 
 Submission 1 (`1152921505702597734`) trägt in `DesktopScreenshot1` bis
 `DesktopScreenshot6` seit dem 6. Dezember 2026 den lokalen Satz in der
-Reihenfolge `de-01` bis `de-06`. Die Listing-Seite wurde nach dem Speichern neu
-geladen; die sechs angezeigten PNGs wurden aus den Data-URLs dekodiert und
+Reihenfolge `de-01` bis `de-06`. Eingereicht wird 1.3.2.0; die Listing-Seite
+wurde nach dem Speichern neu geladen; die sechs angezeigten PNGs wurden aus den Data-URLs dekodiert und
 byteweise gegen die lokalen Dateien geprüft. Alle sechs SHA256-Werte stimmten
 überein.
 
@@ -50,15 +50,16 @@ byteweise gegen die lokalen Dateien geprüft. Alle sechs SHA256-Werte stimmten
 | 5 | `de-05-desktop-host.png` | 1.765.700 | `e92d8d636399eed3354ded3843d55ce54eee22c1ab586f5cd8252192064d9c37` |
 | 6 | `de-06-lautstaerke.png` | 873.068 | `ec0e48c126ddd9391fc1744fc6e26a05ed3227ed2982fc0f94cad65b5137c81b` |
 
-Beim Ersetzen blieben Paket, Listing-Texte und Submission-Optionen unverändert;
-danach wurde Submission 1 erneut übermittelt und steht wieder auf
-`In certification`. Ablauf und Prüfung stehen im
-[Upload-Beleg vom 6. Dezember 2026](../cleanvm/2026-12-06-upload.md).
+Beim ersten Tausch blieben Paket, Listing-Texte und Submission-Optionen
+unverändert. Am selben Tag folgte der vollständige
+[Paket-Tausch auf 1.3.2.0](../cleanvm/2026-12-06-1.3.2.0-upload.md): Das Paket
+wurde 1.3.2.0, Beschreibung und Features verloren die Temperatur, die sechs
+Bilder blieben unverändert. Submission 1 wurde erneut übermittelt und steht auf
+`In certification` (Last modified `12/06/2026`).
 
-Hinweis: Die Bilder zeigen die 1.3.2.0-Oberfläche ohne Temperatur-Kachel; das
-eingereichte Paket ist weiterhin 1.3.1.0 und die gespeicherte Beschreibung nennt
-die Temperatur noch. Das ist der bewusst gewählte Stand für den Screenshot-Tausch,
-kein vollständiger 1.3.2.0-Upload.
+Hinweis: Die Bilder zeigen die 1.3.2.0-Oberfläche ohne Temperatur-Kachel. Paket
+und Listing sind inzwischen ebenfalls auf 1.3.2.0 beziehungsweise ohne
+Temperatur; die sechs Screenshots sind unverändert der eingereichte Satz.
 
 ## Abgleich vor der Korrektur (5. Dezember 2026, historisch)
 
@@ -180,12 +181,12 @@ Für die beiden geänderten Motive ist der Skript-Aufruf oben der kanonische
 Weg. Die folgenden Schritte gelten für die eingefrorenen Vollbilder `de-03`
 und `de-05` sowie für manuelle Nachaufnahmen.
 
-1. **Auf die Zielversion aktualisieren.** Die Bilder sind für die künftige
-   1.3.2.0-Einreichung gedacht; dafür muss die installierte Version passen.
+1. **Auf die Zielversion aktualisieren.** Die Bilder gehören zur
+   1.3.2.0-Einreichung; dafür muss die installierte Version passen.
    **Nicht 1.3.1.0 für neue 1.3.2-Aufnahmen verwenden**: 1.3.1 zeigt noch die
-   entfernte Temperatur-Kachel. Der aktuelle Screenshot-Tausch in Submission 1
-   gehört dagegen noch zum Paket 1.3.1.0; siehe Hinweis im Abschnitt „Stand nach
-   dem Upload“. Ist eine ältere Version installiert, am schnellsten
+   entfernte Temperatur-Kachel. Submission 1 enthält seit dem 2026-12-06 das
+   Paket 1.3.2.0 und diesen Bildsatz; siehe Hinweis im Abschnitt „Stand nach dem
+   Upload“. Ist eine ältere Version installiert, am schnellsten
    `CustomWidgets.msix` aus der
    [Release v1.3.2](https://github.com/NHoart/WinWidget/releases/tag/v1.3.2)
    herunterladen und installieren (das Release entsteht erst mit dem Tag

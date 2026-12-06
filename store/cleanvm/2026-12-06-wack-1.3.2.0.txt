@@ -1,0 +1,96 @@
+# WACK 1.3.2.0 – Store-Paket (2026-12-06)
+
+Beleg für den Windows App Certification Kit-Lauf des eingereichten Store-Pakets.
+
+- Paket: `artifacts/store/CustomWidgets-1.3.2.0.appx`
+- Paketgröße: 120.546.636 Bytes (114,96 MiB)
+- Paket-SHA256: `7daf623767a2b8d21b630be6f3440fd38625a2c52684fc6735a0cbabdd41ddae`
+- App-Version: `1.3.2.0`, Identität `NhoartApps.EigeneWidgets`, x64, `de-DE`, unsigniert
+- WACK-Report: `artifacts/wack/WACK-1.3.2.0-store.xml` (nicht versioniert)
+- Report-ID: `54564812b19544e479be1123ad339d99`
+- Report erzeugt: `2026-12-06 18:45:40`
+- Report: `OVERALL_RESULT=PASS`, `PARTIAL_RUN=FALSE`, `VALIDATION_TYPE=CommandLine`, 24 Tests, 22 PASS, 2 optionale FAILs (#58 Richtigkeit allgemeiner Metadaten, #88 Blockierte ausführbare Dateien), DPI `PASS`
+- XML-SHA256: `703a6cf7f6a6e33685dd0ee91c2fbbbb24d676ba4e7715428135855958c1a86d`
+- Rohes WACK-Log (UTF-16LE): `artifacts/wack/WACK-1.3.2.0-store.log`, SHA256 `ead9f8beb0a41f0445ac1d0b32375be163d2778078d5611a6491f237a559dcc8`
+- Ausführung: `appcert.exe reset`, dann `appcert.exe test -appxpackagepath ... -reportoutputpath ...` in einer erhöhten PowerShell-Sitzung; Exit 0.
+
+Der folgende Text ist das WACK-Log, von UTF-16LE nach UTF-8 konvertiert und unverändert übernommen.
+
+```text
+﻿Die Testkonfiguration wurde erfolgreich zurückgesetzt.
+    Beginn der Ausführung von Task App-Typ aus Paket ermitteln.
+    Der App-Typ aus Paket ermitteln-Task wurde erfolgreich ausgeführt.
+    Hinweis: Testanwendungstyp - Centennial.
+    Hinweis: Tests werden ohne Anwendungsbereitstellung ausgeführt.
+    Beginn der Ausführung von Task Ausnahme für Netzwerkisolations-Loopback löschen.
+    Beginn der Ausführung von Task Dateien aus Paket extrahieren.
+    Der Ausnahme für Netzwerkisolations-Loopback löschen-Task wurde erfolgreich ausgeführt.
+    Der Dateien aus Paket extrahieren-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task Führt App-Paket-Bereitstellung/-Bereinigung im IDE-Szenario aus..
+    Beginn der Ausführung von Task Status des TAEF-Diensts ändern.
+    Der Status des TAEF-Diensts ändern-Task wurde erfolgreich ausgeführt.
+    Der Führt App-Paket-Bereitstellung/-Bereinigung im IDE-Szenario aus.-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task Programmbestand.
+    Der Programmbestand-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task App-Ressourcen.
+    Beginn der Ausführung von Task Dateizuordnungsverben.
+    Der App-Ressourcen-Task wurde erfolgreich ausgeführt.
+    Der Dateizuordnungsverben-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task Registrierungsüberprüfungen.
+    Beginn der Ausführung von Task App-Dateien dekomprimieren.
+    Der App-Dateien dekomprimieren-Task wurde erfolgreich ausgeführt.
+    Der Registrierungsüberprüfungen-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task ExclusiveTo-Attribut.
+    Beginn der Ausführung von Task Typspeicherort.
+    Der Typspeicherort-Task wurde erfolgreich ausgeführt.
+    Der ExclusiveTo-Attribut-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task Unterscheidung von Groß-/Kleinschreibung bei Typnamen.
+    Beginn der Ausführung von Task Richtigkeit des Typnamens.
+    Der Unterscheidung von Groß-/Kleinschreibung bei Typnamen-Task wurde erfolgreich ausgeführt.
+    Der Richtigkeit des Typnamens-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task Richtigkeit allgemeiner Metadaten.
+    Beginn der Ausführung von Task Eigenschaften.
+    Der Eigenschaften-Task wurde erfolgreich ausgeführt.
+    Der Richtigkeit allgemeiner Metadaten-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task Analyzer für gesperrte Dateien.
+    Beginn der Ausführung von Task Ressourcenpakete.
+    Der Ressourcenpakete-Task wurde erfolgreich ausgeführt.
+    Der Analyzer für gesperrte Dateien-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task Signierte Treiber- und ausführbare Dateien installieren.
+    Beginn der Ausführung von Task Sonderfunktionen.
+    Der Sonderfunktionen-Task wurde erfolgreich ausgeführt.
+    Der Signierte Treiber- und ausführbare Dateien installieren-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task Ausführungsebene der Benutzerkontensteuerung.
+    Der Ausführungsebene der Benutzerkontensteuerung-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task Nutzung von Archivdateien.
+    Beginn der Ausführung von Task Abhängigkeitsinformationen.
+    Der Nutzung von Archivdateien-Task wurde erfolgreich ausgeführt.
+    Der Abhängigkeitsinformationen-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task Der Plattform entsprechende Dateien.
+    Der Der Plattform entsprechende Dateien-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task Anzahl der Anwendungen.
+    Beginn der Ausführung von Task App-Manifest.
+    Der Anzahl der Anwendungen-Task wurde erfolgreich ausgeführt.
+    Der App-Manifest-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task Branding.
+    Beginn der Ausführung von Task Debugkonfiguration.
+    Der Branding-Task wurde erfolgreich ausgeführt.
+    Der Debugkonfiguration-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task Blockierte ausführbare Dateien.
+    Beginn der Ausführung von Task DPIAwarenessValidation.
+    Der DPIAwarenessValidation-Task wurde erfolgreich ausgeführt.
+    Der Blockierte ausführbare Dateien-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task Unternehmensfunktionen.
+    Beginn der Ausführung von Task Private Codesignatur.
+    Der Unternehmensfunktionen-Task wurde erfolgreich ausgeführt.
+    Der Private Codesignatur-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task App-Dateien dekomprimieren.
+    Beginn der Ausführung von Task Dateien aus Paket extrahieren.
+    Der App-Dateien dekomprimieren-Task wurde erfolgreich ausgeführt.
+    Der Dateien aus Paket extrahieren-Task wurde erfolgreich ausgeführt.
+    Beginn der Ausführung von Task Führt App-Paket-Bereitstellung/-Bereinigung im IDE-Szenario aus..
+    Beginn der Ausführung von Task Status des TAEF-Diensts ändern.
+    Der Status des TAEF-Diensts ändern-Task wurde erfolgreich ausgeführt.
+    Der Führt App-Paket-Bereitstellung/-Bereinigung im IDE-Szenario aus.-Task wurde erfolgreich ausgeführt.
+Windows App Certification Kit hat den Test Ihrer App abgeschlossen. Überprüfen Sie die unter C:\Users\noahh\customApps\customWidgetApp\artifacts\wack\WACK-1.3.2.0-store.xml generierten Ergebnisse, bevor Sie Ihre App an den Microsoft Store übermitteln.
+```

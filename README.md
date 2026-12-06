@@ -9,7 +9,7 @@ Eine paketierte C#/.NET-10-App (WPF, Windows App SDK 2.6.4), die zwei eigene Wid
 
 Beide Widgets deklarieren ausdrücklich die **kleine** Größe. Damit sind sie für den Sperrbildschirm geeignet, sofern die installierte Windows-11-Version Sperrbildschirm-Widgets anbietet.
 
-Der Desktop-Host ist ein randloses Tool-Fenster ohne Taskleisten- oder Alt-Tab-Eintrag. Er liegt auf der Desktop-Ebene: Bei sichtbarem Desktop wird er eingeblendet, sobald eine normale App den Vordergrund übernimmt, verschwindet er wieder. Es gibt weiterhin kein Live-Wallpaper, keinen Eingriff in die Wallpaper-Einstellungen und kein Reparenting in `Progman`/`WorkerW`.
+Der Desktop-Host ist ein randloses Tool-Fenster ohne Taskleisten- oder Alt-Tab-Eintrag. Er liegt auf der Desktop-Ebene: Bei sichtbarem Desktop ist er eingeblendet; sobald eine normale App den Vordergrund übernimmt, verschwindet er wieder. Es gibt weiterhin kein Live-Wallpaper, keinen Eingriff in die Wallpaper-Einstellungen und kein Reparenting in `Progman`/`WorkerW`.
 
 ---
 
@@ -567,7 +567,7 @@ Get-ChildItem Cert:\LocalMachine\TrustedPeople |
 
 ## Grenzen dieses Projekts
 
-- **Store-Fassung in Zertifizierung:** Das eingereichte Paket enthält die Sichtbarkeits-Korrektur nicht; weder das lokale 1.3.1.0-Artefakt noch der 1.3.2.0-Build ist eingereicht. Welches Paket wo liegt und was als Nächstes ansteht, steht im [Paketstand](store/README.md#paketstand); offene Screenshot-Aufgaben im [Screenshot-README](store/screenshots/README.md). Die Kachel-Vorschau der Listing-Seite wurde nach dem Screenshot-Upload nicht visuell geprüft.
+- **Store-Fassung 1.3.2.0 in Zertifizierung:** Submission 1 enthält seit dem 6. Dezember 2026 das Store-Paket 1.3.2.0 mit der Sichtbarkeits-Korrektur, die sechs Screenshots und die temperaturfreien Listing-Texte; Status `In certification`. Einzelheiten, Hashes und WACK stehen im [Paketstand](store/README.md#paketstand) und im [Upload-Beleg](store/cleanvm/2026-12-06-1.3.2.0-upload.md). Die Kachel-Vorschau der Listing-Seite wurde nicht visuell geprüft.
 - **Updates nur mit Release:** Der Selbstupdater der Sideloading-Fassung braucht ein veröffentlichtes GitHub-Release mit einem `.msix`-Asset und Internet. Ohne beides bleibt die installierte Version bestehen.
 - **Sperrbildschirm-Widgets sind OS-abhängig.** Die App liefert die technische Voraussetzung (kleine Größe), aber Windows entscheidet, ob und wo Sperrbildschirm-Widgets angeboten werden.
 - **Nur x64 (bewusst).** Für 1.3.x ist ausschließlich x64 gebaut; die Laufzeit von 1.3.1.0 ist am 5. Dezember 2026 in einer frischen Windows Sandbox geprüft (Prozess, Log, gerenderte Karten). Ein ARM64-Paket gibt es nicht. Eine ARM64-Store-Auslieferung ist **nicht zugesagt und nicht verifiziert**; damit wird bewusst in Kauf genommen, dass ARM64-Nutzer die Store-Fassung möglicherweise nicht erhalten. Für eine belastbare Zusage wäre ein ARM64-Paket oder Bundle nötig. Ein x64-Sideload kann auf Windows 11 ARM64 unter Emulation laufen, ist dort aber nicht verifiziert. Entscheidung und späterer ARM64-Pfad: [store/README.md](store/README.md#architektur-x64-only-in-13x).
