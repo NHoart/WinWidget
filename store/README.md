@@ -41,7 +41,7 @@ Paketstand fasst [Paketstand](#paketstand) zusammen.
 | Gebautes Paket | [eingereichtes und lokales Paket](#paketstand) |
 | Sauberes Gerät (historisch, 1.3.1.0) | Windows Sandbox (Build 26100), 2026-12-05: Laufzeit des Desktop-Hosts nachgewiesen – test-signiertes 1.3.1.0 installiert (Status `Ok`), Anbieter startet über den Startmenü-Eintrag als Prozess, schreibt `provider.log` und rendert beide Karten (Belege in `store\cleanvm\`); der frühere stille Nichtstart war Smart App Control (`0x800711C7`), nicht die App |
 | Einreichung | Submission 1 (`1152921505702597734`), am 2026-12-06 nach dem Paket-/Listing-Tausch erneut zur Zertifizierung übermittelt (`In certification`, Last modified `12/06/2026`); Paket 1.3.2.0; 1.3.1.0 wurde beim Speichern ersetzt |
-| WACK | `artifacts\wack\WACK-1.3.2.0-store.xml` (eingereichtes 1.3.2.0-Paket, `7daf6237…`, erzeugt 2026-12-06 18:45:40, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58/#88, XML-SHA256 `703a6cf7f6a6e33685dd0ee91c2fbbbb24d676ba4e7715428135855958c1a86d`, Report-ID `54564812b19544e479be1123ad339d99`; Log: [WACK-Beleg](cleanvm/2026-12-06-wack-1.3.2.0.txt) · historisch: `WACK-1.3.1.0-store.xml` (21:43-Build, `6848d9b5…`, erzeugt 2026-12-04 21:45:35): PASS, 24 Tests, 22 PASS, FAILs #58/#88, XML-SHA256 `110363021f29b7ba9ca3e4bff2aef788c265241bd9f1debb68cf5c9cc3007f53`, Report-ID `3a6f57f57c0e5326399346e72e19fee8` · `WACK-1.3.1.0-store-ca80fd83.xml` (erzeugt 2026-12-05 19:36:58): PASS, 24 Tests, 22 PASS, FAILs #58/#88, XML-SHA256 `6f802e2bb3c93f552288f77de828eb76fc444105eb6a374a17414671cf1e6768`, Report-ID `a3af84e81c20db3ec50e3821056e5300` · alle `VALIDATION_TYPE=CommandLine` |
+| WACK | `artifacts\wack\WACK-1.3.2.0-store.xml` (eingereichtes 1.3.2.0-Paket, `7daf6237…`, erzeugt 2026-12-06 18:45:40, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58/#88, XML-SHA256 `703a6cf7f6a6e33685dd0ee91c2fbbbb24d676ba4e7715428135855958c1a86d`, Report-ID `54564812b19544e479be1123ad339d99`; Log: [WACK-Beleg](cleanvm/2026-12-06-wack-1.3.2.0.txt) · historisch: `WACK-1.3.1.0-store.xml` (historischer Report, lokal nicht mehr vorhanden; 21:43-Build, `6848d9b5…`, erzeugt 2026-12-04 21:45:35): PASS, 24 Tests, 22 PASS, FAILs #58/#88, XML-SHA256 `110363021f29b7ba9ca3e4bff2aef788c265241bd9f1debb68cf5c9cc3007f53`, Report-ID `3a6f57f57c0e5326399346e72e19fee8` · `WACK-1.3.1.0-store-ca80fd83.xml` (historischer Report, lokal nicht mehr vorhanden; erzeugt 2026-12-05 19:36:58): PASS, 24 Tests, 22 PASS, FAILs #58/#88, XML-SHA256 `6f802e2bb3c93f552288f77de828eb76fc444105eb6a374a17414671cf1e6768`, Report-ID `a3af84e81c20db3ec50e3821056e5300` · alle `VALIDATION_TYPE=CommandLine` |
 | Store-Screenshots | `store\screenshots\de\de-01…de-06`, Checker grün (sechs Motive). Die vier System-Aufnahmen `de-01`, `de-03`, `de-05` und `de-06` wurden am 2026-12-06 mit der Sideloading-Fassung 1.3.2.0 ersetzt und enthalten keine Temperatur-Kachel mehr; `de-02` und `de-04` blieben unverändert. `de-01` zeigt das Board mit beiden eigenen Karten, `de-03` das Vollbild mit der System-Karte, `de-05` den Host bei 4 % und `de-06` einen Host-Ausschnitt bei 50 %. Die vier neuen Motive erzeugt `scripts\Capture-StoreScreenshots.ps1` in einem Lauf ([Screenshot-README](screenshots/README.md)). Submission 1 trägt seit 2026-12-06 diese sechs Bilder in der Reihenfolge `de-01` bis `de-06`; nach dem Paket-Tausch erneut per SHA256 bestätigt: [Paket-Tausch-Beleg](cleanvm/2026-12-06-1.3.2.0-upload.md) |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
@@ -54,15 +54,15 @@ Paketstand fasst [Paketstand](#paketstand) zusammen.
 
 ## Paketstand
 
-Diese Tabelle ist die einzige Stelle, die den Paketstand zusammenfasst: welches
-Paket in Submission 1 liegt und welches lokal vorhanden ist. Die übrigen
-Abschnitte verweisen hierher; Belege und Historieneinträge bleiben vollständig.
+Diese Tabelle fasst den Paketstand zusammen: welches Paket in Submission 1
+liegt und welches lokal vorhanden ist. Die übrigen Abschnitte verweisen für
+den aktuellen Stand hierher; Belege und Historieneinträge bleiben vollständig.
 
 | Feld | Stand |
 | --- | --- |
 | In Submission 1 (`1152921505702597734`) | 1.3.2.0, SHA256 `7daf623767a2b8d21b630be6f3440fd38625a2c52684fc6735a0cbabdd41ddae`, 114,96 MiB (120.546.636 Bytes), gebaut 2026-12-06 18:42:48 aus dem sauberen Arbeitsbaum von `33d4d41`, `Verify-Appx.ps1` grün, WACK Overall `PASS`; hochgeladen, `Validated` und gespeichert; Status `In certification` |
 | Lokal (1.3.2.0) | `artifacts\store\CustomWidgets-1.3.2.0.appx`: dieselbe Datei wie in Submission 1, SHA256 `7daf6237…`; Sideloading-Pendant: `artifacts\CustomWidgets.msix`, 1.3.2.0, SHA256 `1be4db82ca96ef8251ce2aaf2fbe5bebc0db4c53e1dc8f45d911a288aa739f67`, 115 MB (120.581.532 Bytes), Mtime 2026-12-06 17:06:10 |
-| Lokal (1.3.1.0, früherer Kandidat) | `artifacts\store\CustomWidgets-1.3.1.0.appx`: 1.3.1.0, SHA256 `ca80fd83…`, 115 MB (120.548.993 Bytes), Datei-Mtime 2026-12-05 19:23:08, mit der Sichtbarkeits-Korrektur (kein Einblenden mehr beim App-Wechsel über die Taskleiste), `Verify-Appx.ps1` grün, WACK Overall `PASS`; der Neubau hat die eingereichte Datei ersetzt (sie liegt lokal nicht mehr vor); **nicht** in Submission 1; aus keinem Commit reproduzierbar |
+| Lokal (1.3.1.0, historisch) | **Nicht mehr vorhanden:** `artifacts\store\CustomWidgets-1.3.1.0.appx` wurde durch den 1.3.2.0-Build ersetzt. Überliefert sind SHA256 `ca80fd83…`, 120.548.993 Bytes, Mtime 2026-12-05 19:23:08, die Sichtbarkeits-Korrektur, `Verify-Appx.ps1` grün und WACK Overall `PASS`; **nicht** in Submission 1; aus keinem Commit reproduzierbar |
 | Nächste Schritte | Das eingereichte 1.3.2.0-Paket ist `Validated`; die sechs Screenshots und die temperaturfreien Listing-Texte sind gespeichert; Submission 1 steht auf `In certification`. Lokal ist nichts mehr für diese Einreichung offen. Nach der Zertifizierung die Live-Version prüfen; bei Änderungen eine neue Submission anlegen. |
 | Belege | [Paket-Tausch-Beleg](cleanvm/2026-12-06-1.3.2.0-upload.md), [WACK-Beleg](cleanvm/2026-12-06-wack-1.3.2.0.txt); WACK-Befunde, Zeiten und Report-IDs: WACK-Zeile in der Tabelle oben; eingereichtes Paket: [Store-Einreichungen](#store-einreichungen); Reproduzierbarkeit/Commits: [Geprüfte Pakete](#geprüfte-pakete) |
 
@@ -387,7 +387,7 @@ optionale FAILs #58/#88, Report-ID `54564812b19544e479be1123ad339d99`; der
 Das Manifest und der Build tragen 1.3.2.0; die vierte Versionsstelle bleibt 0,
 weil der Store sie reserviert und `Bump-Version.ps1` das erzwingt.
 
-Historisch: Der frühere, am 2026-12-04 eingereichte Store-Build 1.3.1.0 (siehe
+Historisch: Der frühere, am 2026-12-04 hochgeladene Store-Build 1.3.1.0 (siehe
 [Paketstand](#paketstand)) wurde am 4. Dezember 2026 um 21:43 aus einem uncommitteten Arbeitsbaum und der
 Identität aus `6872d42` gebaut und mit `Verify-Appx.ps1` ohne `-TestIdentity`
 geprüft: 114,9 MB (120.532.931 Bytes),
@@ -396,11 +396,10 @@ Identität `NhoartApps.EigeneWidgets`, Signatur `NotSigned`. WACK lief für den
 21:43-Build und nach dem Neubau erneut für den lokalen Build
 (`ca80fd83…`); Werte, Belege, Zeiten und Report-IDs: WACK-Zeile in der
 Tabelle. Die WACK-Reports nennen die Paket-SHA nicht; die Zuordnung folgt über
-Version 1.3.1.0 und die Report-Zeit (21:45:35 bzw. 19:36:58). Die einzige noch
-vorhandene 1.3.1.0-Store-Paketdatei (siehe [Paketstand](#paketstand)) ist der
-`ca80fd83…`-Build: `artifacts\store\CustomWidgets-1.3.1.0.appx`, Mtime
-2026-12-05 19:23:08, SHA256 `ca80fd83…` laut
-[Status-Beleg](cleanvm/2026-12-05-status-check.txt); die Reports nennen die
+Version 1.3.1.0 und die Report-Zeit (21:45:35 bzw. 19:36:58). Die
+1.3.1.0-Paketdatei ist lokal nicht mehr vorhanden; der 1.3.2.0-Build hat sie
+ersetzt. Überliefert sind Mtime 2026-12-05 19:23:08 und SHA256 `ca80fd83…`
+laut [Status-Beleg](cleanvm/2026-12-05-status-check.txt); die Reports nennen die
 Paketidentität
 `NhoartApps.EigeneWidgets_1.3.1.0_x64__3k56c0689t70p`; `artifacts\` ist
 gitignoriert. Der Lauf ist mit `appcert.exe reset` und
@@ -468,7 +467,7 @@ Zertifizierung übermittelt** (`In certification`, Last modified `12/06/2026`).
 | Sprachtitel | bewusst leer; Xbox-/Kinect-spezifisch |
 | Zusätzliche Lizenzbedingungen | bewusst leer; Standardlizenz ohne Zusätze |
 | Entwickelt von | bewusst leer; kein Entwicklername belegt |
-| Was ist neu | bewusst leer; erste Einreichung |
+| Was ist neu | bewusst leer; erste und aktuelle Einreichung |
 | Support, Website, Datenschutz | auf der Eigenschaften-Seite gespeichert, nicht im Listing |
 
 Die vier gespeicherten Mindest-Systemanforderungen:
@@ -504,7 +503,7 @@ Die vier gespeicherten Mindest-Systemanforderungen:
 | 2026-12-05 | Release Notes: Board-Übertragung und einzeilige Beschriftungen aus `Neu in 1.3.1` nach `Neu in 1.3.2` verschoben (`c697e02`, `3f24122` sind auf `main`, aber nicht im Paket). |
 | 2026-12-05 | Sauberes Gerät: Laufzeit in Windows Sandbox nachgewiesen. Der frühere stille Nichtstart hatte eine Umgebungsursache: Smart App Control stand im sauberen Image auf `VerifiedAndReputablePolicyState=1` und blockierte das selbstsignierte Testpaket (AppModel-Runtime 207 `0x800711C7`, „Anwendungssteuerungsrichtlinie hat diese Datei blockiert“). Mit SAC aus startet der Anbieter: Prozess 7228, `provider.log` mit „Desktop host window loaded“ und „Widget provider initialized“, beide Karten im Screenshot. |
 | 2026-12-05 | Screenshot-Upload erneut versucht (historisch): Die Kachel-Vorschau war damals nicht beurteilbar, der Ordner-Import scheiterte; der spätere Upload über die Listing-Seite war erfolgreich. Der Abgleich vom 2026-12-05 zeigte Abweichungen; am selben Tag durch den korrigierten Upload behoben (Eintrag unten). Der Export von 15:13 ist überholt. |
-| 2026-12-05 | WACK für den neu gebauten Submission-Kandidaten `ca80fd83…` ausgeführt: Overall `PASS`, Report `artifacts\wack\WACK-1.3.1.0-store-ca80fd83.xml` (erzeugt 19:36:58); der Lauf braucht eine erhöhte Sitzung, nichts wurde hochgeladen. Details: WACK-Zeile in der Tabelle. |
+| 2026-12-05 | WACK für den neu gebauten Submission-Kandidaten `ca80fd83…` ausgeführt: Overall `PASS`, Report `artifacts\wack\WACK-1.3.1.0-store-ca80fd83.xml` (historischer Report, lokal nicht mehr vorhanden; erzeugt 19:36:58); der Lauf braucht eine erhöhte Sitzung, nichts wurde hochgeladen. Details: WACK-Zeile in der Tabelle. |
 | 2026-12-05 | Submission 1 zur Zertifizierung übermittelt: Status `In certification`, Pre-processing läuft; Zertifizierung einige Stunden bis drei Werktage, Veröffentlichung danach automatisch. |
 | 2026-12-05 | Screenshot-Abgleich read-only: Eingereichtes Feld 2 war eine Dublette von Feld 4, der eigene Jetzt-läuft-Screenshot fehlte; Ablauf und Zahlen im [Vergleich](cleanvm/2026-12-05-partner-center-vergleich.md). Nichts geändert, nichts hochgeladen, nichts eingereicht. |
 | 2026-12-05 | Screenshot-Korrektur umgesetzt: Zertifizierung abgebrochen, alle sechs Screenshot-Felder in Submission 1 durch `de-01` bis `de-06` ersetzt, Export und sechs SHA256-Abgleiche geprüft; Submission 1 erneut zur Zertifizierung übermittelt (`In certification`). Paket und Listing-Texte unverändert. Beleg: [Upload](cleanvm/2026-12-05-upload.md). |
@@ -810,7 +809,7 @@ die Tabellen hier und die Checkliste verweisen dorthin. Der Laufzeitnachweis ste
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | erledigt für 1.3.1.0 (2026-12-05): Laufzeit in Windows Sandbox nachgewiesen (Prozess, Log, gerenderte Karten, COM-Aktivierung, siehe „Sauberes Gerät: Laufzeitnachweis“); das Widget-Board selbst fehlt im Sandbox-Image, deshalb dort nicht prüfbar; für 1.3.2.0 noch nicht gelaufen |
 | Board-Übertragung im 1.3.2.0-Paket | nein | erledigt: Release Notes führen sie unter `Neu in 1.3.2`; das eingereichte 1.3.2.0-Paket und die Listing-Fassung sind gespeichert (siehe [Paketstand](#paketstand)) |
 | Einreichung zur Zertifizierung | nein | erledigt (2026-12-06): Submission 1 nach dem 1.3.2.0-Paket-/Listing-Tausch erneut übermittelt (`In certification`); Status im [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punkte) |
-| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | für Submission 1 (1.3.2.0) gespeichert: Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen; die gespeicherten Texte sind temperatur- und `1.3.1`-frei, „Was ist neu“ bleibt bei der ersten Einreichung leer; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
+| Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | für Submission 1 (1.3.2.0) gespeichert: Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen; die gespeicherten Texte sind temperatur- und `1.3.1`-frei, „Was ist neu“ bleibt bei der ersten und der aktuellen 1.3.2.0-Einreichung leer; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
 
 ## Checkliste
 
