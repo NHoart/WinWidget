@@ -24,38 +24,41 @@ unverändert.
 
 Die Tachoringe sind in allen vier System-Aufnahmen zu sehen: Jede Kennzahl
 steht in einem Ring mit dem Wert als Text darin; die Bogenlänge zeigt den Wert
-an (bei 0 % null). Submission 1 (1.3.1) trägt noch die früheren Bilder mit
-Temperatur-Kachel; der lokale Satz oben ist für die nächste Submission vorbereitet und
-noch nicht hochgeladen. Der historische Upload-Stand steht im
-[Upload-Beleg](../cleanvm/2026-12-05-upload.md).
+an (bei 0 % null). Submission 1 trägt seit dem 6. Dezember 2026 diesen Satz in
+der Reihenfolge `de-01` bis `de-06`; die sechs Bildinhalte wurden nach dem
+Neuladen per SHA256 bestätigt. Der aktuelle Stand steht unten, der ältere
+Upload im [Beleg vom 5. Dezember](../cleanvm/2026-12-05-upload.md).
 
 Die Bilder aus `Assets\*Screenshot*.png` (Widget-Picker, 300 × 304) sind zu
 klein für das Store-Listing und zählen nicht.
 
-## Stand nach der Korrektur (5. Dezember 2026)
+## Stand nach dem Upload (6. Dezember 2026)
 
 Submission 1 (`1152921505702597734`) trägt in `DesktopScreenshot1` bis
-`DesktopScreenshot6` die damaligen lokalen Dateien in der Reihenfolge `de-01`
-bis `de-06`; alle sechs Felder waren beim Upload byte- und hashgleich (SHA256)
-mit den damaligen lokalen Dateien. Die vier System-Aufnahmen wurden am
-6. Dezember 2026 lokal ersetzt; Submission 1 enthält weiterhin die Fassung
-vom 5. Dezember. Nach dem Upload wurden die sechs Assets erneut abgerufen
-(HTTP 200) und byteweise geprüft. Die neuen IDs der `listingassets`-URLs:
+`DesktopScreenshot6` seit dem 6. Dezember 2026 den lokalen Satz in der
+Reihenfolge `de-01` bis `de-06`. Die Listing-Seite wurde nach dem Speichern neu
+geladen; die sechs angezeigten PNGs wurden aus den Data-URLs dekodiert und
+byteweise gegen die lokalen Dateien geprüft. Alle sechs SHA256-Werte stimmten
+überein.
 
-| Slot | Lokale Datei | Asset-ID im Export |
-| --- | --- | --- |
-| 1 | `de-01-board.png` | `3014206702902661881` |
-| 2 | `de-02-jetzt-laeuft.png` | `3041854711610226281` |
-| 3 | `de-03-system.png` | `3047629204228515579` |
-| 4 | `de-04-sperrbildschirm.png` | `3010352445356449237` |
-| 5 | `de-05-desktop-host.png` | `3010216903243715090` |
-| 6 | `de-06-lautstaerke.png` | `3042793694233338925` |
+| Slot | Lokale Datei | Bytes | SHA256 |
+| --- | --- | ---: | --- |
+| 1 | `de-01-board.png` | 366.727 | `458fb1484223e5d3ef97f3190e1278f7441f2f6908d010a22356b67aaf9820cd` |
+| 2 | `de-02-jetzt-laeuft.png` | 1.198.332 | `960f32aa5a785a29c5b31aa92bf006122058e1d5b8104986d9bc4eb5572dddc6` |
+| 3 | `de-03-system.png` | 1.114.245 | `2c2756cad44ec6364e96b28ccd553e41e48c0aee2bf2caeecca311f1a9d23750` |
+| 4 | `de-04-sperrbildschirm.png` | 120.940 | `4f3dfeeb38d924b182399b675ea26c407efd6cedc63a34e8c3cf9e0e3c9c3666` |
+| 5 | `de-05-desktop-host.png` | 1.765.700 | `e92d8d636399eed3354ded3843d55ce54eee22c1ab586f5cd8252192064d9c37` |
+| 6 | `de-06-lautstaerke.png` | 873.068 | `ec0e48c126ddd9391fc1744fc6e26a05ed3227ed2982fc0f94cad65b5137c81b` |
 
-Die sechs früheren IDs sind nicht mehr im Export enthalten. Beim Ersetzen
-blieben Paket, Listing-Texte und Submission-Optionen unverändert; danach wurde
-Submission 1 erneut übermittelt und steht wieder auf `In certification`.
-Ablauf, Vollhashes und Export-Dateien stehen im
-[Upload-Beleg](../cleanvm/2026-12-05-upload.md).
+Beim Ersetzen blieben Paket, Listing-Texte und Submission-Optionen unverändert;
+danach wurde Submission 1 erneut übermittelt und steht wieder auf
+`In certification`. Ablauf und Prüfung stehen im
+[Upload-Beleg vom 6. Dezember 2026](../cleanvm/2026-12-06-upload.md).
+
+Hinweis: Die Bilder zeigen die 1.3.2.0-Oberfläche ohne Temperatur-Kachel; das
+eingereichte Paket ist weiterhin 1.3.1.0 und die gespeicherte Beschreibung nennt
+die Temperatur noch. Das ist der bewusst gewählte Stand für den Screenshot-Tausch,
+kein vollständiger 1.3.2.0-Upload.
 
 ## Abgleich vor der Korrektur (5. Dezember 2026, historisch)
 

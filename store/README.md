@@ -1,22 +1,21 @@
 # Microsoft Store
 
 Status: **Produkt reserviert; Submission 1 enthält das validierte Store-Paket
-1.3.1.0 und steht seit dem 5. Dezember 2026 in Zertifizierung
+1.3.1.0 und steht seit dem 6. Dezember 2026 in Zertifizierung
 (`In certification`); der lokale 1.3.2.0-Build ist gebaut, aber noch nicht
 eingereicht (siehe [Paketstand](#paketstand)).** Identität und Store-ID
 stehen in `store/store.config.json`, der Store-Build-Check ist grün.
 
 Submission 1 (`1152921505702597734`) enthält das validierte Store-Paket
 1.3.1.0 (siehe [Paketstand](#paketstand)); es hat beim Speichern 1.3.0.0 aus
-`40f4a51` (SHA256 `d5d585b1…`) ersetzt. Am 5. Dezember 2026 wurde die
-Zertifizierung abgebrochen, um die sechs Store-Screenshots zu ersetzen. Alle
-sechs Felder `DesktopScreenshot1`–`6` tragen seit dem Upload die damaligen
-lokalen Dateien `de-01`–`de-06`; Export und SHA256-Abgleich der sechs Assets
-sind im [Upload-Beleg](cleanvm/2026-12-05-upload.md) dokumentiert. Die vier
-System-Aufnahmen `de-01`, `de-03`, `de-05` und `de-06` wurden am
-6. Dezember 2026 lokal durch Fassungen ohne Temperatur-Kachel ersetzt;
-Submission 1 enthält weiterhin die Fassung vom 5. Dezember. Danach wurde
-Submission 1 erneut übermittelt und steht wieder auf `In certification`.
+`40f4a51` (SHA256 `d5d585b1…`) ersetzt. Am 6. Dezember 2026 wurde die
+Zertifizierung für den Screenshot-Tausch abgebrochen und danach erneut
+eingereicht. Alle sechs Felder `DesktopScreenshot1`–`6` tragen seit diesem
+Upload den lokalen Satz `de-01`–`de-06` ohne Temperatur-Kachel; nach dem
+Speichern und Neuladen wurden die sechs Bildinhalte über SHA256 in der
+Reihenfolge `de-01` bis `de-06` bestätigt. Ablauf und Vollhashes stehen im
+[Upload-Beleg vom 6. Dezember 2026](cleanvm/2026-12-06-upload.md); der ältere
+[Beleg vom 5. Dezember](cleanvm/2026-12-05-upload.md) bleibt historisch.
 Paket, Listing-Texte und Submission-Optionen blieben unverändert.
 
 Welches Paket eingereicht ist, welches lokal liegt und was eine spätere
@@ -43,9 +42,9 @@ Paketstand fasst [Paketstand](#paketstand) zusammen.
 | Store-Paket | `artifacts\store\CustomWidgets-<Version>.appx` (unsigniert) |
 | Gebautes Paket | [eingereichtes und lokales Paket](#paketstand) |
 | Sauberes Gerät (historisch, 1.3.1.0) | Windows Sandbox (Build 26100), 2026-12-05: Laufzeit des Desktop-Hosts nachgewiesen – test-signiertes 1.3.1.0 installiert (Status `Ok`), Anbieter startet über den Startmenü-Eintrag als Prozess, schreibt `provider.log` und rendert beide Karten (Belege in `store\cleanvm\`); der frühere stille Nichtstart war Smart App Control (`0x800711C7`), nicht die App |
-| Einreichung | Submission 1 (`1152921505702597734`), am 2026-12-05 nach der Screenshot-Korrektur erneut zur Zertifizierung übermittelt (`In certification`, Pre-processing); Paket: siehe [Paketstand](#paketstand); 1.3.0.0 wurde beim Speichern ersetzt |
+| Einreichung | Submission 1 (`1152921505702597734`), am 2026-12-06 nach dem Screenshot-Tausch erneut zur Zertifizierung übermittelt (`In certification`, Pre-processing); Paket: siehe [Paketstand](#paketstand); 1.3.0.0 wurde beim Speichern ersetzt |
 | WACK | `artifacts\wack\WACK-1.3.1.0-store.xml` (21:43-Build, `6848d9b5…`, erzeugt 2026-12-04 21:45:35, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58 (Richtigkeit allgemeiner Metadaten) / #88 (Blockierte ausführbare Dateien), XML-SHA256 `110363021f29b7ba9ca3e4bff2aef788c265241bd9f1debb68cf5c9cc3007f53`, Report-ID `3a6f57f57c0e5326399346e72e19fee8` · `artifacts\wack\WACK-1.3.1.0-store-ca80fd83.xml` (lokaler Build `ca80fd83…`, damals Submission-Kandidat, erzeugt 2026-12-05 19:36:58, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58/#88, XML-SHA256 `6f802e2bb3c93f552288f77de828eb76fc444105eb6a374a17414671cf1e6768`, Report-ID `a3af84e81c20db3ec50e3821056e5300` · beide `VALIDATION_TYPE=CommandLine` |
-| Store-Screenshots | `store\screenshots\de\de-01…de-06`, Checker grün (sechs Motive). Die vier System-Aufnahmen `de-01`, `de-03`, `de-05` und `de-06` wurden am 2026-12-06 mit der Sideloading-Fassung 1.3.2.0 ersetzt und enthalten keine Temperatur-Kachel mehr; `de-02` und `de-04` blieben unverändert. `de-01` zeigt das Board mit beiden eigenen Karten, `de-03` das Vollbild mit der System-Karte, `de-05` den Host bei 4 % und `de-06` einen Host-Ausschnitt bei 50 %. Die beiden neuen Motive erzeugt `scripts\Capture-StoreScreenshots.ps1` in einem Lauf ([Screenshot-README](screenshots/README.md)). Submission 1 (1.3.1) trägt noch die früheren Bilder; der neue lokale Satz ist für die nächste Submission vorbereitet, aber noch nicht hochgeladen: [Upload-Beleg](cleanvm/2026-12-05-upload.md) |
+| Store-Screenshots | `store\screenshots\de\de-01…de-06`, Checker grün (sechs Motive). Die vier System-Aufnahmen `de-01`, `de-03`, `de-05` und `de-06` wurden am 2026-12-06 mit der Sideloading-Fassung 1.3.2.0 ersetzt und enthalten keine Temperatur-Kachel mehr; `de-02` und `de-04` blieben unverändert. `de-01` zeigt das Board mit beiden eigenen Karten, `de-03` das Vollbild mit der System-Karte, `de-05` den Host bei 4 % und `de-06` einen Host-Ausschnitt bei 50 %. Die beiden neuen Motive erzeugt `scripts\Capture-StoreScreenshots.ps1` in einem Lauf ([Screenshot-README](screenshots/README.md)). Submission 1 trägt seit 2026-12-06 diese sechs Bilder in der Reihenfolge `de-01` bis `de-06`; nach dem Speichern und Neuladen per SHA256 bestätigt: [Upload-Beleg](cleanvm/2026-12-06-upload.md) |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
 | Sprachen | `de-DE` (Paket und Listing) |
@@ -66,7 +65,7 @@ Abschnitte verweisen hierher; Belege und Historieneinträge bleiben vollständig
 | In Submission 1 (`1152921505702597734`) | 1.3.1.0, SHA256 `6848d9b5…`, 114,9 MB (120.532.931 Bytes), gebaut 2026-12-04 21:43 aus uncommittetem Arbeitsbaum, ohne Sichtbarkeits-Korrektur; `Validated`; aus keinem Commit reproduzierbar |
 | Lokal (1.3.2.0) | `artifacts\store\CustomWidgets-1.3.2.0.appx`: 1.3.2.0, SHA256 `178fb052…`, 115 MB (120.546.632 Bytes), Datei-Mtime 2026-12-06 15:48:33, gebaut aus dem sauberen Arbeitsbaum von `278d473`, `Verify-Appx.ps1` grün, WACK noch nicht gelaufen; **nicht** in Submission 1. Sideloading-Pendant: `artifacts\CustomWidgets.msix`, 1.3.2.0, SHA256 `45617927…`, 115 MB (120.579.807 Bytes), Mtime 2026-12-06 14:51:13 |
 | Lokal (1.3.1.0, früherer Kandidat) | `artifacts\store\CustomWidgets-1.3.1.0.appx`: 1.3.1.0, SHA256 `ca80fd83…`, 115 MB (120.548.993 Bytes), Datei-Mtime 2026-12-05 19:23:08, mit der Sichtbarkeits-Korrektur (kein Einblenden mehr beim App-Wechsel über die Taskleiste), `Verify-Appx.ps1` grün, WACK Overall `PASS`; der Neubau hat die eingereichte Datei ersetzt (sie liegt lokal nicht mehr vor); **nicht** in Submission 1; aus keinem Commit reproduzierbar |
-| Nächste Einreichung | Das lokale Artefakt trägt 1.3.2.0; die vier System-Screenshots liegen ohne Temperaturanzeige vor, `CheckStoreScreenshots.ps1` ist grün, der Lauf von Desktop-Host und Board ist geprüft. Vor der Einreichung noch WACK laufen lassen und das Paket samt Bildern in Partner Center hochladen. Submission 1 enthält weiterhin 1.3.1.0 |
+| Nächste Einreichung | Das lokale Artefakt trägt 1.3.2.0; die sechs Screenshots liegen ohne Temperaturanzeige vor, `CheckStoreScreenshots.ps1` ist grün, der Lauf von Desktop-Host und Board ist geprüft. Die Bilder sind seit 2026-12-06 in Submission 1 gespeichert, die Submission steht wieder auf `In certification`; für die 1.3.2.0-Einreichung noch WACK laufen lassen und das Paket hochladen. Submission 1 enthält weiterhin 1.3.1.0 |
 | Belege | WACK-Befunde, Zeiten und Report-IDs: WACK-Zeile in der Tabelle oben; eingereichtes Paket: [Store-Einreichungen](#store-einreichungen); lokale 1.3.1.0-Datei: [Status-Beleg](cleanvm/2026-12-05-status-check.txt); 1.3.2.0: SHA256 und Größe in der Zeile „Lokal (1.3.2.0)“; Reproduzierbarkeit/Commits: [Geprüfte Pakete](#geprüfte-pakete) |
 
 ## Architektur: x64-only in 1.3.x
@@ -447,7 +446,7 @@ Zertifizierung übermittelt** (`In certification`).
 | --- | --- |
 | Beschreibung | in Submission 1 gespeichert (2.007 Zeichen, mit Temperatur-Kachel, Zahnrad-Menü und „Einstellungen“-Absatz); `store/listing.md` trägt seit dem 5. Dezember 2026 die Fassung für die nächste Submission ohne Temperatur – am 2026-12-05 abgeglichen |
 | Kurzbeschreibung | in Submission 1 gespeichert (256 Zeichen, mit Temperatur); `store/listing.md` trägt die kürzere Fassung ohne Temperatur für die nächste Submission – am 2026-12-05 abgeglichen |
-| Screenshots | sechs Felder in Submission 1 (`DesktopScreenshot1`–`6`) tragen noch die früheren Dateien mit Temperatur-Kachel; die vier System-Aufnahmen liegen seit dem 2026-12-06 ohne Temperaturanzeige vor und sind für die nächste Submission vorbereitet ([Screenshot-README](screenshots/README.md)); Export und sechs SHA256-Abgleiche des alten Uploads: [Upload-Beleg](cleanvm/2026-12-05-upload.md) |
+| Screenshots | sechs Felder in Submission 1 (`DesktopScreenshot1`–`6`) tragen seit dem 2026-12-06 den lokalen Satz `de-01` bis `de-06` ohne Temperatur-Kachel; nach dem Speichern und Neuladen wurden alle sechs Bildinhalte in der richtigen Reihenfolge per SHA256 bestätigt ([Screenshot-README](screenshots/README.md)); Vollhashes: [Upload-Beleg](cleanvm/2026-12-06-upload.md) |
 | Produktfeatures | alle 20 gespeichert |
 | Keywords | alle 7 gespeichert |
 | Copyright | gespeichert |
@@ -499,7 +498,8 @@ Die vier gespeicherten Mindest-Systemanforderungen:
 | 2026-12-05 | Screenshot-Abgleich read-only: Eingereichtes Feld 2 war eine Dublette von Feld 4, der eigene Jetzt-läuft-Screenshot fehlte; Ablauf und Zahlen im [Vergleich](cleanvm/2026-12-05-partner-center-vergleich.md). Nichts geändert, nichts hochgeladen, nichts eingereicht. |
 | 2026-12-05 | Screenshot-Korrektur umgesetzt: Zertifizierung abgebrochen, alle sechs Screenshot-Felder in Submission 1 durch `de-01` bis `de-06` ersetzt, Export und sechs SHA256-Abgleiche geprüft; Submission 1 erneut zur Zertifizierung übermittelt (`In certification`). Paket und Listing-Texte unverändert. Beleg: [Upload](cleanvm/2026-12-05-upload.md). |
 | 2026-12-05 | Temperaturanzeige vollständig entfernt: ACPI-Sampler, Snapshot-Feld, Karte, Desktop-Host, Einstellung, Tests und Doku; `store/listing.md` nennt keine Temperatur mehr, die vier System-Screenshots sind für die nächste Submission neu aufzunehmen. |
-| 2026-12-06 | Die vier System-Screenshots `de-01`, `de-03`, `de-05` und `de-06` mit der Sideloading-Fassung 1.3.2.0 ersetzt; keine Temperatur-Kachel mehr, `CheckStoreScreenshots.ps1` grün. `de-01` zeigt das Board mit beiden eigenen Karten als 1366 × 768-Ausschnitt, `de-03` das Vollbild (1920 × 1032) mit der System-Karte, `de-05` den Host bei 4 % und `de-06` einen 1366 × 768-Ausschnitt desselben Hosts bei 50 %. Aufnahme: `scripts\Capture-StoreScreenshots.ps1`; noch nicht hochgeladen. |
+| 2026-12-06 | Die vier System-Screenshots `de-01`, `de-03`, `de-05` und `de-06` mit der Sideloading-Fassung 1.3.2.0 ersetzt; keine Temperatur-Kachel mehr, `CheckStoreScreenshots.ps1` grün. `de-01` zeigt das Board mit beiden eigenen Karten als 1366 × 768-Ausschnitt, `de-03` das Vollbild (1920 × 1032) mit der System-Karte, `de-05` den Host bei 4 % und `de-06` einen 1366 × 768-Ausschnitt desselben Hosts bei 50 %. Aufnahme: `scripts\Capture-StoreScreenshots.ps1`; damals noch nicht hochgeladen. |
+| 2026-12-06 | Sechs Store-Screenshots in Submission 1 hochgeladen: Zertifizierung abgebrochen, die bisherigen sechs Bilder entfernt und `de-01` bis `de-06` in dieser Reihenfolge neu hochgeladen; gespeichert, nach dem Neuladen per SHA256 in Reihenfolge und Inhalt bestätigt. Anschließend erneut zur Zertifizierung übermittelt (`In certification`); Paket 1.3.1.0 und Listing-Texte unverändert. Beleg: [Upload](cleanvm/2026-12-06-upload.md). |
 
 ## Was ist neu
 
@@ -516,10 +516,10 @@ Anforderungen: mindestens ein Screenshot, höchstens zehn, PNG, 1366 × 768 bis
 3840 × 2160, maximal 50 MB, deutsche Oberfläche, keine Fensterrahmen anderer
 Apps oder Betriebssysteme und keine zusätzlichen Logos, Icons oder Werbetexte
 im Bild. Die Motiv- und Aufnahmehinweise stehen in
-[`screenshots/README.md`](screenshots/README.md); der Abschnitt „Stand nach der
-Korrektur“ nennt den aktuellen Upload-Stand mit den sechs Asset-IDs, der
-Abgleichsabschnitt beschreibt den Stand **vor** der Korrektur und ist durch den
-[Upload-Beleg](cleanvm/2026-12-05-upload.md) überholt.
+[`screenshots/README.md`](screenshots/README.md); der Abschnitt „Stand nach dem
+Upload“ nennt den aktuellen Upload-Stand, der Abgleichsabschnitt beschreibt den
+Stand **vor** der Korrektur und ist durch den [Upload-Beleg vom 6. Dezember
+2026](cleanvm/2026-12-06-upload.md) überholt.
 
 Ablage: `store\screenshots\<sprache>\<sprache>-<NN>-<motiv>.png`. Die
 Picker-Bilder aus `Assets\*Screenshot*.png` sind 300 × 304 groß und damit zu
@@ -758,8 +758,8 @@ Stand nicht.
 
 | Punkt | Status | Beleg | Fehlende Voraussetzung / nächster Schritt |
 | --- | --- | --- | --- |
-| Store-Screenshots | erledigt | Am 2026-12-05 alle sechs Felder in Submission 1 durch `de-01` bis `de-06` ersetzt; Export und sechs SHA256-Abgleiche grün: [`cleanvm/2026-12-05-upload.md`](cleanvm/2026-12-05-upload.md) | — |
-| Screenshot-Vollständigkeit | erledigt | Negativ belegt für den Stand vor der Korrektur: Read-only-Abruf und byte-/Pixelvergleich abgeschlossen; der damals eingereichte Satz enthielt nicht den vollständigen lokalen Satz. Beleg: [Vergleich](cleanvm/2026-12-05-partner-center-vergleich.md) mit Originalen in `cleanvm/partner-center-2026-12-05/`. Seit dem Upload vom 2026-12-05 enthält Submission 1 den vollständigen Satz ([Upload-Beleg](cleanvm/2026-12-05-upload.md)) | — |
+| Store-Screenshots | erledigt | Am 2026-12-06 alle sechs Felder in Submission 1 durch `de-01` bis `de-06` ersetzt; nach dem Neuladen sechs SHA256-Abgleiche grün: [`cleanvm/2026-12-06-upload.md`](cleanvm/2026-12-06-upload.md) | — |
+| Screenshot-Vollständigkeit | erledigt | Negativ belegt für den Stand vor der Korrektur: Read-only-Abruf und byte-/Pixelvergleich abgeschlossen; der damals eingereichte Satz enthielt nicht den vollständigen lokalen Satz. Beleg: [Vergleich](cleanvm/2026-12-05-partner-center-vergleich.md) mit Originalen in `cleanvm/partner-center-2026-12-05/`. Seit dem Upload vom 2026-12-06 enthält Submission 1 den vollständigen Satz in der Reihenfolge `de-01` bis `de-06` ([Upload-Beleg](cleanvm/2026-12-06-upload.md)) | — |
 | `runFullTrust` | offen (extern: Microsoft-Freigabe) | `src/WidgetProvider/Package.appxmanifest:175` (im [Status-Beleg](cleanvm/2026-12-05-status-check.txt)); Begründung in den Zertifizierungsnotizen; Submission 1 ist zur Zertifizierung übermittelt | **Microsoft:** die Capability im laufenden Zertifizierungsverfahren prüfen und freigeben. **Eigentümer:** keine lokale Aktion, Zertifizierung abwarten; nur bei Ablehnung die Begründung nachschärfen oder die Capability entfernen und neu einreichen |
 | Live-Version | offen (extern: Veröffentlichung) | `Get-StoreVersion.ps1 -StoreId 9MXZ7T3CXJ60` meldet read-only „no product“ (Ausgabe im [Status-Beleg](cleanvm/2026-12-05-status-check.txt)) | **Microsoft:** Zertifizierung abschließen und Submission 1 veröffentlichen. **Eigentümer:** nach der Veröffentlichung `powershell -ExecutionPolicy Bypass -File scripts/Get-StoreVersion.ps1 -StoreId 9MXZ7T3CXJ60` ausführen und die Ausgabe im [Status-Beleg](cleanvm/2026-12-05-status-check.txt) ergänzen |
 | Alte Prüfkopien | erledigt | Beide Pfade sind entfernt (Nachweis im [Status-Beleg](cleanvm/2026-12-05-status-check.txt)); Löschbeleg: [`cleanvm/2026-12-05-deleted-copies.txt`](cleanvm/2026-12-05-deleted-copies.txt) | — |
