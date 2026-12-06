@@ -256,16 +256,16 @@ public partial class DesktopHostWindow
                 return;
             }
 
-            _updateSettingsStatus = UpdateStatusFailed;
-            _updateSettingsHint = result.Error;
             Log.Warn($"Update check failed: {result.Error}");
 
-            if (!fromSettings)
-            {
-                ShowUpdateFailure(
-                    "Die Update-Prüfung ist fehlgeschlagen.",
-                    "Update-Prüfung fehlgeschlagen");
-            }
+            // ShowUpdateFailure defers while the settings are open and reuses a
+            // banner that is already visible, so a check that finishes after
+            // "Fertig" cannot leave stale text behind.
+            ShowUpdateFailure(
+                "Die Update-Prüfung ist fehlgeschlagen.",
+                "Update-Prüfung fehlgeschlagen",
+                result.Error,
+                UpdateStatusFailed);
         }
         catch (OperationCanceledException)
         {
@@ -274,14 +274,10 @@ public partial class DesktopHostWindow
         catch (Exception ex)
         {
             Log.Error("Update check failed unexpectedly.", ex);
-            _updateSettingsStatus = UpdateStatusFailed;
-            _updateSettingsHint = null;
-            if (!fromSettings)
-            {
-                ShowUpdateFailure(
-                    "Die Update-Prüfung ist fehlgeschlagen.",
-                    "Update-Prüfung fehlgeschlagen");
-            }
+            ShowUpdateFailure(
+                "Die Update-Prüfung ist fehlgeschlagen.",
+                "Update-Prüfung fehlgeschlagen",
+                status: UpdateStatusFailed);
         }
         finally
         {
@@ -456,7 +452,11 @@ public partial class DesktopHostWindow
         }
     }
 
-    private void ShowUpdateFailure(string message, string title = "Update nicht installiert")
+    private void ShowUpdateFailure(
+        string message,
+        string title = "Update nicht installiert",
+        string? hint = null,
+        string? status = null)
     {
         UpdateTitleText.Text = title;
         UpdateDetailText.Text = message;
@@ -471,8 +471,8 @@ public partial class DesktopHostWindow
 
         // The settings column is narrow; it names the state and keeps the full
         // message in the tooltip. The banner (after "Fertig") shows the text.
-        _updateSettingsStatus = title;
-        _updateSettingsHint = message;
+        _updateSettingsStatus = status ?? title;
+        _updateSettingsHint = hint ?? message;
         SyncUpdateSettingsSection();
 
         if (_settingsOpen)
@@ -537,21 +537,47 @@ public partial class DesktopHostWindow
     }
 
     /// <summary>
+    /// Writes the settings status and sets up its live region. Phase changes
+    /// are announced once; the per-percent download ticks stay silent. The
+    /// live setting is applied around the text so a failure that follows the
+    /// silenced install phase is announced again.
+    /// </summary>
+    private void SetUpdateStatusText(string text)
+    {
+        bool changed = !string.Equals(
+            SettingsUpdateStatusText.Text,
+            text,
+            StringComparison.Ordinal);
+
+        if (!_updateInstallInProgress)
+        {
+            AutomationProperties.SetLiveSetting(
+                SettingsUpdateStatusText,
+                AutomationLiveSetting.Polite);
+            SettingsUpdateStatusText.Text = text;
+            return;
+        }
+
+        bool announcePhase = changed && !text.Contains('%');
+        AutomationProperties.SetLiveSetting(
+            SettingsUpdateStatusText,
+            announcePhase ? AutomationLiveSetting.Polite : AutomationLiveSetting.Off);
+        SettingsUpdateStatusText.Text = text;
+        AutomationProperties.SetLiveSetting(
+            SettingsUpdateStatusText,
+            AutomationLiveSetting.Off);
+    }
+
+    /// <summary>
     /// Mirrors the update state into the settings section. The Store window
     /// XAML has no such section, so only the sideloaded build sees this code.
     /// </summary>
     private void SyncUpdateSettingsSection()
     {
-        // Download progress changes the text on every tick; that must not
-        // flood a screen reader. Phase changes are still announced politely.
-        AutomationProperties.SetLiveSetting(
-            SettingsUpdateStatusText,
-            _updateInstallInProgress ? AutomationLiveSetting.Off : AutomationLiveSetting.Polite);
-
         if (_updates is null)
         {
+            SetUpdateStatusText(UpdateStatusUnavailable);
             SettingsUpdateVersionText.Text = string.Empty;
-            SettingsUpdateStatusText.Text = UpdateStatusUnavailable;
             SettingsUpdateStatusText.ToolTip = null;
             SettingsUpdateCheckButton.Content = "Nach Updates suchen";
             SettingsUpdateCheckButton.Style = (Style)FindResource("BannerButton");
@@ -561,8 +587,8 @@ public partial class DesktopHostWindow
             return;
         }
 
+        SetUpdateStatusText(_updateSettingsStatus);
         SettingsUpdateVersionText.Text = $"Installiert: {_updates.Context.DisplayVersion}";
-        SettingsUpdateStatusText.Text = _updateSettingsStatus;
         SettingsUpdateStatusText.ToolTip = _updateSettingsHint;
         SettingsUpdateCheckButton.ToolTip = null;
 
