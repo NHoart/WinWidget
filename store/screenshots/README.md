@@ -32,7 +32,7 @@ Upload im [Beleg vom 5. Dezember](../cleanvm/2026-12-05-upload.md).
 Die Bilder aus `Assets\*Screenshot*.png` (Widget-Picker, 300 × 304) sind zu
 klein für das Store-Listing und zählen nicht.
 
-## Stand nach dem Upload (6. Dezember 2026)
+## Stand nach dem Upload (6. Dezember 2026) und Veröffentlichung (7. Dezember 2026)
 
 Submission 1 (`1152921505702597734`) trägt in `DesktopScreenshot1` bis
 `DesktopScreenshot6` seit dem 6. Dezember 2026 den lokalen Satz in der
@@ -54,8 +54,10 @@ Beim ersten Tausch blieben Paket, Listing-Texte und Submission-Optionen
 unverändert. Am selben Tag folgte der vollständige
 [Paket-Tausch auf 1.3.2.0](../cleanvm/2026-12-06-1.3.2.0-upload.md): Das Paket
 wurde 1.3.2.0, Beschreibung und Features verloren die Temperatur, die sechs
-Bilder blieben unverändert. Submission 1 wurde erneut übermittelt und steht auf
-`In certification` (Last modified `12/06/2026`).
+Bilder blieben unverändert. Submission 1 wurde erneut übermittelt; die
+Zertifizierung ist bestanden, und 1.3.2.0 ist seit dem 7. Dezember 2026
+ca. 19:02 im Microsoft Store live (Last modified `12/07/2026`;
+[Veröffentlichung](../README.md#veröffentlichung)).
 
 Hinweis: Die Bilder zeigen die 1.3.2.0-Oberfläche ohne Temperatur-Kachel. Paket
 und Listing sind inzwischen ebenfalls auf 1.3.2.0 beziehungsweise ohne

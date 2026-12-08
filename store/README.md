@@ -1,9 +1,12 @@
 # Microsoft Store
 
-Status: **Submission 1 (`1152921505702597734`) enthält seit dem 6. Dezember
-2026 das validierte Store-Paket 1.3.2.0 und steht in Zertifizierung
-(`In certification`, Last modified `12/06/2026`).** Identität und Store-ID
-stehen in `store/store.config.json`, der Store-Build-Check ist grün.
+Status: **Submission 1 (`1152921505702597734`) hat die Zertifizierung bestanden;
+das Store-Paket 1.3.2.0 ist seit dem 7. Dezember 2026, ca. 19:02 Uhr, im
+Microsoft Store live (`In Microsoft Store`, Last modified `12/07/2026`).**
+Identität und Store-ID stehen in `store/store.config.json`, der Store-Build-Check
+ist grün. Die Live-Version wurde am 8. Dezember 2026 mit
+`Get-StoreVersion.ps1` bestätigt (1.3.2.0); Belege:
+[Veröffentlichung](#veröffentlichung).
 
 Die Zertifizierung wurde am 6. Dezember 2026 für den Paket- und
 Listing-Abgleich abgebrochen. Danach wurde `CustomWidgets-1.3.2.0.appx`
@@ -11,8 +14,10 @@ Listing-Abgleich abgebrochen. Danach wurde `CustomWidgets-1.3.2.0.appx`
 Center entfernte das lower-versioned 1.3.1.0-Paket. Beschreibung,
 Kurzbeschreibung und Features wurden aus `store/listing.md` gespeichert und
 enthalten weder Temperatur noch `1.3.1`. Die sechs Screenshots `de-01`–`de-06`
-blieben unverändert. Anschließend wurde Submission 1 erneut übermittelt
-(`In certification`). Ablauf und Prüfungen:
+blieben unverändert. Anschließend wurde Submission 1 erneut übermittelt; die
+Zertifizierung ist inzwischen bestanden, und 1.3.2.0 ist seit dem 7. Dezember
+2026 ca. 19:02 im Microsoft Store live ([Veröffentlichung](#veröffentlichung)).
+Ablauf und Prüfungen:
 [Paket-Tausch-Beleg vom 6. Dezember 2026](cleanvm/2026-12-06-1.3.2.0-upload.md);
 der frühere [Screenshot-Beleg](cleanvm/2026-12-06-upload.md) bleibt historisch.
 
@@ -34,13 +39,13 @@ Paketstand fasst [Paketstand](#paketstand) zusammen.
 | | |
 | --- | --- |
 | Paketversion | 1.3.2.0 |
-| Paketstand | eingereicht und lokal dieselbe Datei |
+| Paketstand | veröffentlicht (2026-12-07) und lokal dieselbe Datei |
 | Paket-SHA256 | `7daf623767a2b8d21b630be6f3440fd38625a2c52684fc6735a0cbabdd41ddae` |
 | Store-ID | `9MXZ7T3CXJ60` |
 | Store-Paket | `artifacts\store\CustomWidgets-<Version>.appx` (unsigniert) |
 | Gebautes Paket | [eingereichtes und lokales Paket](#paketstand) |
 | Sauberes Gerät (historisch, 1.3.1.0) | Windows Sandbox (Build 26100), 2026-12-05: Laufzeit des Desktop-Hosts nachgewiesen – test-signiertes 1.3.1.0 installiert (Status `Ok`), Anbieter startet über den Startmenü-Eintrag als Prozess, schreibt `provider.log` und rendert beide Karten (Belege in `store\cleanvm\`); der frühere stille Nichtstart war Smart App Control (`0x800711C7`), nicht die App |
-| Einreichung | Submission 1 (`1152921505702597734`), am 2026-12-06 nach dem Paket-/Listing-Tausch erneut zur Zertifizierung übermittelt (`In certification`, Last modified `12/06/2026`); Paket 1.3.2.0; 1.3.1.0 wurde beim Speichern ersetzt |
+| Einreichung | Submission 1 (`1152921505702597734`), am 2026-12-06 nach dem Paket-/Listing-Tausch erneut zur Zertifizierung übermittelt; **Zertifizierung bestanden**, seit 2026-12-07 ca. 19:02 im Microsoft Store live (`In Microsoft Store`, Last modified `12/07/2026`); Paket 1.3.2.0; 1.3.1.0 wurde beim Speichern ersetzt; Belege: [Veröffentlichung](#veröffentlichung) |
 | WACK | `artifacts\wack\WACK-1.3.2.0-store.xml` (eingereichtes 1.3.2.0-Paket, `7daf6237…`, erzeugt 2026-12-06 18:45:40, `PARTIAL_RUN=FALSE`): Overall `PASS`, 24 Tests, 22 PASS, DPI `PASS`, optionale FAILs #58/#88, XML-SHA256 `703a6cf7f6a6e33685dd0ee91c2fbbbb24d676ba4e7715428135855958c1a86d`, Report-ID `54564812b19544e479be1123ad339d99`; Log: [WACK-Beleg](cleanvm/2026-12-06-wack-1.3.2.0.txt) · historisch: `WACK-1.3.1.0-store.xml` (historischer Report, lokal nicht mehr vorhanden; 21:43-Build, `6848d9b5…`, erzeugt 2026-12-04 21:45:35): PASS, 24 Tests, 22 PASS, FAILs #58/#88, XML-SHA256 `110363021f29b7ba9ca3e4bff2aef788c265241bd9f1debb68cf5c9cc3007f53`, Report-ID `3a6f57f57c0e5326399346e72e19fee8` · `WACK-1.3.1.0-store-ca80fd83.xml` (historischer Report, lokal nicht mehr vorhanden; erzeugt 2026-12-05 19:36:58): PASS, 24 Tests, 22 PASS, FAILs #58/#88, XML-SHA256 `6f802e2bb3c93f552288f77de828eb76fc444105eb6a374a17414671cf1e6768`, Report-ID `a3af84e81c20db3ec50e3821056e5300` · alle `VALIDATION_TYPE=CommandLine` |
 | Store-Screenshots | `store\screenshots\de\de-01…de-06`, Checker grün (sechs Motive). Die vier System-Aufnahmen `de-01`, `de-03`, `de-05` und `de-06` wurden am 2026-12-06 mit der Sideloading-Fassung 1.3.2.0 ersetzt und enthalten keine Temperatur-Kachel mehr; `de-02` und `de-04` blieben unverändert. `de-01` zeigt das Board mit beiden eigenen Karten, `de-03` das Vollbild mit der System-Karte, `de-05` den Host bei 4 % und `de-06` einen Host-Ausschnitt bei 50 %. Die vier neuen Motive erzeugt `scripts\Capture-StoreScreenshots.ps1` in einem Lauf ([Screenshot-README](screenshots/README.md)). Submission 1 trägt seit 2026-12-06 diese sechs Bilder in der Reihenfolge `de-01` bis `de-06`; nach dem Paket-Tausch erneut per SHA256 bestätigt: [Paket-Tausch-Beleg](cleanvm/2026-12-06-1.3.2.0-upload.md) |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
@@ -60,11 +65,28 @@ den aktuellen Stand hierher; Belege und Historieneinträge bleiben vollständig.
 
 | Feld | Stand |
 | --- | --- |
-| In Submission 1 (`1152921505702597734`) | 1.3.2.0, SHA256 `7daf623767a2b8d21b630be6f3440fd38625a2c52684fc6735a0cbabdd41ddae`, 114,96 MiB (120.546.636 Bytes), gebaut 2026-12-06 18:42:48 aus dem sauberen Arbeitsbaum von `33d4d41`, `Verify-Appx.ps1` grün, WACK Overall `PASS`; hochgeladen, `Validated` und gespeichert; Status `In certification` |
+| In Submission 1 (`1152921505702597734`) | 1.3.2.0, SHA256 `7daf623767a2b8d21b630be6f3440fd38625a2c52684fc6735a0cbabdd41ddae`, 114,96 MiB (120.546.636 Bytes), gebaut 2026-12-06 18:42:48 aus dem sauberen Arbeitsbaum von `33d4d41`, `Verify-Appx.ps1` grün, WACK Overall `PASS`; hochgeladen, `Validated` und gespeichert; Zertifizierung bestanden, seit 2026-12-07 ca. 19:02 im Microsoft Store live |
 | Lokal (1.3.2.0) | `artifacts\store\CustomWidgets-1.3.2.0.appx`: dieselbe Datei wie in Submission 1, SHA256 `7daf6237…`; Sideloading-Pendant: `artifacts\CustomWidgets.msix`, 1.3.2.0, SHA256 `1be4db82ca96ef8251ce2aaf2fbe5bebc0db4c53e1dc8f45d911a288aa739f67`, 115 MB (120.581.532 Bytes), Mtime 2026-12-06 17:06:10 |
 | Lokal (1.3.1.0, historisch) | **Nicht mehr vorhanden:** `artifacts\store\CustomWidgets-1.3.1.0.appx` wurde durch den 1.3.2.0-Build ersetzt. Überliefert sind SHA256 `ca80fd83…`, 120.548.993 Bytes, Mtime 2026-12-05 19:23:08, die Sichtbarkeits-Korrektur, `Verify-Appx.ps1` grün und WACK Overall `PASS`; **nicht** in Submission 1; aus keinem Commit reproduzierbar |
-| Nächste Schritte | Das eingereichte 1.3.2.0-Paket ist `Validated`; die sechs Screenshots und die temperaturfreien Listing-Texte sind gespeichert; Submission 1 steht auf `In certification`. Lokal ist nichts mehr für diese Einreichung offen. Nach der Zertifizierung die Live-Version prüfen; bei Änderungen eine neue Submission anlegen. |
+| Nächste Schritte | Die Einreichung ist abgeschlossen: 1.3.2.0 ist seit 2026-12-07 ca. 19:02 im Microsoft Store live; die Live-Version wurde am 2026-12-08 mit `Get-StoreVersion.ps1` als 1.3.2.0 bestätigt ([Veröffentlichung](#veröffentlichung)). Lokal ist nichts mehr offen. Bei Änderungen eine neue Submission anlegen. |
 | Belege | [Paket-Tausch-Beleg](cleanvm/2026-12-06-1.3.2.0-upload.md), [WACK-Beleg](cleanvm/2026-12-06-wack-1.3.2.0.txt); WACK-Befunde, Zeiten und Report-IDs: WACK-Zeile in der Tabelle oben; eingereichtes Paket: [Store-Einreichungen](#store-einreichungen); Reproduzierbarkeit/Commits: [Geprüfte Pakete](#geprüfte-pakete) |
+
+## Veröffentlichung
+
+**Stand 8. Dezember 2026:** Submission 1 hat die Zertifizierung bestanden; das
+Paket 1.3.2.0 ist seit dem 7. Dezember 2026, ca. 19:02 Uhr, im Microsoft Store
+live.
+
+| Beleg | Ergebnis |
+| --- | --- |
+| Partner-Center-Übersicht (2026-12-08) | `In Microsoft Store`; „Your product is currently available in the Microsoft Store …“; Submission 1, Last modified `12/07/2026` |
+| Store-Katalog (Markt DE) | `NhoartApps.EigeneWidgets_1.3.2.0_x64__3k56c0689t70p`, `LastModifiedDate 2026-12-07T18:02:08Z` (= 19:02 Uhr lokal) |
+| `Get-StoreVersion.ps1 -StoreId 9MXZ7T3CXJ60` (2026-12-08) | Store „Eigene Widgets“, Paket `NhoartApps.EigeneWidgets_1.3.2.0_x64__3k56c0689t70p`, Version `1.3.2.0`, Store-Seite `https://apps.microsoft.com/detail/9MXZ7T3CXJ60` |
+| Store-Seite | HTTP 200, Titel „Eigene Widgets – Kostenloser Download und Installation unter Windows“ |
+
+Die Produktübersicht zeigt kein separates Zertifizierungsdatum; der Endstand
+ist über den Status `In Microsoft Store` und das live ausgelieferte
+1.3.2.0-Paket belegt.
 
 ## Architektur: x64-only in 1.3.x
 
@@ -145,8 +167,9 @@ Einstellung. Alles steht in `main` und ist seit dem 6. Dezember 2026 im eingerei
 `### Neu in 1.3.2`; das 1.3.1-Listing nannte es nicht. Das Manifest steht auf
 1.3.2.0, der Build ist mit `Verify-Appx.ps1` und WACK geprüft (siehe
 [Paketstand](#paketstand)); die neuen Screenshots und die temperaturfreien
-Listing-Texte sind in Submission 1 gespeichert, die Submission steht auf
-`In certification`.
+Listing-Texte sind in Submission 1 gespeichert; die Zertifizierung ist bestanden,
+1.3.2.0 ist seit 2026-12-07 ca. 19:02 im Microsoft Store live
+([Veröffentlichung](#veröffentlichung)).
 
 ## So unterscheidet sich die Store-Fassung
 
@@ -431,8 +454,9 @@ Das 1.3.2.0-Paket wurde am 6. Dezember 2026 in Submission 1 hochgeladen,
 validiert und gespeichert; es hat dort 1.3.1.0 ersetzt. Die Submission wurde
 am 5. Dezember 2026 erstmals zur Zertifizierung übermittelt, am 6. Dezember
 für den Screenshot-Tausch und danach für den Paket-/Listing-Tausch abgebrochen
-und jeweils erneut übermittelt; seitdem steht sie auf `In certification`
-(Last modified `12/06/2026`). Die Identität aus `store.config.json` ist mit
+und jeweils erneut übermittelt. Die Zertifizierung ist inzwischen bestanden;
+1.3.2.0 ist seit dem 7. Dezember 2026 ca. 19:02 im Microsoft Store live
+([Veröffentlichung](#veröffentlichung)). Die Identität aus `store.config.json` ist mit
 `6872d42` committet und für den Tag-Workflow wirksam.
 
 ## Store-Einreichungen
@@ -442,15 +466,16 @@ und jeweils erneut übermittelt; seitdem steht sie auf `In certification`
 | 1.2.9.0 | — | Testpaket 1.2.9.0 (114,9 MB, SHA256 2266c72b…), verifiziert und gelöscht, nicht eingereicht | 2026-12-04 | nur Test |
 | 1.3.0.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, hochgeladen und `Validated`; sechs Screenshots lokal geprüft, Partner-Center-Upload nicht lokal verifiziert; Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright und vier Mindest-Systemanforderungen gespeichert | 2026-12-04 | Entwurf, nicht übermittelt (von 1.3.1.0 ersetzt) |
 | 1.3.1.0 | Submission 1 (`1152921505702597734`) | Store-Paket 1.3.1.0 (114,9 MB, SHA256 6848d9b5…), gebaut 21:43 aus uncommittetem Arbeitsbaum (Commit `b964907` erst 21:50; `ThemePalette.cs`/`WidgetTheme.cs` seit `c697e02` committet), Identität `6872d42`, hochgeladen und `Validated`; ersetzt 1.3.0.0 | 2026-12-04 | am 2026-12-06 durch 1.3.2.0 ersetzt und entfernt (historisch) |
-| 1.3.2.0 | Submission 1 (`1152921505702597734`) | Store-Paket 1.3.2.0 (114,96 MiB, SHA256 `7daf6237…`), gebaut 2026-12-06 18:42:48 aus `33d4d41`, `Verify-Appx.ps1` grün, WACK Overall `PASS`; hochgeladen und `Validated`, ersetzt 1.3.1.0; Listing-Texte ohne Temperatur, sechs Screenshots unverändert | 2026-12-06 | `In certification`, Last modified `12/06/2026` |
+| 1.3.2.0 | Submission 1 (`1152921505702597734`) | Store-Paket 1.3.2.0 (114,96 MiB, SHA256 `7daf6237…`), gebaut 2026-12-06 18:42:48 aus `33d4d41`, `Verify-Appx.ps1` grün, WACK Overall `PASS`; hochgeladen und `Validated`, ersetzt 1.3.1.0; Listing-Texte ohne Temperatur, sechs Screenshots unverändert | 2026-12-06 | Zertifizierung bestanden; seit 2026-12-07 ca. 19:02 im Microsoft Store live, Last modified `12/07/2026` |
 
 Die Submission enthält nach dem Speichern nur noch das Paket 1.3.2.0; 1.3.1.0
 wurde von Partner Center als lower-versioned Paket ersetzt und entfernt.
 
 ## Deutsch: gespeicherte Listing-Felder
 
-Stand: Submission 1 (`1152921505702597734`), 6. Dezember 2026, **zur
-Zertifizierung übermittelt** (`In certification`, Last modified `12/06/2026`).
+Stand: Submission 1 (`1152921505702597734`), 8. Dezember 2026,
+**Zertifizierung bestanden**; 1.3.2.0 ist seit dem 7. Dezember 2026 ca. 19:02
+im Microsoft Store live (Last modified `12/07/2026`).
 
 | Feld | Stand |
 | --- | --- |
@@ -511,6 +536,8 @@ Die vier gespeicherten Mindest-Systemanforderungen:
 | 2026-12-06 | Die vier System-Screenshots `de-01`, `de-03`, `de-05` und `de-06` mit der Sideloading-Fassung 1.3.2.0 ersetzt; keine Temperatur-Kachel mehr, `CheckStoreScreenshots.ps1` grün. `de-01` zeigt das Board mit beiden eigenen Karten als 1366 × 768-Ausschnitt, `de-03` das Vollbild (1920 × 1032) mit der System-Karte, `de-05` den Host bei 4 % und `de-06` einen 1366 × 768-Ausschnitt desselben Hosts bei 50 %. Aufnahme: `scripts\Capture-StoreScreenshots.ps1`; zu diesem Zeitpunkt noch nicht hochgeladen. |
 | 2026-12-06 | Sechs Store-Screenshots in Submission 1 hochgeladen: Zertifizierung abgebrochen, die bisherigen sechs Bilder entfernt und `de-01` bis `de-06` in dieser Reihenfolge neu hochgeladen; gespeichert, nach dem Neuladen per SHA256 in Reihenfolge und Inhalt bestätigt. Anschließend erneut zur Zertifizierung übermittelt (`In certification`); Paket 1.3.1.0 und Listing-Texte damals unverändert. Beleg: [Upload](cleanvm/2026-12-06-upload.md). |
 | 2026-12-06 | Vollständiger Paket-Tausch auf 1.3.2.0: Zertifizierung abgebrochen, `CustomWidgets-1.3.2.0.appx` (SHA256 `7daf6237…`) hochgeladen und gespeichert, 1.3.1.0 entfernt; Beschreibung (1.828 Zeichen), Kurzbeschreibung (244) und 20 Features ohne Temperatur gespeichert; die sechs Screenshots blieben unverändert und wurden erneut per SHA256 bestätigt. WACK Overall `PASS`; erneut eingereicht, Status `In certification`, Last modified `12/06/2026`. Beleg: [Paket-Tausch](cleanvm/2026-12-06-1.3.2.0-upload.md), [WACK](cleanvm/2026-12-06-wack-1.3.2.0.txt). |
+| 2026-12-07 | Zertifizierung bestanden: Partner Center wechselte auf `In Microsoft Store` (Submission 1, Last modified `12/07/2026`); der Store-Katalog meldet `NhoartApps.EigeneWidgets_1.3.2.0_x64__3k56c0689t70p` mit `LastModifiedDate 2026-12-07T18:02:08Z`, also live seit ca. 19:02 Uhr. Beleg: [Veröffentlichung](#veröffentlichung). |
+| 2026-12-08 | Live-Version mit `Get-StoreVersion.ps1 -StoreId 9MXZ7T3CXJ60` bestätigt (1.3.2.0, Store-Seite HTTP 200); `store/README.md` und der [Paket-Tausch-Beleg](cleanvm/2026-12-06-1.3.2.0-upload.md) auf den Endstand gezogen. |
 
 ## Was ist neu
 
@@ -772,9 +799,11 @@ Stand nicht.
 | --- | --- | --- | --- |
 | Store-Screenshots | erledigt | Am 2026-12-06 alle sechs Felder in Submission 1 durch `de-01` bis `de-06` ersetzt; nach dem Neuladen sechs SHA256-Abgleiche grün: [`cleanvm/2026-12-06-upload.md`](cleanvm/2026-12-06-upload.md) | — |
 | Screenshot-Vollständigkeit | erledigt | Negativ belegt für den Stand vor der Korrektur: Read-only-Abruf und byte-/Pixelvergleich abgeschlossen; der damals eingereichte Satz enthielt nicht den vollständigen lokalen Satz. Beleg: [Vergleich](cleanvm/2026-12-05-partner-center-vergleich.md) mit Originalen in `cleanvm/partner-center-2026-12-05/`. Seit dem Upload vom 2026-12-06 enthält Submission 1 den vollständigen Satz in der Reihenfolge `de-01` bis `de-06` ([Upload-Beleg](cleanvm/2026-12-06-upload.md)) | — |
-| `runFullTrust` | offen (extern: Microsoft-Freigabe) | `src/WidgetProvider/Package.appxmanifest:175` (im [Status-Beleg](cleanvm/2026-12-05-status-check.txt)); Begründung in den Zertifizierungsnotizen; Submission 1 ist zur Zertifizierung übermittelt | **Microsoft:** die Capability im laufenden Zertifizierungsverfahren prüfen und freigeben. **Eigentümer:** keine lokale Aktion, Zertifizierung abwarten; nur bei Ablehnung die Begründung nachschärfen oder die Capability entfernen und neu einreichen |
-| Live-Version | offen (extern: Veröffentlichung) | `Get-StoreVersion.ps1 -StoreId 9MXZ7T3CXJ60` meldet read-only „no product“ (Ausgabe im [Status-Beleg](cleanvm/2026-12-05-status-check.txt)) | **Microsoft:** Zertifizierung abschließen und Submission 1 veröffentlichen. **Eigentümer:** nach der Veröffentlichung `powershell -ExecutionPolicy Bypass -File scripts/Get-StoreVersion.ps1 -StoreId 9MXZ7T3CXJ60` ausführen und die Ausgabe im [Status-Beleg](cleanvm/2026-12-05-status-check.txt) ergänzen |
+| `runFullTrust` | erledigt (Veröffentlichung 2026-12-07) | Zertifizierung bestanden; 1.3.2.0 ist mit der Capability im Store live ([Veröffentlichung](#veröffentlichung)); Manifest: `src/WidgetProvider/Package.appxmanifest:175`, Begründung in den Zertifizierungsnotizen | — |
+| Live-Version | erledigt (Veröffentlichung 2026-12-07) | `Get-StoreVersion.ps1 -StoreId 9MXZ7T3CXJ60` meldet am 2026-12-08 `NhoartApps.EigeneWidgets_1.3.2.0_x64__3k56c0689t70p`, Version `1.3.2.0` ([Veröffentlichung](#veröffentlichung)) | — |
 | Alte Prüfkopien | erledigt | Beide Pfade sind entfernt (Nachweis im [Status-Beleg](cleanvm/2026-12-05-status-check.txt)); Löschbeleg: [`cleanvm/2026-12-05-deleted-copies.txt`](cleanvm/2026-12-05-deleted-copies.txt) | — |
+
+**Stand 8. Dezember 2026: alle fünf Punkte erledigt.**
 
 Die fünf Punkte, ihre Belege und die konkreten nächsten Schritte stehen
 ausschließlich in der Tabelle oben. Lokaler Prüflauf und Store-Abfrage
@@ -808,7 +837,7 @@ die Tabellen hier und die Checkliste verweisen dorthin. Der Laufzeitnachweis ste
 | Beschreibung und Features auf 1.3.2.0 nachziehen | nein | erledigt (2026-12-06): Beschreibung 1.828 Zeichen, Kurzbeschreibung 244 Zeichen, 20 Features, alle ohne Temperatur/`1.3.1`; in Submission 1 gespeichert und nach dem Neuladen geprüft |
 | Test auf sauberem Gerät/VM | empfohlen, nicht blockierend | erledigt für 1.3.1.0 (2026-12-05): Laufzeit in Windows Sandbox nachgewiesen (Prozess, Log, gerenderte Karten, COM-Aktivierung, siehe „Sauberes Gerät: Laufzeitnachweis“); das Widget-Board selbst fehlt im Sandbox-Image, deshalb dort nicht prüfbar; für 1.3.2.0 noch nicht gelaufen |
 | Board-Übertragung im 1.3.2.0-Paket | nein | erledigt: Release Notes führen sie unter `Neu in 1.3.2`; das eingereichte 1.3.2.0-Paket und die Listing-Fassung sind gespeichert (siehe [Paketstand](#paketstand)) |
-| Einreichung zur Zertifizierung | nein | erledigt (2026-12-06): Submission 1 nach dem 1.3.2.0-Paket-/Listing-Tausch erneut übermittelt (`In certification`); Status im [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punkte) |
+| Einreichung zur Zertifizierung | nein | erledigt: am 2026-12-06 erneut übermittelt, Zertifizierung bestanden; 1.3.2.0 seit 2026-12-07 ca. 19:02 im Microsoft Store live ([Veröffentlichung](#veröffentlichung)); Status im [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punkte) |
 | Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | für Submission 1 (1.3.2.0) gespeichert: Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen; die gespeicherten Texte sind temperatur- und `1.3.1`-frei, „Was ist neu“ bleibt bei der ersten und der aktuellen 1.3.2.0-Einreichung leer; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
 
 ## Checkliste
@@ -869,9 +898,11 @@ Laufzeitnachweis: [Laufzeittest auf dem Entwicklungsrechner](#laufzeittest-auf-d
 - [x] Korrigierten Screenshot-Satz hochgeladen und Submission 1 neu eingereicht
       (2026-12-05, sechs Slots ersetzt, Assets per SHA256 geprüft); Beleg:
       [`cleanvm/2026-12-05-upload.md`](cleanvm/2026-12-05-upload.md).
-- [ ] Externe Microsoft-Gates (`runFullTrust`-Freigabe und Live-Version):
-      Status, Beleg und konkreter nächster Schritt ausschließlich unter
+- [x] Externe Microsoft-Gates (`runFullTrust`-Freigabe und Live-Version):
+      erledigt (Veröffentlichung 2026-12-07); Zertifizierung bestanden, 1.3.2.0 live
+      ([Veröffentlichung](#veröffentlichung)); Status:
       [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punkte).
 - [x] Paket 1.3.2.0 und Listing zur Zertifizierung übermittelt und nach dem
-      Paket-/Listing-Tausch erneut eingereicht (2026-12-06); Status
-      `In certification`, Last modified `12/06/2026`.
+      Paket-/Listing-Tausch erneut eingereicht (2026-12-06); Zertifizierung
+      bestanden, 1.3.2.0 seit 2026-12-07 ca. 19:02 im Microsoft Store live
+      ([Veröffentlichung](#veröffentlichung)).
