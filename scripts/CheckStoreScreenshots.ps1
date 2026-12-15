@@ -64,6 +64,16 @@ if (-not (Test-Path $storeConfigPath)) {
 }
 
 $config = Get-Content -Path $storeConfigPath -Raw | ConvertFrom-Json
+
+# The screenshots show the app UI, so the local folders follow the package
+# languages. The live comparison covers every Store listing language; an
+# additional listing language such as en-US reuses the German screenshots
+# because the UI is German.
+$packageLanguages = @($config.packageLanguages | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+if ($packageLanguages.Count -eq 0) {
+    throw 'store.config.json: packageLanguages is empty.'
+}
+
 $listingLanguages = @($config.listingLanguages | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
 if ($listingLanguages.Count -eq 0) {
     throw 'store.config.json: listingLanguages is empty.'
@@ -71,7 +81,7 @@ if ($listingLanguages.Count -eq 0) {
 
 $problems = @()
 
-foreach ($language in $listingLanguages) {
+foreach ($language in $packageLanguages) {
     $short = $language.Split('-')[0].ToLowerInvariant()
     $folder = Join-Path $ScreenshotsPath $short
 
@@ -167,4 +177,4 @@ if ($problems.Count -gt 0) {
     exit 1
 }
 
-Write-Host "Store screenshots: ok ($($listingLanguages.Count) languages x $($motifs.Count) motifs, ${minimumWidth}x${minimumHeight} to ${maximumWidth}x${maximumHeight}, max 50 MB)." -ForegroundColor Green
+Write-Host "Store screenshots: ok ($($packageLanguages.Count) package languages x $($motifs.Count) motifs, ${minimumWidth}x${minimumHeight} to ${maximumWidth}x${maximumHeight}, max 50 MB)." -ForegroundColor Green

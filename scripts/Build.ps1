@@ -192,6 +192,7 @@ function Read-PackageManifest {
         throw "The manifest has no Identity element: '$Path'."
     }
 
+    $displayName = $document.SelectSingleNode("/*[local-name()='Package']/*[local-name()='Properties']/*[local-name()='DisplayName']")
     $publisherDisplayName = $document.SelectSingleNode("/*[local-name()='Package']/*[local-name()='Properties']/*[local-name()='PublisherDisplayName']")
     $visualElements = $document.SelectSingleNode("/*[local-name()='Package']/*[local-name()='Applications']/*[local-name()='Application']/*[local-name()='VisualElements']")
 
@@ -206,6 +207,7 @@ function Read-PackageManifest {
         Version              = $identity.GetAttribute('Version')
         Name                 = $identity.GetAttribute('Name')
         Publisher            = $identity.GetAttribute('Publisher')
+        DisplayName          = if ($displayName) { $displayName.InnerText.Trim() } else { '' }
         PublisherDisplayName = if ($publisherDisplayName) { $publisherDisplayName.InnerText.Trim() } else { '' }
         AppListEntry         = if ($visualElements) { $visualElements.GetAttribute('AppListEntry') } else { '' }
         Resources            = $resources
@@ -342,25 +344,68 @@ function Test-StoreManifest {
         $problems += 'Manifest: AppListEntry="none" makes the package a headless app. The Store rejects headless apps without the HeadlessAppBypass waiver, so the attribute has to go and the app needs a Start menu entry.'
     }
 
+    # packageLanguages are the languages of the package (resources and the
+    # installed name); listingLanguages are the Store listings. An additional
+    # listing may use a language the package does not support, for example
+    # en-US with the product name "Custom Widgets" while the package stays
+    # German. productNames holds the product name per Store listing.
+    $packageLanguages = @($Config.packageLanguages | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
     $listingLanguages = @($Config.listingLanguages | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+
+    if ($packageLanguages.Count -eq 0) {
+        $problems += 'store.config.json: packageLanguages is empty. List the languages of the package resources.'
+    }
+
     if ($listingLanguages.Count -eq 0) {
         $problems += 'store.config.json: listingLanguages is empty.'
     }
-    else {
+
+    if ($packageLanguages.Count -gt 0) {
         if ($Manifest.Resources.Count -eq 0) {
             $problems += 'Manifest: the package declares no <Resource Language="..."/> entries.'
         }
 
         foreach ($language in $Manifest.Resources) {
-            if ($listingLanguages -notcontains $language) {
-                $problems += "Manifest: the resource language '$language' has no Store listing. Add a listing for it or drop the resource."
+            if ($packageLanguages -notcontains $language) {
+                $problems += "Manifest: the resource language '$language' is not listed in store.config.json packageLanguages. Add it there or drop the resource."
             }
         }
 
-        foreach ($language in $listingLanguages) {
+        foreach ($language in $packageLanguages) {
             if ($Manifest.Resources -notcontains $language) {
-                $problems += "Manifest: the listing language '$language' is missing from the package resources."
+                $problems += "Manifest: the package language '$language' is missing from the package resources."
             }
+
+            if ($listingLanguages.Count -gt 0 -and $listingLanguages -notcontains $language) {
+                $problems += "store.config.json: the package language '$language' has no Store listing in listingLanguages."
+            }
+        }
+    }
+
+    $productNames = $Config.productNames
+    foreach ($language in $listingLanguages) {
+        $productName = ''
+        if ($productNames) {
+            $property = $productNames.PSObject.Properties[$language]
+            if ($property) {
+                $productName = "$($property.Value)".Trim()
+            }
+        }
+
+        if ($productName -eq '') {
+            $problems += "store.config.json: productNames has no name for the Store listing '$language'. Reserve the name in Partner Center and enter it here."
+            continue
+        }
+
+        if ($Manifest.DisplayName -eq '' -or $productName -eq $Manifest.DisplayName) {
+            continue
+        }
+
+        if ($packageLanguages -contains $language) {
+            $problems += "store.config.json: productNames '$language' is '$productName', the manifest DisplayName is '$($Manifest.DisplayName)'. Store listing and installed app should use the same name in a package language."
+        }
+        else {
+            $notes += "Store listing '$language' uses the name '$productName'; the installed app keeps the manifest DisplayName '$($Manifest.DisplayName)' (additional listing language without package resources)."
         }
     }
 
@@ -493,6 +538,10 @@ if ($Check) {
     Write-Host "  Display:     $($storeIdentity.PublisherDisplayName)"
     Write-Host "  Version:     $($manifest.Version)"
     Write-Host "  Languages:   $($manifest.Resources -join ', ')"
+    foreach ($language in @($storeConfig.listingLanguages | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })) {
+        $listingName = $storeConfig.productNames.PSObject.Properties[$language]
+        Write-Host "  Listing ${language}: $(if ($listingName) { $listingName.Value } else { '(kein Name)' })"
+    }
     Write-Host "  AppListEntry: $(if ($manifest.AppListEntry) { $manifest.AppListEntry } else { 'Start menu entry' })"
     if ($storeIdentity.StoreId -ne '') {
         Write-Host "  Store link:  ms-windows-store://pdp/?ProductId=$($storeIdentity.StoreId)"
