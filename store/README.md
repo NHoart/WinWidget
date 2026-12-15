@@ -6,7 +6,10 @@ Microsoft Store live (`In Microsoft Store`, Last modified `12/07/2026`).**
 Identität und Store-ID stehen in `store/store.config.json`, der Store-Build-Check
 ist grün. Die Live-Version wurde am 8. Dezember 2026 mit
 `Get-StoreVersion.ps1` bestätigt (1.3.2.0); Belege:
-[Veröffentlichung](#veröffentlichung).
+[Veröffentlichung](#veröffentlichung). Das zusätzliche Listing `en-US` heißt
+„Custom Widgets“ und ist am 15. Dezember 2026 in Submission 2
+(`1152921505702715202`) zur Zertifizierung übermittelt
+([Englischer Store-Name](#englischer-store-name-custom-widgets)).
 
 Die Zertifizierung wurde am 6. Dezember 2026 für den Paket- und
 Listing-Abgleich abgebrochen. Danach wurde `CustomWidgets-1.3.2.0.appx`
@@ -50,7 +53,7 @@ Paketstand fasst [Paketstand](#paketstand) zusammen.
 | Store-Screenshots | `store\screenshots\de\de-01…de-06`, Checker grün (sechs Motive). Die vier System-Aufnahmen `de-01`, `de-03`, `de-05` und `de-06` wurden am 2026-12-06 mit der Sideloading-Fassung 1.3.2.0 ersetzt und enthalten keine Temperatur-Kachel mehr; `de-02` und `de-04` blieben unverändert. `de-01` zeigt das Board mit beiden eigenen Karten, `de-03` das Vollbild mit der System-Karte, `de-05` den Host bei 4 % und `de-06` einen Host-Ausschnitt bei 50 %. Die vier neuen Motive erzeugt `scripts\Capture-StoreScreenshots.ps1` in einem Lauf ([Screenshot-README](screenshots/README.md)). Submission 1 trägt seit 2026-12-06 diese sechs Bilder in der Reihenfolge `de-01` bis `de-06`; nach dem Paket-Tausch erneut per SHA256 bestätigt: [Paket-Tausch-Beleg](cleanvm/2026-12-06-1.3.2.0-upload.md) |
 | Test-Paket | `artifacts\store\CustomWidgets-test-<Version>.appx` (nur zum Testen) |
 | Artefakt | `CustomWidgets-appx` bzw. `CustomWidgets-appx-test` (30 Tage) |
-| Sprachen | `de-DE` (Paket und Listing) |
+| Sprachen | Paket `de-DE`; deutsche Listing-Sprache `de-DE` („Eigene Widgets“), zusätzliche Listing-Sprache `en-US` („Custom Widgets“) in Submission 2 gespeichert und am 2026-12-15 zur Zertifizierung übermittelt ([Englischer Store-Name](#englischer-store-name-custom-widgets)) |
 | Architektur | x64 (bewusst; kein ARM64-Paket in 1.3.x), Windows 11 ab Build 22621 |
 | Signatur | keine lokale Signatur, der Store signiert das Paket |
 | Startmenü | Eintrag vorhanden (kein `AppListEntry="none"`) |
@@ -195,11 +198,79 @@ unter **Submission options** begründet; `globalMediaControl` ist eine allgemein
 Capability und braucht keine Freigabe. Die Texte stehen
 [unten](#freigabetexte-für-die-einreichung).
 
+## Englischer Store-Name „Custom Widgets“
+
+**Stand 2026-12-15: in Partner Center umgesetzt und zur Zertifizierung
+übermittelt.** Submission 2 (`1152921505702715202`) enthält das Listing `en-US`
+mit dem Namen „Custom Widgets“, den englischen Texten und den sechs Screenshots
+`de-01` bis `de-06`; Partner Center zeigt „Zertifizierung wird ausgeführt“.
+Der Store-Katalog nennt „Custom Widgets“ erst nach der Veröffentlichung; bis
+dahin liefert er für `en-US` weiter „Eigene Widgets“.
+
+**Ziel.** Das deutsche Listing behält den Namen „Eigene Widgets“. Das englische
+Store-Listing (zusätzliche Listing-Sprache `en-US`) heißt „Custom Widgets“,
+damit englischsprachige Nutzer die App über einen englischen Namen finden. Der
+Name im Store ist ein reservierter Produktname und wird in Partner Center je
+Store-Listing über **Product name** gewählt; mehrere reservierte Namen pro App
+sind dafür vorgesehen
+([Manage app name reservations](https://learn.microsoft.com/en-us/windows/apps/publish/partner-center/msix/manage-app-name-reservations)).
+Eine zusätzliche Listing-Sprache ist auch ohne Paket in dieser Sprache möglich
+([Store listing info](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/add-and-edit-store-listing-info)).
+
+**Was sich ändert und was nicht.**
+
+- Listing `en-US`: Name „Custom Widgets“, englische Texte aus `store\listing.md`
+  und dieselben sechs Screenshots `store\screenshots\de\de-01` bis `de-06`, weil
+  die Oberfläche deutsch ist.
+- Deutsches Listing, Paket 1.3.2.0 und der installierte Name ändern sich nicht.
+  Startmenü, Widget-Picker und Fenstertitel kommen aus dem Paketmanifest und
+  bleiben „Eigene Widgets“; das englische Listing nennt das im Beschreibungstext.
+- Soll die App selbst englisch heißen (Startmenü, Picker), braucht das Paket
+  `en-US`-Ressourcen mit lokalisiertem `DisplayName` und ein neues Paket. Das
+  ist nicht Teil dieses Schritts.
+
+**Partner-Center-Schritte.**
+
+- [x] **Namen reservieren.** Apps and games → Eigene Widgets → **Product
+      management → Manage app names** → **Reserve more names**: `Custom Widgets`
+      → **Check availability** → **Reserve product name**. Erledigt am
+      2026-12-15; der Name war frei, ein Ausweichname war nicht nötig.
+- [x] **Listing-Sprache ergänzen.** App-Übersicht → **Add/remove languages** →
+      **Manage additional languages** → **English (United States)** → **Update**
+      → **Save**. Erledigt am 2026-12-15; unter „Languages supported by your
+      packages“ bleibt `de-DE`.
+- [x] **Neue Submission.** **Update** anlegen; das Paket 1.3.2.0 bleibt
+      unverändert, eine Listing-Änderung braucht kein neues Paket. Submission 2
+      (`1152921505702715202`) am 2026-12-15 angelegt; das Paket blieb
+      `CustomWidgets-1.3.2.0.appx` (`Validated`).
+- [x] **Englisches Listing füllen.** **Store listing → English (United States)**:
+      **Product name** `Custom Widgets`; Kurzbeschreibung, Beschreibung, Features,
+      Keywords, Copyright und Anforderungen aus `store\listing.md`; „What's new“
+      leer; dieselben sechs Screenshots `de-01` bis `de-06`. Erledigt und
+      gespeichert am 2026-12-15: Name „Custom Widgets“, Beschreibung
+      (1.832 Zeichen), 20 Features, Kurzbeschreibung (228 Zeichen), Copyright,
+      7 Keywords, sechs Screenshots; „Was ist neu“, kurzer Titel, Sprachtitel,
+      Lizenzbedingungen und „Entwickelt von“ bleiben leer. Das deutsche Listing
+      blieb unverändert.
+- [ ] **Einreichen, veröffentlichen, prüfen.** Am 2026-12-15 zur Zertifizierung
+      übermittelt; Partner Center zeigt „Zertifizierung wird ausgeführt“
+      (Submission 2). Nach der Veröffentlichung den Katalog für `en-US` lesen:
+      `curl -s "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9MXZ7T3CXJ60&market=US&languages=en-us"`.
+      Erwartet: `"ProductTitle":"Custom Widgets"` und `Language: en-us`; für
+      `de-DE` weiter `"ProductTitle":"Eigene Widgets"`. Danach diesen Abschnitt,
+      die Tabellen und die Historie auf den neuen Stand ziehen.
+
+`store\store.config.json` führt dafür `packageLanguages` (`de-DE`),
+`listingLanguages` (`de-DE`, `en-US`) und `productNames`; `Build.ps1 -Store
+-Check` prüft die Paketsprachen gegen die Manifest-Ressourcen, ein Listing je
+Paketsprache und einen Namen je Listing. `CheckStoreScreenshots.ps1` prüft die
+lokalen Ordner je Paketsprache und vergleicht mit `-StoreId` jedes Listing.
+
 ## Angaben für Partner Center
 
 | Angabe | Eintrag | Quelle |
 | --- | --- | --- |
-| Produktname | „Eigene Widgets“ (reservieren, muss eindeutig sein) | Partner Center |
+| Produktname | deutsches Listing „Eigene Widgets“; englisches Listing „Custom Widgets“ (beide reservieren und eindeutig; siehe [Englischer Store-Name](#englischer-store-name-custom-widgets)) | Partner Center, `productNames` in `store\store.config.json` |
 | `Package/Identity/Name` | `identityName` | `store\store.config.json` |
 | `Package/Identity/Publisher` | `publisher` (`CN=<GUID>`) | `store\store.config.json` |
 | Publisher-Anzeigename | `publisherDisplayName` | `store\store.config.json` |
@@ -213,8 +284,12 @@ Capability und braucht keine Freigabe. Die Texte stehen
 | Copyright | © 2026 Noah (github.com/NHoart) | `store\listing.md` |
 | Website | https://github.com/NHoart/WinWidget | `store\listing.md` |
 
-Weicht der reservierte Produktname vom `DisplayName` im Manifest ab, beide
-angleichen („Eigene Widgets“), damit Store-Seite und App gleich heißen.
+Im deutschen Listing müssen reservierter Produktname und `DisplayName` im
+Manifest gleich sein („Eigene Widgets“), damit Store-Seite und App gleich heißen.
+Das englische Listing heißt bewusst „Custom Widgets“; der installierte Name
+bleibt „Eigene Widgets“ ([Englischer Store-Name](#englischer-store-name-custom-widgets)).
+`Build.ps1 -Store -Check` prüft beide Regeln über `productNames` in
+`store\store.config.json`.
 
 Die Datenschutz-URL zeigt auf `store\privacy.md` im `main`-Branch. Sie ist
 gepusht und ohne Anmeldung erreichbar (Commit `fff2a97`, Stand 4. Dezember
@@ -368,8 +443,11 @@ Nur zum Testen der Verpackung gibt es `-AllowPlaceholderIdentity` (oder
 ## Prüfungen der Skripte
 
 - `Build.ps1 -Store -Check`: Identität, Anzeigename, Store-ID-Format, Version,
-  Sprachkonsistenz, `runFullTrust` mit Hinweis auf die Begründung,
-  `globalMediaControl` und Identitäts-Injektion in einer Manifest-Kopie.
+  Sprachkonsistenz (`packageLanguages` gegen die Manifest-Ressourcen, ein Listing
+  je Paketsprache, `productNames` je Listing; in einer Paketsprache muss der
+  Listing-Name dem `DisplayName` im Manifest entsprechen),
+  `runFullTrust` mit Hinweis auf die Begründung, `globalMediaControl` und
+  Identitäts-Injektion in einer Manifest-Kopie.
 - `Verify-Appx.ps1`: Store-Paket (unsigniert) gegen das gepackte
   `AppxManifest.xml` (Version, x64, `de-DE`, kein `AppListEntry="none"`,
   `runFullTrust` und `globalMediaControl`, Identität); es darf weder
@@ -467,6 +545,7 @@ und jeweils erneut übermittelt. Die Zertifizierung ist inzwischen bestanden;
 | 1.3.0.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, hochgeladen und `Validated`; sechs Screenshots lokal geprüft, Partner-Center-Upload nicht lokal verifiziert; Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright und vier Mindest-Systemanforderungen gespeichert | 2026-12-04 | Entwurf, nicht übermittelt (von 1.3.1.0 ersetzt) |
 | 1.3.1.0 | Submission 1 (`1152921505702597734`) | Store-Paket 1.3.1.0 (114,9 MB, SHA256 6848d9b5…), gebaut 21:43 aus uncommittetem Arbeitsbaum (Commit `b964907` erst 21:50; `ThemePalette.cs`/`WidgetTheme.cs` seit `c697e02` committet), Identität `6872d42`, hochgeladen und `Validated`; ersetzt 1.3.0.0 | 2026-12-04 | am 2026-12-06 durch 1.3.2.0 ersetzt und entfernt (historisch) |
 | 1.3.2.0 | Submission 1 (`1152921505702597734`) | Store-Paket 1.3.2.0 (114,96 MiB, SHA256 `7daf6237…`), gebaut 2026-12-06 18:42:48 aus `33d4d41`, `Verify-Appx.ps1` grün, WACK Overall `PASS`; hochgeladen und `Validated`, ersetzt 1.3.1.0; Listing-Texte ohne Temperatur, sechs Screenshots unverändert | 2026-12-06 | Zertifizierung bestanden; seit 2026-12-07 ca. 19:02 im Microsoft Store live, Last modified `12/07/2026` |
+| 1.3.2.0 (Listing `en-US`) | Submission 2 (`1152921505702715202`) | Store-Paket 1.3.2.0 unverändert (`Validated`); zusätzliche Listing-Sprache `en-US` mit dem Namen „Custom Widgets“, englischen Texten und den sechs Screenshots `de-01` bis `de-06` | 2026-12-15 | zur Zertifizierung übermittelt, „Zertifizierung wird ausgeführt“ |
 
 Die Submission enthält nach dem Speichern nur noch das Paket 1.3.2.0; 1.3.1.0
 wurde von Partner Center als lower-versioned Paket ersetzt und entfernt.
@@ -538,6 +617,8 @@ Die vier gespeicherten Mindest-Systemanforderungen:
 | 2026-12-06 | Vollständiger Paket-Tausch auf 1.3.2.0: Zertifizierung abgebrochen, `CustomWidgets-1.3.2.0.appx` (SHA256 `7daf6237…`) hochgeladen und gespeichert, 1.3.1.0 entfernt; Beschreibung (1.828 Zeichen), Kurzbeschreibung (244) und 20 Features ohne Temperatur gespeichert; die sechs Screenshots blieben unverändert und wurden erneut per SHA256 bestätigt. WACK Overall `PASS`; erneut eingereicht, Status `In certification`, Last modified `12/06/2026`. Beleg: [Paket-Tausch](cleanvm/2026-12-06-1.3.2.0-upload.md), [WACK](cleanvm/2026-12-06-wack-1.3.2.0.txt). |
 | 2026-12-07 | Zertifizierung bestanden: Partner Center wechselte auf `In Microsoft Store` (Submission 1, Last modified `12/07/2026`); der Store-Katalog meldet `NhoartApps.EigeneWidgets_1.3.2.0_x64__3k56c0689t70p` mit `LastModifiedDate 2026-12-07T18:02:08Z`, also live seit ca. 19:02 Uhr. Beleg: [Veröffentlichung](#veröffentlichung). |
 | 2026-12-08 | Live-Version mit `Get-StoreVersion.ps1 -StoreId 9MXZ7T3CXJ60` bestätigt (1.3.2.0, Store-Seite HTTP 200); `store/README.md` und der [Paket-Tausch-Beleg](cleanvm/2026-12-06-1.3.2.0-upload.md) auf den Endstand gezogen. |
+| 2026-12-15 | Englisches Store-Listing (zusätzliche Listing-Sprache `en-US`) mit dem Namen „Custom Widgets“ vorbereitet: englische Texte in `store/listing.md`, `packageLanguages`/`listingLanguages`/`productNames` in `store/store.config.json`, Prüfungen in `Build.ps1 -Store -Check` und `CheckStoreScreenshots.ps1` angepasst. |
+| 2026-12-15 | Englisches Listing in Partner Center umgesetzt: Name „Custom Widgets“ reserviert, Listing-Sprache `en-US` in Submission 2 (`1152921505702715202`) ergänzt, Listing gefüllt (Beschreibung 1.832 Zeichen, 20 Features, Kurzbeschreibung 228 Zeichen, Copyright, 7 Keywords) und mit den sechs Screenshots `de-01` bis `de-06` gespeichert; Paket 1.3.2.0 unverändert. Anschließend zur Zertifizierung übermittelt, Status „Zertifizierung wird ausgeführt“. Der Katalog `en-US` nennt „Custom Widgets“ erst nach der Veröffentlichung. |
 
 ## Was ist neu
 
@@ -839,6 +920,7 @@ die Tabellen hier und die Checkliste verweisen dorthin. Der Laufzeitnachweis ste
 | Board-Übertragung im 1.3.2.0-Paket | nein | erledigt: Release Notes führen sie unter `Neu in 1.3.2`; das eingereichte 1.3.2.0-Paket und die Listing-Fassung sind gespeichert (siehe [Paketstand](#paketstand)) |
 | Einreichung zur Zertifizierung | nein | erledigt: am 2026-12-06 erneut übermittelt, Zertifizierung bestanden; 1.3.2.0 seit 2026-12-07 ca. 19:02 im Microsoft Store live ([Veröffentlichung](#veröffentlichung)); Status im [Auftragsstand: fünf Punkte](#auftragsstand-fünf-punkte) |
 | Listing-Texte, Release Notes, Zertifizierungsnotizen | nein | für Submission 1 (1.3.2.0) gespeichert: Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright, vier Mindest-Systemanforderungen und Zertifizierungsnotizen; die gespeicherten Texte sind temperatur- und `1.3.1`-frei, „Was ist neu“ bleibt bei der ersten und der aktuellen 1.3.2.0-Einreichung leer; übrige optionale Felder bewusst leer (siehe „Deutsch: gespeicherte Listing-Felder“) |
+| Englischer Store-Name „Custom Widgets“ (Listing `en-US`) | nein | erledigt (2026-12-15): Name reserviert, Sprache `en-US` in Submission 2 ergänzt, Listing gefüllt und gespeichert, zur Zertifizierung übermittelt („Zertifizierung wird ausgeführt“); der Katalog folgt nach der Veröffentlichung; Schritte: [Englischer Store-Name](#englischer-store-name-custom-widgets) |
 
 ## Checkliste
 

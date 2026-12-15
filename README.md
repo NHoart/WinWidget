@@ -298,7 +298,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\CheckStoreScreenshots.ps1
 powershell -ExecutionPolicy Bypass -File .\scripts\Verify-Appx.ps1 -Path .\artifacts\store\<Paket>.appx
 ```
 
-Version, Identität, Listing-Texte, Zertifizierungshinweise, Release Notes und die offenen Punkte stehen in [`store/README.md`](store/README.md); das Paket deklariert nur `de-DE`.
+Version, Identität, Listing-Texte, Zertifizierungshinweise, Release Notes und die offenen Punkte stehen in [`store/README.md`](store/README.md); das Paket deklariert nur `de-DE`. Das englische Store-Listing heißt „Custom Widgets“ und ist am 15. Dezember 2026 in Submission 2 zur Zertifizierung übermittelt ([Englischer Store-Name](store/README.md#englischer-store-name-custom-widgets)).
 
 ---
 
