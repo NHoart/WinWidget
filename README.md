@@ -325,7 +325,8 @@ Die Package Family ID kann je nach Publisher abweichen; `Get-AppxPackage -Name C
 - Sichtbar nur, wenn der Desktop den Vordergrund bildet (`Progman` oder `WorkerW`). Die Taskleiste zählt nicht dazu: Beim Wechsel zu einer anderen App über die Taskleiste bleibt der Host verborgen, auch wenn die Taskleiste dabei den Vordergrund hat. Bei jeder normalen App wird das Fenster versteckt und der System-Timer angehalten; die Prüfung läuft alle 250 ms. Eingeblendet wird der Host ohne Aktivierung (`SWP_SHOWWINDOW` mit `SWP_NOACTIVATE`); Windows gibt ihm trotzdem kurze Zeit später den Vordergrund, deshalb überspringt die Regel den eigenen Host und lässt den Zustand unverändert. Ein ausdrücklicher Start über das Startmenü zeigt den Host acht Sekunden lang auch über anderen Apps.
 - Bei sichtbarem Desktop liegt das Fenster über der Desktopfläche, aber hinter der Taskleiste und anderen obersten Shell-Flächen; es ist nicht topmost (außer während der acht Sekunden nach einem ausdrücklichen Start). Sobald eine App in den Vordergrund kommt, wird es versteckt – es bleibt also nicht dauerhaft über Anwendungsfenstern.
 - Kein `WorkerW`-Kind und kein Wallpaper-Eingriff; die Desktop-Ebene wird über ein eigenes Tool-Fenster und Z-Order hergestellt.
-- Der Host kann Desktop-Symbole überdecken. Die Position wird beim Start aus `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` geladen und auf den sichtbaren virtuellen Bildschirm begrenzt. Zum Zurücksetzen die Datei löschen; dann erscheint der Host wieder oben rechts.
+- Der Host kann Desktop-Symbole überdecken. Die Position wird beim Start aus `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` geladen und auf den sichtbaren virtuellen Bildschirm begrenzt. **Format zurücksetzen** in den Einstellungen stellt die Standardgröße (900 × 340 DIP) und die Standardposition oben rechts wieder her; die übrigen Einstellungen bleiben erhalten. Alternativ die Datei löschen.
+- Größe und Position folgen der aktuellen Windows-Skalierung. Nach einer Remote-Desktop-Sitzung oder einer Änderung der Bildschirmskalierung übernimmt der Host die neue Skalierung auch im ausgeblendeten Zustand und setzt Größe und Position neu, damit die Karten nicht zusammengeschoben werden.
 
 ### Bedienung
 
@@ -413,6 +414,7 @@ Der COM-Prozess bleibt am Leben, solange Widgets angeheftet sind, und beendet si
 - Der Schalter **„Auch im Windows-Board“** überträgt das aktuell gewählte Design zusätzlich auf die Karten im Windows-Board und auf dem Sperrbildschirm. Er ist standardmäßig **aus**; ohne ihn bleibt dort das bisherige Systemdesign unverändert. Der Schalter speichert seinen Zustand und wirkt sofort auf bereits angeheftete Karten.
 - Die Auswahl wirkt sofort: Ausgeblendete Werte geben ihre Breite an die verbleibenden ab. Sind alle Werte ausgeblendet, zeigt die Karte einen Hinweis mit „Alle wieder einblenden“.
 - Die Auswahl wird zusammen mit der Fensterposition und dem gewählten Design in `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` gespeichert und beim Start wiederhergestellt. Ältere Einstellungsdateien ohne diese Angaben zeigen weiterhin alle Werte und verwenden Graphit.
+- **Format zurücksetzen** (neben **Alle wieder einblenden**) setzt die Widgets auf die Standardgröße und die Standardposition oben rechts zurück. Die übrigen Einstellungen (angezeigte Werte, Design, Board-Schalter) bleiben erhalten.
 - Ohne Akku ist der zugehörige Schalter deaktiviert; die gespeicherte Auswahl bleibt erhalten, falls später wieder ein Akku gemeldet wird. Ohne GPU oder ohne lesbare GPU-Leistungsindikatoren ist der GPU-Schalter deaktiviert und der GPU-Ring verschwindet; liefern die Indikatoren vorübergehend keine Werte, zeigt der Ring `–`.
 - Sind vier Werte sichtbar, rücken die Ringe enger zusammen: Sie werden kleiner, und die Arbeitsspeicher-Detailzeile wechselt auf die kurze Form `10,0 / 16,0 GB`, damit die Werte in die schmalen Spalten passen.
 
@@ -514,7 +516,7 @@ Eine `board-theme.json` aus einer älteren Fassung enthält `Accent` und `Track`
   Start-Process explorer.exe -ArgumentList 'shell:AppsFolder\CustomWidgets.WidgetProvider_h12hzp5wv29n6!WidgetProvider'
   ```
 
-- Bei anderer Auflösung oder Multimonitor wird die gespeicherte Position beim Start auf den sichtbaren virtuellen Bildschirm begrenzt. Zum Zurücksetzen `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` löschen.
+- Bei anderer Auflösung, Multimonitor oder nach einer Remote-Desktop-Sitzung wird die gespeicherte Position auf den sichtbaren virtuellen Bildschirm begrenzt und die Größe an die aktuelle Windows-Skalierung angepasst. Bleiben die Widgets zusammengeschoben oder falsch platziert, in den Einstellungen **Format zurücksetzen** wählen (oder `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` löschen); die übrigen Einstellungen bleiben dabei erhalten.
 - Log unter `%LOCALAPPDATA%\CustomWidgets\logs\provider.log` auf `Desktop host window loaded` und Fehler prüfen.
 
 ### Widget bleibt leer oder zeigt keine Werte

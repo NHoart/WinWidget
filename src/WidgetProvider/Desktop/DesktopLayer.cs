@@ -158,11 +158,27 @@ internal sealed class DesktopLayer
             return;
         }
 
-        DpiScale dpi = VisualTreeHelper.GetDpi(_target);
-        int width = Math.Max(1, (int)Math.Round(_widthDip * dpi.DpiScaleX));
-        int height = Math.Max(1, (int)Math.Round(_heightDip * dpi.DpiScaleY));
-        int left = (int)Math.Round(_target.Left * dpi.DpiScaleX);
-        int top = (int)Math.Round(_target.Top * dpi.DpiScaleY);
+        // The scale comes from the window itself, not from VisualTreeHelper:
+        // while the host is hidden its visual tree can still report the old
+        // scale, for example after a Remote Desktop session changed the
+        // display scaling. A stale scale makes the pixel size of the host too
+        // small for its cards and squeezes them together.
+        double scale;
+        uint dpi = GetDpiForWindow(_window);
+        if (dpi > 0)
+        {
+            scale = dpi / 96.0;
+        }
+        else
+        {
+            DpiScale fallback = VisualTreeHelper.GetDpi(_target);
+            scale = fallback.DpiScaleX;
+        }
+
+        int width = Math.Max(1, (int)Math.Round(_widthDip * scale));
+        int height = Math.Max(1, (int)Math.Round(_heightDip * scale));
+        int left = (int)Math.Round(_target.Left * scale);
+        int top = (int)Math.Round(_target.Top * scale);
         PlaceZOrder(left, top, width, height, SwpFrameChanged, show: false);
     }
 
@@ -187,6 +203,9 @@ internal sealed class DesktopLayer
 
     [DllImport("user32.dll")]
     private static extern bool IsWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hWnd);
 
     [DllImport("user32.dll")]
     private static extern int GetWindowLong(IntPtr hWnd, int index);

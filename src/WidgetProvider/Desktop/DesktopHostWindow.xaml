@@ -1101,11 +1101,23 @@
                     </Grid>
 
                     <Grid Grid.Row="2" Margin="0,8,0,0">
-                        <Button x:Name="ShowAllButton"
-                                Style="{StaticResource TextLinkButton}"
-                                Content="Alle wieder einblenden"
-                                HorizontalAlignment="Left"
-                                Click="OnShowAllClick" />
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center">
+                            <Button x:Name="ShowAllButton"
+                                    Style="{StaticResource TextLinkButton}"
+                                    Content="Alle wieder einblenden"
+                                    Click="OnShowAllClick" />
+                            <!-- Setzt nur Größe und Position der Widgets zurück;
+                                 die übrigen Einstellungen bleiben erhalten. -->
+                            <Button x:Name="ResetLayoutButton"
+                                    Style="{StaticResource TextLinkButton}"
+                                    Content="Format zurücksetzen"
+                                    Margin="16,0,0,0"
+                                    AutomationProperties.Name="Format zurücksetzen"
+                                    ToolTip="Widgets auf Standardgröße und Standardposition zurücksetzen; die übrigen Einstellungen bleiben erhalten"
+                                    Click="OnResetLayoutClick" />
+                        </StackPanel>
                         <TextBlock Text="Board und Sperrbildschirm folgen dem Systemdesign, solange „Auch im Windows-Board“ aus ist."
                                    FontSize="9.5"
                                    Foreground="{DynamicResource TertiaryTextBrush}"

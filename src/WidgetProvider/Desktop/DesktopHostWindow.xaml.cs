@@ -18,8 +18,13 @@ namespace CustomWidgets.WidgetProvider.Desktop;
 public partial class DesktopHostWindow : Window
 {
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
-    private const double DesktopMargin = 28;
     private const double CenterSnapDistance = 18;
+
+    // Display change messages: the host re-applies its size and position after
+    // a Remote Desktop session or a Windows scaling change.
+    private const int WmDisplayChange = 0x007E;
+    private const int WmSettingChange = 0x001A;
+    private const int WmDpiChanged = 0x02E0;
 
     // GA_ROOT walks the parent chain up to the top-level window, so a child of
     // the desktop (the icon list) resolves to the desktop itself.
@@ -92,8 +97,7 @@ public partial class DesktopHostWindow : Window
         }
         else
         {
-            Left = SystemParameters.WorkArea.Right - Width - DesktopMargin;
-            Top = SystemParameters.WorkArea.Top + DesktopMargin;
+            ApplyDefaultLayout();
         }
 
         // Read the default palette from this window's XAML before the first
@@ -110,6 +114,7 @@ public partial class DesktopHostWindow : Window
         SourceInitialized += OnSourceInitialized;
         Loaded += OnLoaded;
         Closed += OnClosed;
+        DpiChanged += OnWindowDpiChanged;
         MouseMove += OnDragMouseMove;
         MouseLeftButtonUp += OnDragMouseLeftButtonUp;
         LostMouseCapture += OnLostMouseCapture;
@@ -806,6 +811,42 @@ public partial class DesktopHostWindow : Window
         Log.Info("Desktop metrics: all values shown again.");
     }
 
+    /// <summary>
+    /// The reset button restores the default size and position of the host, so
+    /// the cards are no longer squeezed or off-screen after a scaling change.
+    /// Only the layout is reset; the chosen metrics, theme and board switch
+    /// stay as they are.
+    /// </summary>
+    private void OnResetLayoutClick(object sender, RoutedEventArgs e)
+    {
+        ApplyDefaultLayout();
+        EnsureVisible();
+
+        // The native window size is in pixels. Let WPF finish the new size
+        // first, then place the layer with the current display scaling.
+        UpdateLayout();
+        RefreshLayerSize();
+        SaveSettings();
+        AfterBaseLayoutReset();
+        Log.Info("Desktop layout reset to the default size and position.");
+    }
+
+    /// <summary>
+    /// Restores the default window size and the default position at the top
+    /// right of the primary work area. Other saved settings are not touched.
+    /// </summary>
+    private void ApplyDefaultLayout()
+    {
+        Width = DesktopLayout.DefaultWidth;
+        Height = DesktopLayout.DefaultHeight;
+
+        Point position = DesktopLayout.DefaultPosition(
+            SystemParameters.WorkArea,
+            DesktopLayout.DefaultWidth);
+        Left = position.X;
+        Top = position.Y;
+    }
+
     // Clicking the label side of a row toggles its switch as well. Clicks on
     // the switch itself are handled by the ToggleButton and ignored here.
     private void OnMetricRowMouseDown(object sender, MouseButtonEventArgs e)
@@ -1154,8 +1195,8 @@ public partial class DesktopHostWindow : Window
 
     private void EnsureVisible()
     {
-        double width = Width > 0 ? Width : 900;
-        double height = Height > 0 ? Height : 340;
+        double width = Width > 0 ? Width : DesktopLayout.DefaultWidth;
+        double height = Height > 0 ? Height : DesktopLayout.DefaultHeight;
         double minLeft = SystemParameters.VirtualScreenLeft;
         double minTop = SystemParameters.VirtualScreenTop;
         double maxLeft = minLeft + SystemParameters.VirtualScreenWidth - width;
@@ -1314,23 +1355,138 @@ public partial class DesktopHostWindow : Window
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (msg == _taskbarCreatedMessage || msg == 0x007E || msg == 0x001A)
+        if (msg == _taskbarCreatedMessage ||
+            msg == WmDisplayChange ||
+            msg == WmSettingChange ||
+            msg == WmDpiChanged)
         {
             Dispatcher.BeginInvoke(
                 DispatcherPriority.Background,
-                new Action(() =>
-                {
-                    if (IsVisible && ActualWidth > 0 && ActualHeight > 0)
-                    {
-                        EnsureVisible();
-                        _desktopLayer.Reattach(this, ActualWidth, ActualHeight);
-                        _desktopVisible = null;
-                        UpdateDesktopVisibility(force: true);
-                    }
-                }));
+                new Action(OnDisplayChanged));
         }
 
         return IntPtr.Zero;
+    }
+
+    /// <summary>
+    /// A Remote Desktop session or a Windows scaling change alters the display
+    /// the host lives on. WPF can keep the old scale for a hidden window, so
+    /// the current DPI is passed in and the placement runs again even while
+    /// the host is hidden. Otherwise the host keeps the old pixel size and the
+    /// cards are squeezed together once it is shown again.
+    /// </summary>
+    private void OnDisplayChanged()
+    {
+        if (!IsLoaded)
+        {
+            return;
+        }
+
+        SyncWindowDpi();
+        RefreshPlacement();
+    }
+
+    private void OnWindowDpiChanged(object? sender, DpiChangedEventArgs e)
+    {
+        Dispatcher.BeginInvoke(
+            DispatcherPriority.Background,
+            new Action(() =>
+            {
+                if (IsLoaded)
+                {
+                    RefreshPlacement();
+                }
+            }));
+    }
+
+    /// <summary>
+    /// Makes WPF adopt the DPI Windows currently reports for the window. WPF
+    /// updates its scale only when it receives WM_DPICHANGED; a hidden host can
+    /// miss that message after a Remote Desktop session. The message is passed
+    /// in once with the current window rectangle in pixels.
+    /// </summary>
+    private void SyncWindowDpi()
+    {
+        IntPtr hwnd = _source?.Handle ?? IntPtr.Zero;
+        if (hwnd == IntPtr.Zero)
+        {
+            return;
+        }
+
+        uint dpi = GetDpiForWindow(hwnd);
+        if (dpi == 0)
+        {
+            return;
+        }
+
+        DpiScale wpfDpi = VisualTreeHelper.GetDpi(this);
+        if (Math.Abs(wpfDpi.PixelsPerInchX - dpi) < 0.5 &&
+            Math.Abs(wpfDpi.PixelsPerInchY - dpi) < 0.5)
+        {
+            return;
+        }
+
+        double scale = dpi / 96.0;
+        int width = Math.Max(1, (int)Math.Round(Width * scale));
+        int height = Math.Max(1, (int)Math.Round(Height * scale));
+        int left = (int)Math.Round(Left * scale);
+        int top = (int)Math.Round(Top * scale);
+        var rect = new NativeRect
+        {
+            Left = left,
+            Top = top,
+            Right = left + width,
+            Bottom = top + height
+        };
+
+        IntPtr rectPointer = Marshal.AllocHGlobal(Marshal.SizeOf<NativeRect>());
+        try
+        {
+            Marshal.StructureToPtr(rect, rectPointer, false);
+            IntPtr wParam = new(unchecked((int)((dpi << 16) | dpi)));
+            SendMessage(hwnd, WmDpiChanged, wParam, rectPointer);
+            Log.Info($"Desktop host adopted the current display scaling: {dpi} DPI.");
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(rectPointer);
+        }
+    }
+
+    /// <summary>
+    /// Re-applies the host position and size to the current display, without
+    /// changing whether the host is visible.
+    /// </summary>
+    private void RefreshPlacement()
+    {
+        if (ActualWidth <= 0 || ActualHeight <= 0)
+        {
+            return;
+        }
+
+        EnsureVisible();
+        RefreshLayerSize();
+        _desktopVisible = null;
+        UpdateDesktopVisibility(force: true);
+    }
+
+    private void RefreshLayerSize()
+    {
+        double width = ActualWidth > 0 ? ActualWidth : Width;
+        double height = ActualHeight > 0 ? ActualHeight : Height;
+        if (width <= 0 || height <= 0)
+        {
+            return;
+        }
+
+        if (_desktopLayer.IsAttached)
+        {
+            _desktopLayer.Reattach(this, width, height);
+        }
+        else if (IsLoaded)
+        {
+            _desktopLayer.Attach(this, width, height);
+        }
     }
 
     private static string Percent(double? value) =>
@@ -1350,4 +1506,19 @@ public partial class DesktopHostWindow : Window
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetClassName(IntPtr hWnd, StringBuilder className, int maxCount);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeRect
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
 }

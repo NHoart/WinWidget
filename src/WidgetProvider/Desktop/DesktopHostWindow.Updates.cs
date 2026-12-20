@@ -25,6 +25,10 @@ public partial class DesktopHostWindow
     private void DisposeUpdates()
     {
     }
+
+    private void AfterBaseLayoutReset()
+    {
+    }
 }
 #else
 
@@ -635,6 +639,12 @@ public partial class DesktopHostWindow
         _updates?.Dispose();
         _updates = null;
     }
+
+    /// <summary>
+    /// The default host size is also the height of the update banner's base
+    /// window. A visible banner keeps its extra height after the reset.
+    /// </summary>
+    private void AfterBaseLayoutReset() => ResizeForUpdateBanner();
 }
 
 #endif
