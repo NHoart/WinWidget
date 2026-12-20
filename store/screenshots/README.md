@@ -36,7 +36,7 @@ klein für das Store-Listing und zählen nicht.
 
 Submission 1 (`1152921505702597734`) trägt in `DesktopScreenshot1` bis
 `DesktopScreenshot6` seit dem 6. Dezember 2026 den lokalen Satz in der
-Reihenfolge `de-01` bis `de-06`. Eingereicht wird 1.3.3.0; die Listing-Seite
+Reihenfolge `de-01` bis `de-06`. Eingereicht wird 1.3.4.0; die Listing-Seite
 wurde nach dem Speichern neu geladen; die sechs angezeigten PNGs wurden aus den Data-URLs dekodiert und
 byteweise gegen die lokalen Dateien geprüft. Alle sechs SHA256-Werte stimmten
 überein.
@@ -190,7 +190,7 @@ und `de-05` sowie für manuelle Nachaufnahmen.
    Paket 1.3.2.0 und diesen Bildsatz; siehe Hinweis im Abschnitt „Stand nach dem
    Upload“. Ist eine ältere Version installiert, am schnellsten
    `CustomWidgets.msix` aus der
-   [Release v1.3.3](https://github.com/NHoart/WinWidget/releases/tag/v1.3.3)
+   [Release v1.3.4](https://github.com/NHoart/WinWidget/releases/tag/v1.3.4)
    herunterladen und installieren:
 
    ```powershell
@@ -203,7 +203,7 @@ und `de-05` sowie für manuelle Nachaufnahmen.
    Get-AppxPackage CustomWidgets.WidgetProvider | Select-Object Name, Version, Status
    ```
 
-   Erwartet: `1.3.3.0`, `Ok`. Danach den
+   Erwartet: `1.3.4.0`, `Ok`. Danach den
    Desktop-Host über das Startmenü neu starten und das Widgets-Board einmal
    schließen und wieder öffnen, damit die Widgets die neue Fassung laden. Die
    Sideloading-Fassung zeigt dieselbe Oberfläche wie das Store-Paket, das ohne

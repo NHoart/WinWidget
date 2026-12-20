@@ -318,14 +318,14 @@ Die Package Family ID kann je nach Publisher abweichen; `Get-AppxPackage -Name C
 
 ### Darstellung und Sichtbarkeit
 
-- Zwei Karten, 900 × 340 DIP. Standardposition oben rechts mit 28 DIP Abstand; die zuletzt gezogene Position wird gespeichert.
+- Zwei Karten, 900 × 340 DIP. Standardposition mittig auf der Arbeitsfläche des Hauptbildschirms; die zuletzt gezogene Position wird gespeichert.
 - Ziehen an einer freien Kartenfläche (nicht auf den Buttons) verschiebt beide Karten. Der Griff ⠿ oben rechts an jeder Karte markiert die Fläche. Die Position wird in `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` gespeichert und beim Start wiederhergestellt.
 - Nahe der horizontalen Bildschirmmitte rastet der Host ein (Toleranz 18 DIP), ähnlich einer PowerPoint-Ausrichtungslinie. Die vertikale Position bleibt frei; der Host lässt sich anschließend entlang der Mittellinie verschieben. Das Einrasten bezieht sich auf die Arbeitsfläche des Hauptbildschirms.
 - Randlos, transparent, kein Taskleisten- oder Alt-Tab-Eintrag, `WS_EX_NOACTIVATE`: Klicks steuern die Widgets, ohne den Tastaturfokus zu übernehmen.
 - Sichtbar nur, wenn der Desktop den Vordergrund bildet (`Progman` oder `WorkerW`). Die Taskleiste zählt nicht dazu: Beim Wechsel zu einer anderen App über die Taskleiste bleibt der Host verborgen, auch wenn die Taskleiste dabei den Vordergrund hat. Bei jeder normalen App wird das Fenster versteckt und der System-Timer angehalten; die Prüfung läuft alle 250 ms. Eingeblendet wird der Host ohne Aktivierung (`SWP_SHOWWINDOW` mit `SWP_NOACTIVATE`); Windows gibt ihm trotzdem kurze Zeit später den Vordergrund, deshalb überspringt die Regel den eigenen Host und lässt den Zustand unverändert. Ein ausdrücklicher Start über das Startmenü zeigt den Host acht Sekunden lang auch über anderen Apps.
 - Bei sichtbarem Desktop liegt das Fenster über der Desktopfläche, aber hinter der Taskleiste und anderen obersten Shell-Flächen; es ist nicht topmost (außer während der acht Sekunden nach einem ausdrücklichen Start). Sobald eine App in den Vordergrund kommt, wird es versteckt – es bleibt also nicht dauerhaft über Anwendungsfenstern.
 - Kein `WorkerW`-Kind und kein Wallpaper-Eingriff; die Desktop-Ebene wird über ein eigenes Tool-Fenster und Z-Order hergestellt.
-- Der Host kann Desktop-Symbole überdecken. Die Position wird beim Start aus `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` geladen und auf den sichtbaren virtuellen Bildschirm begrenzt. **Format zurücksetzen** in den Einstellungen stellt die Standardgröße (900 × 340 DIP) und die Standardposition oben rechts wieder her; die übrigen Einstellungen bleiben erhalten. Alternativ die Datei löschen.
+- Der Host kann Desktop-Symbole überdecken. Die Position wird beim Start aus `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` geladen und auf den sichtbaren virtuellen Bildschirm begrenzt. **Format zurücksetzen** in den Einstellungen stellt die Standardgröße (900 × 340 DIP) und die Standardposition mittig auf dem Hauptbildschirm wieder her; die übrigen Einstellungen bleiben erhalten. Alternativ die Datei löschen.
 - Größe und Position folgen der aktuellen Windows-Skalierung. Nach einer Remote-Desktop-Sitzung oder einer Änderung der Bildschirmskalierung übernimmt der Host die neue Skalierung auch im ausgeblendeten Zustand und setzt Größe und Position neu, damit die Karten nicht zusammengeschoben werden.
 
 ### Bedienung
@@ -414,7 +414,7 @@ Der COM-Prozess bleibt am Leben, solange Widgets angeheftet sind, und beendet si
 - Der Schalter **„Auch im Windows-Board“** überträgt das aktuell gewählte Design zusätzlich auf die Karten im Windows-Board und auf dem Sperrbildschirm. Er ist standardmäßig **aus**; ohne ihn bleibt dort das bisherige Systemdesign unverändert. Der Schalter speichert seinen Zustand und wirkt sofort auf bereits angeheftete Karten.
 - Die Auswahl wirkt sofort: Ausgeblendete Werte geben ihre Breite an die verbleibenden ab. Sind alle Werte ausgeblendet, zeigt die Karte einen Hinweis mit „Alle wieder einblenden“.
 - Die Auswahl wird zusammen mit der Fensterposition und dem gewählten Design in `%LOCALAPPDATA%\CustomWidgets\desktop-host.json` gespeichert und beim Start wiederhergestellt. Ältere Einstellungsdateien ohne diese Angaben zeigen weiterhin alle Werte und verwenden Graphit.
-- **Format zurücksetzen** (neben **Alle wieder einblenden**) setzt die Widgets auf die Standardgröße und die Standardposition oben rechts zurück. Die übrigen Einstellungen (angezeigte Werte, Design, Board-Schalter) bleiben erhalten.
+- **Format zurücksetzen** (neben **Alle wieder einblenden**) setzt die Widgets auf die Standardgröße und die Standardposition mittig auf dem Hauptbildschirm zurück. Die übrigen Einstellungen (angezeigte Werte, Design, Board-Schalter) bleiben erhalten.
 - Ohne Akku ist der zugehörige Schalter deaktiviert; die gespeicherte Auswahl bleibt erhalten, falls später wieder ein Akku gemeldet wird. Ohne GPU oder ohne lesbare GPU-Leistungsindikatoren ist der GPU-Schalter deaktiviert und der GPU-Ring verschwindet; liefern die Indikatoren vorübergehend keine Werte, zeigt der Ring `–`.
 - Sind vier Werte sichtbar, rücken die Ringe enger zusammen: Sie werden kleiner, und die Arbeitsspeicher-Detailzeile wechselt auf die kurze Form `10,0 / 16,0 GB`, damit die Werte in die schmalen Spalten passen.
 
@@ -586,7 +586,7 @@ Get-ChildItem Cert:\LocalMachine\TrustedPeople |
 
 | Komponente | Version |
 | --- | --- |
-| App-Paket | 1.3.3.0 |
+| App-Paket | 1.3.4.0 |
 | Ziel-Framework | `net10.0-windows10.0.22621.0` |
 | Windows App SDK | 2.6.4 (self-contained) |
 | .NET SDK | 10.0.404 |

@@ -41,7 +41,7 @@ Paketstand fasst [Paketstand](#paketstand) zusammen.
 
 | | |
 | --- | --- |
-| Paketversion | 1.3.3.0 |
+| Paketversion | 1.3.4.0 |
 | Paketstand | veröffentlicht (2026-12-07) und lokal dieselbe Datei |
 | Paket-SHA256 | `7daf623767a2b8d21b630be6f3440fd38625a2c52684fc6735a0cbabdd41ddae` |
 | Store-ID | `9MXZ7T3CXJ60` |
@@ -762,7 +762,7 @@ Versionsangabe gespeichert.
 
 > Eigene Widgets is a Windows 11 widget provider with an optional desktop host.
 > It has no main window and no sign-in. The Store build has no network access
-> and no updater. The UI and this listing are in German. Version 1.3.3.0.
+> and no updater. The UI and this listing are in German. Version 1.3.4.0.
 >
 > 1. Install the app. It appears in the Start menu as "Eigene Widgets";
 >    launching it shows the desktop host for eight seconds, the quickest way to

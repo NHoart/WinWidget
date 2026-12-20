@@ -15,14 +15,38 @@ namespace CustomWidgets.WidgetProvider.Tests;
 public sealed class DesktopLayoutTests
 {
     [Fact]
-    public void DefaultPositionSitsAtTheTopRightOfTheWorkArea()
+    public void DefaultPositionCentersTheHostOnTheWorkArea()
     {
         var workArea = new Rect(0, 0, 1920, 1040);
 
-        Point position = DesktopLayout.DefaultPosition(workArea, DesktopLayout.DefaultWidth);
+        Point position = DesktopLayout.DefaultPosition(
+            workArea,
+            DesktopLayout.DefaultWidth,
+            DesktopLayout.DefaultHeight);
 
-        Assert.Equal(workArea.Right - DesktopLayout.DefaultWidth - DesktopLayout.Margin, position.X);
-        Assert.Equal(workArea.Top + DesktopLayout.Margin, position.Y);
+        Assert.Equal((workArea.Width - DesktopLayout.DefaultWidth) / 2, position.X);
+        Assert.Equal((workArea.Height - DesktopLayout.DefaultHeight) / 2, position.Y);
+        Assert.Equal(
+            workArea.Left + workArea.Width / 2,
+            position.X + DesktopLayout.DefaultWidth / 2);
+        Assert.Equal(
+            workArea.Top + workArea.Height / 2,
+            position.Y + DesktopLayout.DefaultHeight / 2);
+    }
+
+    [Fact]
+    public void DefaultPositionCentersOnAnOffsetWorkArea()
+    {
+        // A taskbar or a second monitor moves the work area origin.
+        var workArea = new Rect(100, 40, 1280, 720);
+
+        Point position = DesktopLayout.DefaultPosition(
+            workArea,
+            DesktopLayout.DefaultWidth,
+            DesktopLayout.DefaultHeight);
+
+        Assert.Equal(100 + (1280 - DesktopLayout.DefaultWidth) / 2, position.X);
+        Assert.Equal(40 + (720 - DesktopLayout.DefaultHeight) / 2, position.Y);
     }
 
     [Fact]

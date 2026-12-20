@@ -5,6 +5,12 @@ braucht hier einen Abschnitt `### Neu in <major>.<minor>.<build>` mit mindestens
 einem Punkt. `scripts\Check-ReleaseNotes.ps1` prüft das; der Store-Build und der
 Workflow brechen ab, wenn der Abschnitt fehlt oder leer ist.
 
+### Neu in 1.3.4
+
+- Die Widgets starten jetzt mittig auf dem Hauptbildschirm – beim ersten
+  Start, nach der Installation und nach **Format zurücksetzen**.
+- Frei verschieben und das Einrasten an der Bildschirmmitte bleiben erhalten.
+
 ### Neu in 1.3.3
 
 - Im Desktop-Host setzt **Format zurücksetzen** in den Einstellungen die

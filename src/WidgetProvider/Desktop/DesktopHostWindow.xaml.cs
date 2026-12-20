@@ -832,8 +832,8 @@ public partial class DesktopHostWindow : Window
     }
 
     /// <summary>
-    /// Restores the default window size and the default position at the top
-    /// right of the primary work area. Other saved settings are not touched.
+    /// Restores the default window size and the default position in the center
+    /// of the primary work area. Other saved settings are not touched.
     /// </summary>
     private void ApplyDefaultLayout()
     {
@@ -842,7 +842,8 @@ public partial class DesktopHostWindow : Window
 
         Point position = DesktopLayout.DefaultPosition(
             SystemParameters.WorkArea,
-            DesktopLayout.DefaultWidth);
+            DesktopLayout.DefaultWidth,
+            DesktopLayout.DefaultHeight);
         Left = position.X;
         Top = position.Y;
     }
