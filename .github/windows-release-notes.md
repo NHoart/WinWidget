@@ -5,6 +5,16 @@ braucht hier einen Abschnitt `### Neu in <major>.<minor>.<build>` mit mindestens
 einem Punkt. `scripts\Check-ReleaseNotes.ps1` prüft das; der Store-Build und der
 Workflow brechen ab, wenn der Abschnitt fehlt oder leer ist.
 
+### Neu in 1.3.3
+
+- Im Desktop-Host setzt **Format zurücksetzen** in den Einstellungen die
+  Widgets auf die Standardgröße und die Standardposition oben rechts zurück;
+  die übrigen Einstellungen bleiben erhalten.
+- Nach einer Remote-Desktop-Sitzung oder einer Änderung der
+  Windows-Skalierung übernimmt der Desktop-Host die aktuelle Skalierung und
+  setzt Größe und Position neu, damit die Karten nicht mehr zusammengeschoben
+  werden.
+
 ### Neu in 1.3.2
 
 - Im Desktop-Host lässt sich das gewählte Design optional auf die Karten im
