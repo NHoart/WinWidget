@@ -98,11 +98,16 @@ Lautstärke
 
 > Bei der ersten Einreichung bleibt dieses Feld in Partner Center leer. Ab dem
 > ersten Update steht hier der Text aus `.github\windows-release-notes.md`
-> (Abschnitt `### Neu in <version>`), höchstens 1.500 Zeichen. Für die erste
-> Einreichung (1.3.1) gibt es deshalb keinen Text. Auch die aktuelle
-> 1.3.2.0-Einreichung lässt das Feld leer; der Text für 1.3.2 steht nur in
-> `.github\windows-release-notes.md` und wird nicht eingetragen. Für die
-> Listing-Änderung mit dem englischen Namen bleibt das Feld ebenfalls leer.
+> (Abschnitt `### Neu in <version>`), höchstens 1.500 Zeichen. Für die erste Einreichung (1.3.1) gibt es keinen Text. Text für `de-DE` in der nächsten Einreichung (1.3.5.0):
+>
+> Karten ein- und ausblenden: In den Einstellungen des Desktop-Hosts lassen sich die beiden Karten „Jetzt läuft“ und „System“ einzeln ein- und ausblenden. Die Auswahl wird gespeichert und bleibt nach einem Neustart erhalten; beide Karten dürfen aus sein.
+> Eine ausgeblendete Karte behält ihren Platz, die andere Karte behält Größe und Position. „Format zurücksetzen“ setzt weiterhin nur Größe und Position zurück.
+>
+> In Submission 3 (1.3.4.0, 2026-12-20) gespeicherter Text für `de-DE`:
+>
+> Format zurücksetzen: In den Einstellungen des Desktop-Hosts setzen Sie die Widgets mit „Format zurücksetzen“ auf die Standardgröße und die Standardposition zurück; Ihre übrigen Einstellungen bleiben erhalten.
+> Skalierung: Nach einer Remote-Desktop-Sitzung oder einer Änderung der Windows-Skalierung übernimmt der Desktop-Host die neue Skalierung und setzt Größe und Position neu, damit die Karten nicht mehr zusammengeschoben werden.
+> Standardposition: Die Widgets starten jetzt mittig auf dem Hauptbildschirm – beim ersten Start, nach der Installation und nach „Format zurücksetzen“. Frei verschieben und das Einrasten an der Bildschirmmitte bleiben erhalten.
 
 ### Zusätzliche Systemanforderungen
 
@@ -202,9 +207,15 @@ Volume
 
 ### What's new in this version
 
-> Leave blank, as in the German listing: the package stays 1.3.2.0. The text
-> for 1.3.2 exists only in `.github\windows-release-notes.md` (`### Neu in
-> 1.3.2`) and is not entered for this listing change.
+> Text für `en-US` in der nächsten Einreichung (1.3.5.0):
+>
+> Show or hide cards: In the desktop host settings, the two cards "Jetzt läuft" (Now playing) and "System" (System) can be shown or hidden separately. The choice is saved and stays after a restart; both cards may be off. A hidden card keeps its place, and the other card keeps its size and position. "Format zurücksetzen" (Reset layout) still resets only the size and position.
+>
+> Text gespeichert in Submission 3 (1.3.4.0, 2026-12-20) für `en-US`:
+>
+> Reset layout: In the desktop host settings, "Format zurücksetzen" (Reset layout) sets the widgets back to the default size and the default position; your other settings stay as they are.
+> Scaling: After a Remote Desktop session or a change to the Windows display scaling, the desktop host adopts the new scaling and recalculates the size and position so the cards are no longer pushed together.
+> Default position: The widgets now start centered on the primary screen - on first start, after installation and after "Format zurücksetzen". You can still drag them freely, and they still snap to the center of the screen.
 
 ### Additional system requirements
 

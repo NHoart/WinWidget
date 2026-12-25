@@ -5,6 +5,16 @@ braucht hier einen Abschnitt `### Neu in <major>.<minor>.<build>` mit mindestens
 einem Punkt. `scripts\Check-ReleaseNotes.ps1` prüft das; der Store-Build und der
 Workflow brechen ab, wenn der Abschnitt fehlt oder leer ist.
 
+### Neu in 1.3.5
+
+- In den Einstellungen des Desktop-Hosts lassen sich die beiden Karten
+  „Jetzt läuft“ und „System“ einzeln ein- und ausblenden. Die Auswahl wird
+  gespeichert und bleibt nach einem Neustart erhalten; beide Karten dürfen aus
+  sein.
+- Eine ausgeblendete Karte behält ihren Platz, die andere Karte behält Größe
+  und Position. Mit „Alle wieder einblenden“ erscheinen beide Werte wieder,
+  „Format zurücksetzen“ setzt weiterhin nur Größe und Position zurück.
+
 ### Neu in 1.3.4
 
 - Die Widgets starten jetzt mittig auf dem Hauptbildschirm – beim ersten

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Windows;
 using CustomWidgets.WidgetProvider.Desktop;
@@ -81,6 +82,36 @@ public sealed class DesktopLayoutTests
 
         Assert.Contains("Content=\"Format zurücksetzen\"", xaml, StringComparison.Ordinal);
         Assert.Contains("Click=\"OnResetLayoutClick\"", xaml, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SettingsPanelOffersBothCardSwitches()
+    {
+        string path = Path.Combine(
+            FindRepositoryRoot(),
+            "src",
+            "WidgetProvider",
+            "Desktop",
+            "DesktopHostWindow.xaml");
+        string xaml = File.ReadAllText(path);
+
+        Assert.Contains("x:Name=\"NowPlayingCard\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("x:Name=\"SystemCard\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("x:Name=\"NowPlayingCardToggle\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("x:Name=\"SystemCardToggle\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("Text=\"Jetzt läuft\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("Text=\"System\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("Checked=\"OnCardToggleChanged\"", xaml, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void MissingCardSwitchesInOldSettingsShowBothCards()
+    {
+        DesktopHostSettings settings = JsonSerializer.Deserialize<DesktopHostSettings>(
+            "{\"Left\":100,\"Top\":50,\"ShowCpu\":false}")!;
+
+        Assert.True(settings.ShowNowPlaying);
+        Assert.True(settings.ShowSystem);
     }
 
     private static string FindRepositoryRoot()

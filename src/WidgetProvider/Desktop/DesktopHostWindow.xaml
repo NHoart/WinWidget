@@ -510,7 +510,8 @@
             </Grid.ColumnDefinitions>
 
             <!-- Jetzt läuft -->
-            <Border Grid.Column="0"
+            <Border x:Name="NowPlayingCard"
+                    Grid.Column="0"
                     Style="{StaticResource CardSurface}"
                     Padding="20,18,20,16"
                     Cursor="SizeAll"
@@ -709,7 +710,8 @@
             </Border>
 
             <!-- System -->
-            <Border Grid.Column="2"
+            <Border x:Name="SystemCard"
+                    Grid.Column="2"
                     Style="{StaticResource CardSurface}"
                     Padding="20,18,20,16"
                     Cursor="SizeAll"
@@ -1080,7 +1082,8 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center">
+                                <StackPanel VerticalAlignment="Center"
+                                            ToolTip="Board und Sperrbildschirm folgen dem Systemdesign, solange „Auch im Windows-Board“ aus ist.">
                                     <TextBlock Text="Auch im Windows-Board"
                                                Style="{StaticResource SettingRowLabel}" />
                                     <TextBlock x:Name="BoardThemeDetail"
@@ -1118,11 +1121,61 @@
                                     ToolTip="Widgets auf Standardgröße und Standardposition zurücksetzen; die übrigen Einstellungen bleiben erhalten"
                                     Click="OnResetLayoutClick" />
                         </StackPanel>
-                        <TextBlock Text="Board und Sperrbildschirm folgen dem Systemdesign, solange „Auch im Windows-Board“ aus ist."
-                                   FontSize="9.5"
-                                   Foreground="{DynamicResource TertiaryTextBrush}"
-                                   HorizontalAlignment="Right"
-                                   VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="KARTEN"
+                                       Style="{StaticResource SectionLabel}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,10,0" />
+                            <Grid x:Name="NowPlayingCardRow"
+                                  Background="Transparent"
+                                  Cursor="Hand"
+                                  Tag="NowPlaying"
+                                  VerticalAlignment="Center"
+                                  MouseLeftButtonDown="OnCardRowMouseDown">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Jetzt läuft"
+                                           Style="{StaticResource SettingRowLabel}"
+                                           VerticalAlignment="Center" />
+                                <ToggleButton x:Name="NowPlayingCardToggle"
+                                              Grid.Column="1"
+                                              Style="{StaticResource SwitchToggle}"
+                                              Margin="7,0,0,0"
+                                              VerticalAlignment="Center"
+                                              Checked="OnCardToggleChanged"
+                                              Unchecked="OnCardToggleChanged"
+                                              AutomationProperties.Name="Karte „Jetzt läuft“ auf dem Desktop anzeigen"
+                                              ToolTip="Karte „Jetzt läuft“ auf dem Desktop anzeigen" />
+                            </Grid>
+                            <Grid x:Name="SystemCardRow"
+                                  Background="Transparent"
+                                  Cursor="Hand"
+                                  Tag="System"
+                                  Margin="16,0,0,0"
+                                  VerticalAlignment="Center"
+                                  MouseLeftButtonDown="OnCardRowMouseDown">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="System"
+                                           Style="{StaticResource SettingRowLabel}"
+                                           VerticalAlignment="Center" />
+                                <ToggleButton x:Name="SystemCardToggle"
+                                              Grid.Column="1"
+                                              Style="{StaticResource SwitchToggle}"
+                                              Margin="7,0,0,0"
+                                              VerticalAlignment="Center"
+                                              Checked="OnCardToggleChanged"
+                                              Unchecked="OnCardToggleChanged"
+                                              AutomationProperties.Name="Karte „System“ auf dem Desktop anzeigen"
+                                              ToolTip="Karte „System“ auf dem Desktop anzeigen" />
+                            </Grid>
+                        </StackPanel>
                     </Grid>
                 </Grid>
             </Border>

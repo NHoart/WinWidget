@@ -64,6 +64,7 @@ public partial class DesktopHostWindow : Window
     private string? _sourceAppUserModelId;
     private bool _updatingVolumeSlider;
     private bool _updatingMetricToggles;
+    private bool _updatingCardToggles;
     private bool _updatingBoardThemeToggle;
     private bool _hasBattery;
     private bool _hasGpu = true;
@@ -109,6 +110,8 @@ public partial class DesktopHostWindow : Window
 
         EnsureVisible();
         SyncMetricToggles();
+        SyncCardToggles();
+        ApplyCardVisibility();
         ApplyMetricLayout();
 
         SourceInitialized += OnSourceInitialized;
@@ -522,6 +525,7 @@ public partial class DesktopHostWindow : Window
         if (open)
         {
             SyncMetricToggles();
+            SyncCardToggles();
             SyncBoardThemeToggle();
             MarkThemeSelection(WidgetThemes.Find(_themes, _settings.Theme));
         }
@@ -529,6 +533,88 @@ public partial class DesktopHostWindow : Window
         SettingsOverlay.Visibility = Shown(open);
         ApplyMetricLayout();
         OnSettingsVisibilityChanged(open);
+        if (IsLoaded)
+        {
+            UpdateDesktopVisibility(force: true);
+        }
+    }
+
+    /// <summary>True when at least one of the two cards is shown on the desktop.</summary>
+    private bool AnyCardVisible => _settings.ShowNowPlaying || _settings.ShowSystem;
+
+    /// <summary>
+    /// Shows or hides each card without touching the other card or the layout.
+    /// The hidden card keeps its place, so the visible card does not jump.
+    /// </summary>
+    private void ApplyCardVisibility()
+    {
+        NowPlayingCard.Visibility = Shown(_settings.ShowNowPlaying);
+        SystemCard.Visibility = Shown(_settings.ShowSystem);
+    }
+
+    private void SyncCardToggles()
+    {
+        _updatingCardToggles = true;
+        try
+        {
+            NowPlayingCardToggle.IsChecked = _settings.ShowNowPlaying;
+            SystemCardToggle.IsChecked = _settings.ShowSystem;
+        }
+        finally
+        {
+            _updatingCardToggles = false;
+        }
+    }
+
+    private void OnCardToggleChanged(object sender, RoutedEventArgs e)
+    {
+        if (_updatingCardToggles || !IsLoaded)
+        {
+            return;
+        }
+
+        if (ReferenceEquals(sender, NowPlayingCardToggle))
+        {
+            _settings.ShowNowPlaying = NowPlayingCardToggle.IsChecked == true;
+        }
+        else if (ReferenceEquals(sender, SystemCardToggle))
+        {
+            _settings.ShowSystem = SystemCardToggle.IsChecked == true;
+        }
+        else
+        {
+            return;
+        }
+
+        ApplyCardVisibility();
+        SaveSettings();
+        UpdateDesktopVisibility(force: true);
+        Log.Info(
+            $"Desktop cards updated: nowPlaying={_settings.ShowNowPlaying}, " +
+            $"system={_settings.ShowSystem}.");
+    }
+
+    // Clicking the card name toggles its switch too.
+    private void OnCardRowMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (FindButtonBase(e.OriginalSource as DependencyObject) is not null)
+        {
+            return;
+        }
+
+        string? card = (sender as FrameworkElement)?.Tag as string;
+        ToggleButton? toggle = card switch
+        {
+            "NowPlaying" => NowPlayingCardToggle,
+            "System" => SystemCardToggle,
+            _ => null
+        };
+
+        if (toggle is not null)
+        {
+            toggle.IsChecked = toggle.IsChecked != true;
+            e.Handled = true;
+        }
     }
 
     private void OnBoardThemeToggleChanged(object sender, RoutedEventArgs e)
@@ -1244,6 +1330,14 @@ public partial class DesktopHostWindow : Window
     public void ShowFromLaunch()
     {
         _showUntil = DateTime.UtcNow.AddSeconds(8);
+
+        // With both cards off the desktop host has nothing to show; open the
+        // settings so the cards can be switched back on.
+        if (!AnyCardVisible)
+        {
+            SetSettingsOpen(true);
+        }
+
         UpdateDesktopVisibility(force: true);
         Log.Info("Desktop host shown after an explicit launch.");
 
@@ -1265,7 +1359,10 @@ public partial class DesktopHostWindow : Window
             // The host may hold the foreground itself right after a launch.
             // Keep its state, but return to the desktop z-order once the
             // launch window is over, so it stops covering the taskbar.
-            if (_desktopVisible == true && _shownAboveApps && DateTime.UtcNow >= _showUntil)
+            bool keepAbove = !AnyCardVisible &&
+                SettingsOverlay.Visibility == Visibility.Visible;
+            if (_desktopVisible == true && _shownAboveApps &&
+                DateTime.UtcNow >= _showUntil && !keepAbove)
             {
                 _shownAboveApps = false;
                 _desktopLayer.SetVisible(true, aboveApps: false);
@@ -1275,10 +1372,17 @@ public partial class DesktopHostWindow : Window
         }
 
         bool desktop = IsDesktopForeground();
+        bool cardsVisible = AnyCardVisible;
+        bool settingsOpen = SettingsOverlay.Visibility == Visibility.Visible;
+        // With both cards off the host stays visible while the settings are
+        // open, so the cards can be switched back on from any app.
+        bool settingsRescue = settingsOpen && !cardsVisible;
         // The explicit launch keeps the host above other apps for eight
         // seconds; afterwards it returns to the desktop-only z-order.
-        bool aboveApps = !desktop && DateTime.UtcNow < _showUntil;
-        bool visible = desktop || aboveApps;
+        bool aboveApps = !desktop &&
+            (DateTime.UtcNow < _showUntil || settingsRescue) &&
+            (cardsVisible || settingsOpen);
+        bool visible = (desktop && cardsVisible) || aboveApps || settingsRescue;
         if (!force && _desktopVisible == visible && (!visible || _shownAboveApps == aboveApps))
         {
             return;

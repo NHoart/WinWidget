@@ -17,6 +17,12 @@ internal sealed class DesktopHostSettings
 
     public double Top { get; set; }
 
+    /// <summary>Show the "Jetzt läuft" card on the desktop. Defaults to on.</summary>
+    public bool ShowNowPlaying { get; set; } = true;
+
+    /// <summary>Show the "System" card on the desktop. Defaults to on.</summary>
+    public bool ShowSystem { get; set; } = true;
+
     public bool ShowCpu { get; set; } = true;
 
     public bool ShowRam { get; set; } = true;
@@ -92,6 +98,7 @@ internal sealed class DesktopHostSettings
             File.Move(tempPath, SettingsPath, overwrite: true);
             Log.Info(
                 $"Desktop settings saved: {Left:0}, {Top:0}; " +
+                $"nowPlaying={ShowNowPlaying}, system={ShowSystem}, " +
                 $"cpu={ShowCpu}, ram={ShowRam}, gpu={ShowGpu}, " +
                 $"battery={ShowBattery}, " +
                 $"theme={Theme}, boardTheme={BoardTheme}.");

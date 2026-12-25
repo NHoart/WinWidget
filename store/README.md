@@ -1,8 +1,29 @@
 # Microsoft Store
 
-Status: **Submission 1 (`1152921505702597734`) hat die Zertifizierung bestanden;
+Status: **Für die nächste Einreichung ist Paket 1.3.5.0 gebaut und geprüft
+(`artifacts\\store\\CustomWidgets-1.3.5.0.appx`, 120.548.016 Bytes, SHA256
+`4d170a2b9bfc8a73478d544d6b7d72cfad66180d78dc7d69aa1ee6c99d3d0dec`,
+`Verify-Appx.ps1` grün, gebaut am 2026-12-25 aus Tag `v1.3.5`); es ist noch
+nicht in Partner Center hochgeladen. „Was ist neu“ liegt für `de-DE` und
+`en-US` in `store\\listing.md` bereit (zwei Karten einzeln ein- und
+ausblendbar).**
+
+Submission 3 (`1152921505702777906`) wurde am 20. Dezember 2026 mit
+Paket 1.3.4.0 zur Zertifizierung übermittelt; Partner Center zeigt
+„Zertifizierung wird ausgeführt“. Die Einreichung wird automatisch
+veröffentlicht, sobald die Zertifizierung bestanden ist (Zeitplan
+„Baldmöglichst“).** Hochgeladen und validiert ist
+`CustomWidgets-1.3.4.0.appx` (SHA256
+`d93b597b08e5976b586c6f7b8e38729c37efdbfbf4ca01a6598aec1d96b8d47b`,
+120.547.079 Bytes, gebaut am 2026-12-20 aus Tag `v1.3.4`, Commit `2b1c946`);
+das Paket 1.3.2.0 wurde dabei ersetzt. „Was ist neu“ ist für `de-DE` und
+`en-US` mit den Änderungen aus 1.3.3 und 1.3.4 gefüllt (Format zurücksetzen,
+Skalierungs-Fix nach Remote Desktop, Standardposition mittig); die sechs
+Screenshots blieben unverändert. Live im Store ist weiterhin 1.3.2.0.
+
+Die frühere Submission 1 (`1152921505702597734`) hat die Zertifizierung bestanden;
 das Store-Paket 1.3.2.0 ist seit dem 7. Dezember 2026, ca. 19:02 Uhr, im
-Microsoft Store live (`In Microsoft Store`, Last modified `12/07/2026`).**
+Microsoft Store live (`In Microsoft Store`, Last modified `12/07/2026`).
 Identität und Store-ID stehen in `store/store.config.json`, der Store-Build-Check
 ist grün. Die Live-Version wurde am 8. Dezember 2026 mit
 `Get-StoreVersion.ps1` bestätigt (1.3.2.0); Belege:
@@ -41,8 +62,8 @@ Paketstand fasst [Paketstand](#paketstand) zusammen.
 
 | | |
 | --- | --- |
-| Paketversion | 1.3.4.0 |
-| Paketstand | veröffentlicht (2026-12-07) und lokal dieselbe Datei |
+| Paketversion | 1.3.5.0 |
+| Paketstand | 1.3.5.0 gebaut; 1.3.4.0 in Submission 3 zur Zertifizierung, Live-Version 1.3.2.0 |
 | Paket-SHA256 | `7daf623767a2b8d21b630be6f3440fd38625a2c52684fc6735a0cbabdd41ddae` |
 | Store-ID | `9MXZ7T3CXJ60` |
 | Store-Paket | `artifacts\store\CustomWidgets-<Version>.appx` (unsigniert) |
@@ -541,6 +562,7 @@ und jeweils erneut übermittelt. Die Zertifizierung ist inzwischen bestanden;
 
 | Version | Einreichung | Paket | Datum | Status |
 | --- | --- | --- | --- | --- |
+| 1.3.4.0 | Submission 3 (`1152921505702777906`) | Store-Paket 1.3.4.0 (120.547.079 Bytes, SHA256 `d93b597b08e5976b586c6f7b8e38729c37efdbfbf4ca01a6598aec1d96b8d47b`), gebaut am 2026-12-20 aus Tag `v1.3.4` (`2b1c946`), `Verify-Appx.ps1` grün; hochgeladen und `Validated`, ersetzt 1.3.2.0; Listing `de-DE` und `en-US` mit „Was ist neu“ für 1.3.3/1.3.4, Paket- und Listing-Status „Aktualisiert“; Zeitplan „Baldmöglichst“ (automatische Veröffentlichung nach bestandener Zertifizierung) | 2026-12-20 | zur Zertifizierung übermittelt, „Zertifizierung wird ausgeführt“ |
 | 1.2.9.0 | — | Testpaket 1.2.9.0 (114,9 MB, SHA256 2266c72b…), verifiziert und gelöscht, nicht eingereicht | 2026-12-04 | nur Test |
 | 1.3.0.0 | Submission 1 (`1152921505702597734`), Entwurf | Store-Paket 1.3.0.0 (114,9 MB, SHA256 d5d585b1…), Code `40f4a51`, Identität `6872d42`, hochgeladen und `Validated`; sechs Screenshots lokal geprüft, Partner-Center-Upload nicht lokal verifiziert; Beschreibung, Kurzbeschreibung, Features, Keywords, Copyright und vier Mindest-Systemanforderungen gespeichert | 2026-12-04 | Entwurf, nicht übermittelt (von 1.3.1.0 ersetzt) |
 | 1.3.1.0 | Submission 1 (`1152921505702597734`) | Store-Paket 1.3.1.0 (114,9 MB, SHA256 6848d9b5…), gebaut 21:43 aus uncommittetem Arbeitsbaum (Commit `b964907` erst 21:50; `ThemePalette.cs`/`WidgetTheme.cs` seit `c697e02` committet), Identität `6872d42`, hochgeladen und `Validated`; ersetzt 1.3.0.0 | 2026-12-04 | am 2026-12-06 durch 1.3.2.0 ersetzt und entfernt (historisch) |
@@ -618,9 +640,25 @@ Die vier gespeicherten Mindest-Systemanforderungen:
 | 2026-12-07 | Zertifizierung bestanden: Partner Center wechselte auf `In Microsoft Store` (Submission 1, Last modified `12/07/2026`); der Store-Katalog meldet `NhoartApps.EigeneWidgets_1.3.2.0_x64__3k56c0689t70p` mit `LastModifiedDate 2026-12-07T18:02:08Z`, also live seit ca. 19:02 Uhr. Beleg: [Veröffentlichung](#veröffentlichung). |
 | 2026-12-08 | Live-Version mit `Get-StoreVersion.ps1 -StoreId 9MXZ7T3CXJ60` bestätigt (1.3.2.0, Store-Seite HTTP 200); `store/README.md` und der [Paket-Tausch-Beleg](cleanvm/2026-12-06-1.3.2.0-upload.md) auf den Endstand gezogen. |
 | 2026-12-15 | Englisches Store-Listing (zusätzliche Listing-Sprache `en-US`) mit dem Namen „Custom Widgets“ vorbereitet: englische Texte in `store/listing.md`, `packageLanguages`/`listingLanguages`/`productNames` in `store/store.config.json`, Prüfungen in `Build.ps1 -Store -Check` und `CheckStoreScreenshots.ps1` angepasst. |
+| 2026-12-20 | Lokale Paketkopien nach der Einreichung gelöscht: `artifacts\store\CustomWidgets-1.3.2.0.appx`, `artifacts\store\CustomWidgets-1.3.4.0.appx`, `SHA256SUMS.txt`, `layout`, `publish` und `artifacts\CustomWidgets.msix`. |
+| 2026-12-20 | Submission 3 (`1152921505702777906`) mit `CustomWidgets-1.3.4.0.appx` (SHA256 `d93b597b…`, gebaut aus Tag `v1.3.4`) eingereicht: Paket hochgeladen, `Validated`, ersetzt 1.3.2.0; „Was ist neu“ für `de-DE` und `en-US` mit Format zurücksetzen, Skalierungs-Fix nach Remote Desktop und Standardposition mittig gefüllt; Zeitplan „Baldmöglichst“; Status „Zertifizierung wird ausgeführt“. |
+| 2026-12-25 | Feature „Widget-Karten ein- und ausblenden“ in den Desktop-Host-Einstellungen umgesetzt (zwei Schalter „Jetzt läuft“ und „System“, gespeichert in `desktop-host.json`, Standard beide an); Version auf 1.3.5.0 erhöht, Release Notes und „Was ist neu“ für `de-DE`/`en-US` ergänzt; Store-Paket `CustomWidgets-1.3.5.0.appx` (120.548.016 Bytes, SHA256 `4d170a2b…`) gebaut, `Verify-Appx.ps1` grün, noch nicht in Partner Center hochgeladen. |
 | 2026-12-15 | Englisches Listing in Partner Center umgesetzt: Name „Custom Widgets“ reserviert, Listing-Sprache `en-US` in Submission 2 (`1152921505702715202`) ergänzt, Listing gefüllt (Beschreibung 1.832 Zeichen, 20 Features, Kurzbeschreibung 228 Zeichen, Copyright, 7 Keywords) und mit den sechs Screenshots `de-01` bis `de-06` gespeichert; Paket 1.3.2.0 unverändert. Anschließend zur Zertifizierung übermittelt, Status „Zertifizierung wird ausgeführt“. Der Katalog `en-US` nennt „Custom Widgets“ erst nach der Veröffentlichung. |
 
 ## Was ist neu
+
+Für Submission 3 (1.3.4.0) ist das Feld in Partner Center für beide Listings
+gefüllt:
+
+- `de-DE`: „Format zurücksetzen“ in den Desktop-Host-Einstellungen stellt
+  Standardgröße und Standardposition wieder her; die übrigen Einstellungen
+  bleiben erhalten. Nach einer Remote-Desktop-Sitzung oder einer Änderung der
+  Windows-Skalierung übernimmt der Host die neue Skalierung und setzt Größe und
+  Position neu. Die Widgets starten jetzt mittig auf dem Hauptbildschirm – beim
+  ersten Start, nach der Installation und nach „Format zurücksetzen“; frei
+  verschieben und Einrasten an der Bildschirmmitte bleiben erhalten.
+- `en-US`: dieselben drei Punkte auf Englisch (Reset layout, Scaling, Default
+  position).
 
 Die Texte stehen in `store\listing.md` und werden aus
 `.github\windows-release-notes.md` abgeleitet. Bei der **ersten** Einreichung
@@ -762,7 +800,7 @@ Versionsangabe gespeichert.
 
 > Eigene Widgets is a Windows 11 widget provider with an optional desktop host.
 > It has no main window and no sign-in. The Store build has no network access
-> and no updater. The UI and this listing are in German. Version 1.3.4.0.
+> and no updater. The UI and this listing are in German. Version 1.3.5.0.
 >
 > 1. Install the app. It appears in the Start menu as "Eigene Widgets";
 >    launching it shows the desktop host for eight seconds, the quickest way to
